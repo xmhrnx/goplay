@@ -57,9 +57,3 @@ func (a *App) toggleSetting(key, label string) {
 	a.setSetting(key, v)
 	a.osd(onOff(tr(label), on))
 }
-
-func (a *App) toggleOnTop() {
-	on := !a.g.AlwaysOnTop()
-	a.setOnTop(on)
-	a.osd(onOff(tr("Always on top"), on))
-}

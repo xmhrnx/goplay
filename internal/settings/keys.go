@@ -3,7 +3,6 @@ package settings
 // Keys of the settings the app (not mpv) acts on.
 const (
 	KeyLanguage        = "language"
-	KeyAlwaysOnTop     = "always_on_top"
 	KeyResizeToVideo   = "resize_to_video"
 	KeyRemainingTime   = "remaining_time"
 	KeyHideDelay       = "hide_delay"

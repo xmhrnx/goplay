@@ -9,7 +9,6 @@ var Sections = []string{"General", "Playback", "Video", "Audio", "Subtitles", "3
 var Defs = []Def{
 	// General
 	{Key: KeyLanguage, Section: "General", Label: "Language", Kind: Choice, Default: "", Options: uiLanguages},
-	{Key: KeyAlwaysOnTop, Section: "General", Label: "Keep the window on top", Kind: Toggle, Default: "no"},
 	{Key: KeyResizeToVideo, Section: "General", Label: "Resize the window to fit each video", Kind: Toggle, Default: "yes"},
 	{Key: KeyClickToPause, Section: "General", Label: "Click the video to pause", Kind: Toggle, Default: "yes",
 		Help: "Double-click always toggles fullscreen."},
@@ -39,7 +38,7 @@ var Defs = []Def{
 	{Key: KeyQueueFolder, Section: "Playback", Label: "Queue the rest of the folder", Kind: Toggle, Default: "yes",
 		Help: "Opening one file also adds the other videos next to it, so Next plays them."},
 	{Key: KeyRememberVolume, Section: "Playback", Label: "Remember the volume", Kind: Toggle, Default: "yes"},
-	{Key: "volume_max", Section: "Playback", Label: "Allow volume up to", Kind: Choice, Default: "130", MPV: "volume-max",
+	{Key: "volume_max", Section: "Playback", Label: "Allow volume up to", Kind: Choice, Default: "100", MPV: "volume-max",
 		Options: []Option{{"100%", "100"}, {"130%", "130"}, {"150%", "150"}, {"200%", "200"}}},
 	{Key: KeySeekStep, Section: "Playback", Label: "Arrow keys seek by", Kind: Choice, Default: "5",
 		Options: []Option{{"1 second", "1"}, {"3 seconds", "3"}, {"5 seconds", "5"}, {"10 seconds", "10"}, {"15 seconds", "15"}}},

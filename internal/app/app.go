@@ -114,19 +114,18 @@ func New(files, commands []string, icon []byte) (*App, error) {
 	a.loadPrefs()
 
 	a.g = giode.New(giode.Config{
-		Title:       "GoPlay",
-		Locale:      uiLocale(a.settings.Get(settings.KeyLanguage)),
-		Intl:        intlOptions,
-		Size:        image.Pt(960, 600),
-		MinSize:     image.Pt(360, 240),
-		Resizable:   true,
-		Frameless:   true,
-		Center:      true,
-		AlwaysOnTop: a.settings.Bool(settings.KeyAlwaysOnTop),
-		Background:  colBackground,
-		Icon:        icon,
-		Renderer:    giode.RendererOpenGL,
-		Underlay:    a.drawVideo,
+		Title:      "GoPlay",
+		Locale:     uiLocale(a.settings.Get(settings.KeyLanguage)),
+		Intl:       intlOptions,
+		Size:       image.Pt(960, 600),
+		MinSize:    image.Pt(360, 240),
+		Resizable:  true,
+		Frameless:  true,
+		Center:     true,
+		Background: colBackground,
+		Icon:       icon,
+		Renderer:   giode.RendererOpenGL,
+		Underlay:   a.drawVideo,
 		// mpv's render context must be freed while the GL context is
 		// current.
 		UnderlayRelease: a.releaseVideo,

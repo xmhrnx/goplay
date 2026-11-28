@@ -154,7 +154,7 @@ what the store version can do (see the sandbox list above for the Mac).
 > • Controls sit above and below the picture in a window, and float over it in fullscreen.
 > • Timeline with chapters, buffered ranges and an A–B loop.
 > • Speed from 0.25× to 4× with pitch kept, frame stepping, repeat and shuffle.
-> • Playlist and chapters panel, picture-in-picture and always on top.
+> • Playlist and chapters panel, and picture-in-picture.
 > • A command palette for every command, and every shortcut can be changed.
 > • In 53 languages.
 >

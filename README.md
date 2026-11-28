@@ -36,8 +36,7 @@ Website: [xmhrnx.github.io/goplay](https://xmhrnx.github.io/goplay/).
   the time and chapter under the pointer.
 - Speed from 0.25× to 4× with pitch kept, frame stepping, A–B repeat, file
   and playlist repeat, shuffle, go to a time.
-- Playlist and chapters panel; picture-in-picture in the screen's corner;
-  always on top.
+- Playlist and chapters panel; picture-in-picture in the screen's corner.
 - Click to pause, double-click for fullscreen, wheel for volume (or seeking).
 - A command palette (Ctrl+K, ⌘K on macOS) for every command, and every
   shortcut can be changed.

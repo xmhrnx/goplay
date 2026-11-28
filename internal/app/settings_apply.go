@@ -33,8 +33,6 @@ func (a *App) applySetting(key string) {
 	case settings.KeyAudioLang, settings.KeyAudioMatchUI:
 		a.player.Set("alang", a.audioLanguages())
 		return
-	case settings.KeyAlwaysOnTop:
-		a.setOnTop(v == "yes")
 	case settings.KeyAudioDevice:
 		// The player follows the device as it comes and goes.
 		a.player.SetAudioDevice(v)

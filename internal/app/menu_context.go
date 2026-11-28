@@ -32,6 +32,6 @@ func (u *ui) contextMenu() *menu.Menu {
 	m.SubMenu(tr("3D & 360°"), u.stereoMenu())
 	m.Separator()
 	m.SubMenu(tr("Open"), u.openMenu())
-	u.items(m, "playlist", "cast", "-", "fullscreen", "pip", "always_on_top", "-", "settings", "palette")
+	u.items(m, "playlist", "cast", "-", "fullscreen", "pip", "-", "settings", "palette")
 	return m
 }
