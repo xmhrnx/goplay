@@ -121,7 +121,11 @@ var Defs = []Def{
 		Help: "Raises quiet passages and tames loud ones.",
 		GroupFunc: func(v string) string {
 			if v == "yes" {
-				return "@goplay-norm:lavfi=[dynaudnorm=f=250:g=31]"
+				// Gain follows each 200 ms frame's RMS toward -24 dBFS
+				// (r), smoothed over 11 frames, at most 18 dB (m) and never
+				// past the peak (p); near-silence (t) is left alone. The old
+				// peak-based setting followed rising music up.
+				return "@goplay-norm:lavfi=[dynaudnorm=f=200:g=11:p=0.9:m=8:r=0.06:t=0.002]"
 			}
 			return ""
 		}},
@@ -129,7 +133,11 @@ var Defs = []Def{
 		Help: "Compresses explosions and music so dialogue stays audible at low volume.",
 		GroupFunc: func(v string) string {
 			if v == "yes" {
-				return "@goplay-night:lavfi=[acompressor=threshold=0.05:ratio=6:attack=5:release=200:makeup=4]"
+				// Pivots on dialogue level (-25 dBFS passes unchanged):
+				// up to about +10 dB below it, down to about -8 dB above,
+				// with the output never over -13 dBFS. Near-silence keeps
+				// its level so hiss isn't raised.
+				return "@goplay-night:lavfi=[compand=attacks=0.05:decays=0.5:points=-80/-80|-60/-55|-43/-32|-25/-23|-11/-17|0/-13|20/-13:soft-knee=6:delay=0.05]"
 			}
 			return ""
 		}},
