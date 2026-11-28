@@ -59,6 +59,15 @@ jobs:
           # its stable prefix always is.
           echo "CGO_LDFLAGS=-L$(brew --prefix)/lib" >> "$GITHUB_ENV"
           echo "CGO_CFLAGS=-I$(brew --prefix)/include" >> "$GITHUB_ENV"
+          # mpv.pc requires libarchive, which Homebrew keeps out of its
+          # prefix (keg-only), as it does some of libarchive's own.
+          pcpath=""
+          for f in libarchive $(brew deps libarchive); do
+            d="$(brew --prefix "$f")/lib/pkgconfig"
+            if [ -d "$d" ]; then pcpath="$pcpath${pcpath:+:}$d"; fi
+          done
+          echo "PKG_CONFIG_PATH=$pcpath" >> "$GITHUB_ENV"
+          PKG_CONFIG_PATH="$pcpath" pkg-config --cflags --libs mpv
           GOPROXY=direct go install github.com/xmhrnx/giode-cli/cmd/giode@v0.1.35-alpha.1
       - name: Test
         run: |
