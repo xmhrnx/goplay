@@ -135,11 +135,13 @@ func (u *ui) dp(v int) int { return int(float32(v)*u.scale + 0.5) }
 func (u *ui) titleHeightPx() int { return u.dp(u.titleHeightDp()) }
 func (u *ui) barHeightPx() int   { return u.dp(controlBarH) }
 
-// overlay reports whether the chrome floats over the video (maximized,
-// fullscreen, picture in picture) rather than sitting beside it.
+// overlay reports whether the chrome floats over the video (fullscreen,
+// picture in picture, and maximized except on macOS) rather than sitting
+// beside it. A zoomed Mac window is still an ordinary window, with its
+// title bar above the content.
 func (u *ui) overlay() bool {
 	g := u.a.g
-	return g.Maximized() || g.Fullscreen() || u.pip
+	return g.Fullscreen() || u.pip || (g.Maximized() && runtime.GOOS != "darwin")
 }
 
 // beginFrame records the frame's size and refreshes what depends on

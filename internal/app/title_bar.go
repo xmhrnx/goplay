@@ -31,19 +31,20 @@ func (u *ui) windowTitle() string {
 
 // titleButtons are the title bar's extra controls: the app menu.
 func (u *ui) titleButtons() []elements.Element {
-	more := titleBarButton("menu", tr("Menu"), func() { u.openAppMenu() })
+	more := titleBarButton("menu", tr("Menu"), u.titleHeightDp(), func() { u.openAppMenu() })
 	u.appMenuAnchor = &anchor{el: more}
 	return []elements.Element{u.appMenuAnchor}
 }
 
-// titleBarButton is shaped like the window buttons beside it: 46 by 36,
-// filling the bar's height.
-func titleBarButton(icon, label string, onClick func()) *iconbutton.Button {
-	const w, h, size = 46, 36, 16
+// titleBarButton is shaped like the window buttons beside it: 46 wide,
+// filling the bar's height h (in dp) and no more, so its hover doesn't
+// spill over the video below.
+func titleBarButton(icon, label string, h int, onClick func()) *iconbutton.Button {
+	const w, size = 46, 16
 	return iconbutton.New(ic(icon, size, colText), styles.Styles{
 		Color:   colText,
 		Width:   w,
-		Height:  h,
+		Height:  properties.Height(h),
 		Padding: properties.SymmetricInset((w-size)/2, (h-size)/2),
 	}).Variant(iconbutton.VariantGhost).Label(label).OnClick(onClick)
 }
