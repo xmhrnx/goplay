@@ -528,5 +528,7 @@
  "Main movie": "Pangunahing pelikula",
  "Title {number}": "pamagat ng DVD {number}",
  "Editions": "mga edisyon ng video",
- "Edition {number}": "Bersyon {number}"
+ "Edition {number}": "Bersyon {number}",
+ "Decode on the CPU": "I-decode sa CPU",
+ "CPU decoding": "Pag-decode sa CPU"
 }

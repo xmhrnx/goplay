@@ -528,5 +528,7 @@
  "Main movie": "本編",
  "Title {number}": "DVD タイトル {number}",
  "Editions": "ビデオ エディション",
- "Edition {number}": "バージョン {number}"
+ "Edition {number}": "バージョン {number}",
+ "Decode on the CPU": "CPU でデコード",
+ "CPU decoding": "CPU デコード"
 }

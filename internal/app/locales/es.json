@@ -528,5 +528,7 @@
  "Main movie": "Película principal",
  "Title {number}": "Título {number}",
  "Editions": "Ediciones",
- "Edition {number}": "Edición {number}"
+ "Edition {number}": "Edición {number}",
+ "Decode on the CPU": "Descodificar con la CPU",
+ "CPU decoding": "Descodificación por CPU"
 }

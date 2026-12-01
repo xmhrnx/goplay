@@ -528,5 +528,7 @@
  "Main movie": "Pääelokuva",
  "Title {number}": "Nimike {number}",
  "Editions": "Versiot",
- "Edition {number}": "Versio {number}"
+ "Edition {number}": "Versio {number}",
+ "Decode on the CPU": "Pura suorittimella",
+ "CPU decoding": "Suoritinpurku"
 }

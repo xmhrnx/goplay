@@ -534,5 +534,7 @@
  "Main movie": "Основной фильм",
  "Title {number}": "Раздел {number}",
  "Editions": "Издания",
- "Edition {number}": "Издание {number}"
+ "Edition {number}": "Издание {number}",
+ "Decode on the CPU": "Декодировать процессором",
+ "CPU decoding": "Декодирование процессором"
 }

@@ -534,5 +534,7 @@
  "Main movie": "Главни филм",
  "Title {number}": "Наслов {number}",
  "Editions": "Издања",
- "Edition {number}": "Издање {number}"
+ "Edition {number}": "Издање {number}",
+ "Decode on the CPU": "Декодирај процесором",
+ "CPU decoding": "Декодирање процесором"
 }

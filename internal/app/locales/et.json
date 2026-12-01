@@ -528,5 +528,7 @@
  "Main movie": "Põhifilm",
  "Title {number}": "Pealkiri {number}",
  "Editions": "Väljaanded",
- "Edition {number}": "Väljaanne {number}"
+ "Edition {number}": "Väljaanne {number}",
+ "Decode on the CPU": "Dekodeeri protsessoriga",
+ "CPU decoding": "Protsessoriga dekodeerimine"
 }

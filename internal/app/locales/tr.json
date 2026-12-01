@@ -528,5 +528,7 @@
  "Main movie": "Ana film",
  "Title {number}": "DVD başlığı {number}",
  "Editions": "Video sürümleri",
- "Edition {number}": "Sürüm {number}"
+ "Edition {number}": "Sürüm {number}",
+ "Decode on the CPU": "İşlemciyle çöz",
+ "CPU decoding": "İşlemciyle çözme"
 }

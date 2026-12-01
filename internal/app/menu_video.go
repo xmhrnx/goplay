@@ -43,7 +43,7 @@ func (u *ui) videoMenu() *menu.Menu {
 	u.items(m, "-", "zoom_in", "zoom_out", "zoom_reset", "rotate")
 	check(m, tr("Mirror"), func() bool { return u.flipH }, func() { u.flipH = !u.flipH; a.player.SetFlip(u.flipH, u.flipV) })
 	check(m, tr("Flip Upside Down"), func() bool { return u.flipV }, func() { u.flipV = !u.flipV; a.player.SetFlip(u.flipH, u.flipV) })
-	u.items(m, "-", "deinterlace", "-", "screenshot", "screenshot_clean", "-", "info")
+	u.items(m, "-", "deinterlace", "cpu_decode", "-", "screenshot", "screenshot_clean", "-", "info")
 	m.Separator()
 	m.Item(tr("Video Settings…"), func() { u.dialogs.settings.show("Video") })
 	return m

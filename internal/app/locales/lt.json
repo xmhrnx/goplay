@@ -534,5 +534,7 @@
  "Main movie": "Pagrindinis filmas",
  "Title {number}": "Pavadinimas {number}",
  "Editions": "Leidimai",
- "Edition {number}": "Leidimas {number}"
+ "Edition {number}": "Leidimas {number}",
+ "Decode on the CPU": "Dekoduoti procesoriumi",
+ "CPU decoding": "Dekodavimas procesoriumi"
 }

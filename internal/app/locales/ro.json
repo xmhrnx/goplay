@@ -531,5 +531,7 @@
  "Main movie": "Filmul principal",
  "Title {number}": "Titlul {number}",
  "Editions": "Ediții",
- "Edition {number}": "Ediția {number}"
+ "Edition {number}": "Ediția {number}",
+ "Decode on the CPU": "Decodează cu procesorul",
+ "CPU decoding": "Decodare cu procesorul"
 }

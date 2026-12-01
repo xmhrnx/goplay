@@ -18,6 +18,7 @@ const (
 	KeyAudioLang       = "alang"
 	KeyAudioMatchUI    = "audio_match_ui"
 	KeyAudioDevice     = "audio_device"
+	KeyHwdec           = "hwdec"
 	KeyAuto3D          = "auto_3d"
 	KeyStereoView      = "stereo_view"
 	KeyVRFOV           = "vr_fov"
@@ -37,4 +38,7 @@ const (
 	// KeySubtitleChoice stores the subtitle track last picked, as a
 	// player.TrackChoice in JSON, to pick in every file after.
 	KeySubtitleChoice = "subtitle_choice"
+	// KeyHwdecHardware stores the hardware decoding mode to return to
+	// when decoding on the CPU is turned off.
+	KeyHwdecHardware = "hwdec_hardware"
 )

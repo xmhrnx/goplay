@@ -528,5 +528,7 @@
  "Main movie": "ಮುಖ್ಯ ಚಲನಚಿತ್ರ",
  "Title {number}": "ಶೀರ್ಷಿಕೆ {number}",
  "Editions": "ವೀಡಿಯೊ ಆವೃತ್ತಿಗಳು",
- "Edition {number}": "ಆವೃತ್ತಿ {number}"
+ "Edition {number}": "ಆವೃತ್ತಿ {number}",
+ "Decode on the CPU": "CPU ನಲ್ಲಿ ಡಿಕೋಡ್ ಮಾಡಿ",
+ "CPU decoding": "CPU ಡಿಕೋಡಿಂಗ್"
 }

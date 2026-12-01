@@ -528,5 +528,7 @@
  "Main movie": "Κύρια ταινία",
  "Title {number}": "Τίτλος {number}",
  "Editions": "Εκδόσεις",
- "Edition {number}": "Έκδοση {number}"
+ "Edition {number}": "Έκδοση {number}",
+ "Decode on the CPU": "Αποκωδικοποίηση με τον επεξεργαστή",
+ "CPU decoding": "Αποκωδικοποίηση CPU"
 }

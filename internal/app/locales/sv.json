@@ -528,5 +528,7 @@
  "Main movie": "Huvudfilm",
  "Title {number}": "Titel {number}",
  "Editions": "Utgåvor",
- "Edition {number}": "Utgåva {number}"
+ "Edition {number}": "Utgåva {number}",
+ "Decode on the CPU": "Avkoda med processorn",
+ "CPU decoding": "Processoravkodning"
 }

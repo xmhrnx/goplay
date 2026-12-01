@@ -531,5 +531,7 @@
  "Main movie": "Galvenā filma",
  "Title {number}": "Nosaukums {number}",
  "Editions": "Izdevumi",
- "Edition {number}": "Izdevums {number}"
+ "Edition {number}": "Izdevums {number}",
+ "Decode on the CPU": "Dekodēt ar procesoru",
+ "CPU decoding": "Dekodēšana ar procesoru"
 }

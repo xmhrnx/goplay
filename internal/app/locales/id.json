@@ -528,5 +528,7 @@
  "Main movie": "Film utama",
  "Title {number}": "Judul DVD {number}",
  "Editions": "Edisi video",
- "Edition {number}": "Versi {number}"
+ "Edition {number}": "Versi {number}",
+ "Decode on the CPU": "Dekode dengan CPU",
+ "CPU decoding": "Dekode CPU"
 }

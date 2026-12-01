@@ -528,5 +528,7 @@
  "Main movie": "الفيلم الرئيسي",
  "Title {number}": "عنوان DVD {number}",
  "Editions": "إصدارات الفيديو",
- "Edition {number}": "الإصدار {number}"
+ "Edition {number}": "الإصدار {number}",
+ "Decode on the CPU": "فك الترميز بالمعالج",
+ "CPU decoding": "فك الترميز بالمعالج"
 }

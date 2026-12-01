@@ -46,7 +46,7 @@ var Defs = []Def{
 		Options: []Option{{"30 seconds", "30"}, {"1 minute", "60"}, {"2 minutes", "120"}, {"5 minutes", "300"}}},
 	{Key: KeyVolumeStep, Section: "Playback", Label: "Up and down keys change volume by", Kind: Choice, Default: "5",
 		Options: []Option{{"1%", "1"}, {"2%", "2"}, {"5%", "5"}, {"10%", "10"}}},
-	{Key: "hwdec", Section: "Playback", Label: "Hardware decoding", Kind: Choice, Default: "auto-safe", MPV: "hwdec",
+	{Key: KeyHwdec, Section: "Playback", Label: "Hardware decoding", Kind: Choice, Default: "auto-safe", MPV: "hwdec",
 		Help:    "Decodes on the graphics card: much less CPU and power. Turn off if the picture shows glitches.",
 		Options: []Option{{"Automatic", "auto-safe"}, {"Automatic (any method)", "auto"}, {"Automatic, copy back", "auto-copy"}, {"Off", "no"}}},
 

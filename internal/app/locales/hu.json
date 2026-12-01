@@ -528,5 +528,7 @@
  "Main movie": "Fő film",
  "Title {number}": "{number}. cím",
  "Editions": "Változatok",
- "Edition {number}": "{number}. változat"
+ "Edition {number}": "{number}. változat",
+ "Decode on the CPU": "Dekódolás a processzorral",
+ "CPU decoding": "Processzoros dekódolás"
 }

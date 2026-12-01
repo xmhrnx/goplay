@@ -528,5 +528,7 @@
  "Main movie": "მთავარი ფილმი",
  "Title {number}": "DVD სათაური {number}",
  "Editions": "ვიდეო გამოცემები",
- "Edition {number}": "ვერსია {number}"
+ "Edition {number}": "ვერსია {number}",
+ "Decode on the CPU": "პროცესორით დეკოდირება",
+ "CPU decoding": "პროცესორით დეკოდირება"
 }

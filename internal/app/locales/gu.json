@@ -528,5 +528,7 @@
  "Main movie": "મુખ્ય ફિલ્મ",
  "Title {number}": "DVD શીર્ષક {number}",
  "Editions": "વિડિઓ આવૃત્તિઓ",
- "Edition {number}": "સંસ્કરણ {number}"
+ "Edition {number}": "સંસ્કરણ {number}",
+ "Decode on the CPU": "CPU પર ડીકોડ કરો",
+ "CPU decoding": "CPU ડીકોડિંગ"
 }

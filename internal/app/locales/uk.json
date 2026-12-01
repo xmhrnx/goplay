@@ -534,5 +534,7 @@
  "Main movie": "Основний фільм",
  "Title {number}": "Розділ {number}",
  "Editions": "Видання",
- "Edition {number}": "Видання {number}"
+ "Edition {number}": "Видання {number}",
+ "Decode on the CPU": "Декодувати процесором",
+ "CPU decoding": "Декодування процесором"
 }

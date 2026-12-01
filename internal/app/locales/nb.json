@@ -528,5 +528,7 @@
  "Main movie": "Hovedfilm",
  "Title {number}": "Tittel {number}",
  "Editions": "Utgaver",
- "Edition {number}": "Utgave {number}"
+ "Edition {number}": "Utgave {number}",
+ "Decode on the CPU": "Dekod med CPU-en",
+ "CPU decoding": "CPU-dekoding"
 }

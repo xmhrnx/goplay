@@ -528,5 +528,7 @@
  "Main movie": "Filamu kuu",
  "Title {number}": "Jina la DVD {number}",
  "Editions": "Matoleo ya video",
- "Edition {number}": "Toleo la {number}"
+ "Edition {number}": "Toleo la {number}",
+ "Decode on the CPU": "Simbua kwa CPU",
+ "CPU decoding": "Usimbuaji wa CPU"
 }

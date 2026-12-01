@@ -528,5 +528,7 @@
  "Main movie": "ภาพยนตร์หลัก",
  "Title {number}": "ชื่อดีวีดี {number}",
  "Editions": "ฉบับวิดีโอ",
- "Edition {number}": "เวอร์ชัน {number}"
+ "Edition {number}": "เวอร์ชัน {number}",
+ "Decode on the CPU": "ถอดรหัสด้วย CPU",
+ "CPU decoding": "การถอดรหัสด้วย CPU"
 }

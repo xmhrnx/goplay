@@ -528,5 +528,7 @@
  "Main movie": "मुख्य फ़िल्म",
  "Title {number}": "डीवीडी शीर्षक {number}",
  "Editions": "वीडियो संस्करण",
- "Edition {number}": "संस्करण {number}"
+ "Edition {number}": "संस्करण {number}",
+ "Decode on the CPU": "CPU पर डिकोड करें",
+ "CPU decoding": "CPU डिकोडिंग"
 }

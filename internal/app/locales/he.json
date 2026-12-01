@@ -528,5 +528,7 @@
  "Main movie": "הסרט הראשי",
  "Title {number}": "כותרת DVD {number}",
  "Editions": "מהדורות וידאו",
- "Edition {number}": "גרסה {number}"
+ "Edition {number}": "גרסה {number}",
+ "Decode on the CPU": "פענוח במעבד",
+ "CPU decoding": "פענוח במעבד"
 }

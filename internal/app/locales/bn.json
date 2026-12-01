@@ -528,5 +528,7 @@
  "Main movie": "মূল চলচ্চিত্র",
  "Title {number}": "ডিভিডি শিরোনাম {number}",
  "Editions": "ভিডিও সংস্করণ",
- "Edition {number}": "সংস্করণ {number}"
+ "Edition {number}": "সংস্করণ {number}",
+ "Decode on the CPU": "CPU দিয়ে ডিকোড করুন",
+ "CPU decoding": "CPU ডিকোডিং"
 }

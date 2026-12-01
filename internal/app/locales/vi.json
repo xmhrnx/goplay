@@ -528,5 +528,7 @@
  "Main movie": "Phim chính",
  "Title {number}": "Tiêu đề DVD {number}",
  "Editions": "Phiên bản video",
- "Edition {number}": "Phiên bản {number}"
+ "Edition {number}": "Phiên bản {number}",
+ "Decode on the CPU": "Giải mã bằng CPU",
+ "CPU decoding": "Giải mã bằng CPU"
 }

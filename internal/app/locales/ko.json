@@ -528,5 +528,7 @@
  "Main movie": "본편",
  "Title {number}": "DVD 제목 {number}",
  "Editions": "비디오 에디션",
- "Edition {number}": "버전 {number}"
+ "Edition {number}": "버전 {number}",
+ "Decode on the CPU": "CPU로 디코딩",
+ "CPU decoding": "CPU 디코딩"
 }

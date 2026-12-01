@@ -528,5 +528,7 @@
  "Main movie": "முதன்மைத் திரைப்படம்",
  "Title {number}": "தலைப்பு {number}",
  "Editions": "வீடியோ பதிப்புகள்",
- "Edition {number}": "பதிப்பு {number}"
+ "Edition {number}": "பதிப்பு {number}",
+ "Decode on the CPU": "CPU-வில் டிகோட் செய்",
+ "CPU decoding": "CPU டிகோடிங்"
 }

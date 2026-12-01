@@ -96,6 +96,32 @@ func TestStereoFilterApplies(t *testing.T) {
 	}
 }
 
+func TestSetHwdecDuringFilter(t *testing.T) {
+	p, _ := newTestPlayer(t)
+	p.Set("hwdec", "auto-safe")
+	if err := p.SetFilter("goplay-3d", StereoFilter(LayoutSBSHalf, ViewRedCyan)); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.SetHwdec("no"); err != nil {
+		t.Fatal(err)
+	}
+	if hw, _ := p.Get("hwdec"); hw != "no" {
+		t.Errorf("hwdec after choosing the CPU = %q, want no", hw)
+	}
+	if err := p.SetHwdec("auto"); err != nil {
+		t.Fatal(err)
+	}
+	if hw, _ := p.Get("hwdec"); hw != "auto-copy" {
+		t.Errorf("hwdec back on during filtering = %q, want auto-copy", hw)
+	}
+	if err := p.SetFilter("goplay-3d", ""); err != nil {
+		t.Fatal(err)
+	}
+	if hw, _ := p.Get("hwdec"); hw != "auto" {
+		t.Errorf("hwdec after removing the filter = %q, want auto", hw)
+	}
+}
+
 func TestVRFilterCommands(t *testing.T) {
 	p, dir := newTestPlayer(t)
 	if err := p.Open([]string{filepath.Join(dir, "vr360_equirect.mp4")}, false); err != nil {

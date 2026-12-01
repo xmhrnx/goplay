@@ -531,5 +531,7 @@
  "Main movie": "Hlavný film",
  "Title {number}": "Titul {number}",
  "Editions": "Edície",
- "Edition {number}": "Edícia {number}"
+ "Edition {number}": "Edícia {number}",
+ "Decode on the CPU": "Dekódovať procesorom",
+ "CPU decoding": "Dekódovanie procesorom"
 }

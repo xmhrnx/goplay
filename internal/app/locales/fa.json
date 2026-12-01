@@ -528,5 +528,7 @@
  "Main movie": "فیلم اصلی",
  "Title {number}": "عنوان DVD {number}",
  "Editions": "نسخه های ویدئویی",
- "Edition {number}": "نسخه {number}"
+ "Edition {number}": "نسخه {number}",
+ "Decode on the CPU": "رمزگشایی با پردازنده",
+ "CPU decoding": "رمزگشایی با پردازنده"
 }

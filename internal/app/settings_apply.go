@@ -37,6 +37,11 @@ func (a *App) applySetting(key string) {
 		// The player follows the device as it comes and goes.
 		a.player.SetAudioDevice(v)
 		return
+	case settings.KeyHwdec:
+		if err := a.player.SetHwdec(v); err != nil {
+			a.toastError(tr("{setting}: mpv didn't accept {option}", "setting", tr(d.Label), "option", "hwdec="+v))
+		}
+		return
 	case settings.KeyStereoView:
 		if a.stereo.layout != player.Layout2D {
 			a.stereo.view = player.StereoView(v)

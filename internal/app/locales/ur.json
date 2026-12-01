@@ -528,5 +528,7 @@
  "Main movie": "مرکزی فلم",
  "Title {number}": "DVD ٹائٹل {number}",
  "Editions": "ویڈیو ایڈیشن",
- "Edition {number}": "ورژن {number}"
+ "Edition {number}": "ورژن {number}",
+ "Decode on the CPU": "CPU سے ڈی کوڈ کریں",
+ "CPU decoding": "CPU ڈی کوڈنگ"
 }

@@ -45,6 +45,22 @@ func (p *Player) copyBackHwdec(on bool) {
 	}
 }
 
+// SetHwdec sets the hardware decoding mode ("no" decodes on the CPU).
+// While goplay's filters hold copy-back mode, a hardware mode is kept
+// for when they're removed; "no" takes effect at once.
+func (p *Player) SetHwdec(mode string) error {
+	if p.hwdecSaved != "" && mode != "no" && !strings.HasSuffix(mode, "-copy") {
+		p.hwdecSaved = mode
+		return nil
+	}
+	p.hwdecSaved = ""
+	if err := p.h.SetString("hwdec", mode); err != nil {
+		return err
+	}
+	p.copyBackHwdec(len(p.filters) > 0)
+	return nil
+}
+
 // FilterCommand sends a runtime command to a labeled filter, e.g. new
 // angles to the 360° projection without rebuilding it.
 func (p *Player) FilterCommand(label, cmd, arg string) error {

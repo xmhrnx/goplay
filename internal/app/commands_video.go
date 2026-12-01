@@ -1,6 +1,10 @@
 package app
 
-import "math"
+import (
+	"math"
+
+	"github.com/mehran9675/goplay/internal/settings"
+)
 
 func (a *App) screenshot(mode string) {
 	if err := a.player.Screenshot(mode); err != nil {
@@ -56,4 +60,21 @@ func (a *App) toggleSetting(key, label string) {
 	}
 	a.setSetting(key, v)
 	a.osd(onOff(tr(label), on))
+}
+
+// cpuDecoding reports whether hardware decoding is off.
+func (a *App) cpuDecoding() bool { return a.settings.Get(settings.KeyHwdec) == "no" }
+
+// toggleCPUDecode switches between decoding on the CPU and the hardware
+// decoding mode chosen before.
+func (a *App) toggleCPUDecode() {
+	on := !a.cpuDecoding()
+	mode := "no"
+	if on {
+		a.settings.Set(settings.KeyHwdecHardware, a.settings.Get(settings.KeyHwdec))
+	} else if mode = a.settings.Get(settings.KeyHwdecHardware); mode == "" || mode == "no" {
+		mode = settings.Lookup(settings.KeyHwdec).Default
+	}
+	a.setSetting(settings.KeyHwdec, mode)
+	a.osd(onOff(tr("CPU decoding"), on))
 }

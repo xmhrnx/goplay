@@ -528,5 +528,7 @@
  "Main movie": "正片",
  "Title {number}": "DVD 标题 {number}",
  "Editions": "视频版本",
- "Edition {number}": "版本{number}"
+ "Edition {number}": "版本{number}",
+ "Decode on the CPU": "使用 CPU 解码",
+ "CPU decoding": "CPU 解码"
 }

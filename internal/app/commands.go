@@ -107,6 +107,7 @@ func (a *App) registerCommands() {
 		when(act("fit_cycle", "Change Picture Size", "Video", nil, a.cycleFit), hasMedia),
 		when(toggle(act("deinterlace", "Deinterlace", "Video", k("D"), func() { a.toggleSetting("deinterlace", "Deinterlace") }),
 			func() bool { return a.settings.Bool("deinterlace") }), hasMedia),
+		toggle(act("cpu_decode", "Decode on the CPU", "Video", k("Shift+D"), a.toggleCPUDecode), a.cpuDecoding),
 		when(act("next_video", "Next Video Track", "Video", nil, func() { a.cycleTrack(player.Video) }), func() bool { return len(st.TracksOf(player.Video)) > 1 }),
 		when(toggle(act("info", "Media Information", "Video", k("I"), func() { a.ui.toggleInfo() }), func() bool { return a.ui.infoOpen }), hasMedia),
 

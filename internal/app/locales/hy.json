@@ -528,5 +528,7 @@
  "Main movie": "Հիմնական ֆիլմ",
  "Title {number}": "DVD վերնագիր {number}",
  "Editions": "Տեսահոլովակներ",
- "Edition {number}": "Տարբերակ {number}"
+ "Edition {number}": "Տարբերակ {number}",
+ "Decode on the CPU": "Ապակոդավորել պրոցեսորով",
+ "CPU decoding": "Պրոցեսորային ապակոդավորում"
 }
