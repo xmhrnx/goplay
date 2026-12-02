@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/xmhrnx/giode/i18n"
+	"github.com/xmhrnx/giode/ui/i18n"
 )
 
 // TrackKind is a track type, named as mpv names it.

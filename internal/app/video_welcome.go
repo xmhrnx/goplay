@@ -1,10 +1,10 @@
 package app
 
 import (
-	"github.com/xmhrnx/giode/components/button"
-	"github.com/xmhrnx/giode/elements"
-	"github.com/xmhrnx/giode/styles"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/components/button"
+	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 // welcomeScreen is the empty state: what to open, and what was played

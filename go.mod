@@ -5,7 +5,7 @@ go 1.26.6
 require (
 	gioui.org v0.10.2
 	github.com/ncruces/zenity v0.10.15
-	github.com/xmhrnx/giode v1.0.33-alpha.1
+	github.com/xmhrnx/giode v1.0.33-alpha.1.0.20261202151401-3df05f786ee4
 	golang.org/x/net v0.50.0
 )
 

@@ -1,18 +1,15 @@
 package app
 
 import (
-	"github.com/xmhrnx/giode/components/progress"
-	"github.com/xmhrnx/giode/elements"
-	"github.com/xmhrnx/giode/styles"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/components/progress"
+	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 // osdView is the transient message at the top of the picture.
 func osdView(u *ui) elements.Element {
 	top := 20
-	if u.overlay() {
-		top += u.titleHeightDp()
-	}
 	children := []elements.Element{elements.Text(u.osdText, styles.Styles{Color: colText, FontSize: 15, FontWeight: properties.FontWeightMedium})}
 	if u.osdLevel >= 0 {
 		// The bar fills the width it's given, so a box sets it.

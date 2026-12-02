@@ -3,7 +3,7 @@ package app
 import (
 	"math"
 
-	"github.com/xmhrnx/giode/components/menu"
+	"github.com/xmhrnx/giode/ui/components/menu"
 )
 
 // speedMenu lists the playback speeds.

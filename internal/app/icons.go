@@ -1,10 +1,10 @@
 package app
 
 import (
-	"github.com/xmhrnx/giode/components/icon"
-	"github.com/xmhrnx/giode/elements"
-	"github.com/xmhrnx/giode/styles"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/components/icon"
+	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 // icons are Material Design glyphs (Apache 2.0) on a 24×24 grid,

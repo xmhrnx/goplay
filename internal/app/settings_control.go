@@ -4,13 +4,13 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/xmhrnx/giode/components/dropdown"
-	"github.com/xmhrnx/giode/components/input"
-	"github.com/xmhrnx/giode/components/slider"
-	"github.com/xmhrnx/giode/components/toggle"
-	"github.com/xmhrnx/giode/elements"
-	"github.com/xmhrnx/giode/styles"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/components/dropdown"
+	"github.com/xmhrnx/giode/ui/components/input"
+	"github.com/xmhrnx/giode/ui/components/slider"
+	"github.com/xmhrnx/giode/ui/components/toggle"
+	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 
 	"github.com/mehran9675/goplay/internal/settings"
 )

@@ -29,9 +29,11 @@ Website: [xmhrnx.github.io/goplay](https://xmhrnx.github.io/goplay/).
   by its address.
 
 **Controls**
-- In a window, the title bar and the controls sit above and below the
-  picture, never over it. Maximized or fullscreen, they float over the video
-  and appear when you move to the top or bottom edge; the pointer hides.
+- The system's own window frame, in GoPlay's dark colors (on Windows 11 the
+  title bar, its text and the border match the app).
+- In a window, the controls sit below the picture, never over it.
+  Fullscreen, they float over the video and appear when you move to the
+  bottom edge; the pointer hides.
 - Timeline with chapters, buffered ranges and an A–B loop, and a preview of
   the time and chapter under the pointer.
 - Speed from 0.25× to 4× with pitch kept, frame stepping, A–B repeat, file

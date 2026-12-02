@@ -3,7 +3,7 @@ package app
 import (
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/components/dialog"
+	"github.com/xmhrnx/giode/ui/components/dialog"
 )
 
 // dialogs are the modal windows, each in its own dialog_*.go file.

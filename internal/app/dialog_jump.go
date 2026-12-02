@@ -4,9 +4,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/xmhrnx/giode/components/dialog"
-	"github.com/xmhrnx/giode/components/input"
-	"github.com/xmhrnx/giode/elements"
+	"github.com/xmhrnx/giode/ui/components/dialog"
+	"github.com/xmhrnx/giode/ui/components/input"
+	"github.com/xmhrnx/giode/ui/elements"
 
 	"github.com/mehran9675/goplay/internal/player"
 )

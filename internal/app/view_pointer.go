@@ -28,7 +28,7 @@ func (u *ui) trackPointer(gtx layout.Context) {
 		}
 	}
 	st := &u.a.player.State
-	u.cursorHidden = u.overlay() && !st.Idle && !st.Paused && !u.topShown && !u.bottomShown && !u.modalOpen() &&
+	u.cursorHidden = u.overlay() && !st.Idle && !st.Paused && !u.bottomShown && !u.modalOpen() &&
 		time.Since(u.lastMove) >= u.hideDelay()
 	if u.cursorHidden {
 		pointer.CursorNone.Add(gtx.Ops)

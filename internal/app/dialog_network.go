@@ -9,10 +9,10 @@ import (
 
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/components/button"
-	"github.com/xmhrnx/giode/components/dialog"
-	"github.com/xmhrnx/giode/components/input"
-	"github.com/xmhrnx/giode/components/virtuallist"
+	"github.com/xmhrnx/giode/ui/components/button"
+	"github.com/xmhrnx/giode/ui/components/dialog"
+	"github.com/xmhrnx/giode/ui/components/input"
+	"github.com/xmhrnx/giode/ui/components/virtuallist"
 
 	"github.com/mehran9675/goplay/internal/cast"
 	"github.com/mehran9675/goplay/internal/settings"

@@ -3,7 +3,7 @@ package app
 import (
 	"time"
 
-	"github.com/xmhrnx/giode/components/toaster"
+	"github.com/xmhrnx/giode/ui/components/toaster"
 
 	"github.com/mehran9675/goplay/internal/settings"
 )

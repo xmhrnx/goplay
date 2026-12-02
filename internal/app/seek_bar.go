@@ -13,7 +13,7 @@ import (
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
 
-	"github.com/xmhrnx/giode/components/kit"
+	"github.com/xmhrnx/giode/ui/components/kit"
 )
 
 // seekBar is the timeline: what's played, what's buffered, chapter

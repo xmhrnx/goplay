@@ -3,7 +3,7 @@ package app
 import (
 	"gioui.org/io/key"
 
-	"github.com/xmhrnx/giode/shortcut"
+	"github.com/xmhrnx/giode/ui/shortcut"
 
 	"github.com/mehran9675/goplay/internal/actions"
 )

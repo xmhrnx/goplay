@@ -3,7 +3,7 @@ package app
 import (
 	"time"
 
-	"github.com/xmhrnx/giode/components/menu"
+	"github.com/xmhrnx/giode/ui/components/menu"
 
 	"github.com/mehran9675/goplay/internal/library"
 	"github.com/mehran9675/goplay/internal/player"

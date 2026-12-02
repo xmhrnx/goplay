@@ -3,11 +3,11 @@ package app
 import (
 	"strings"
 
-	"github.com/xmhrnx/giode/components/dialog"
-	"github.com/xmhrnx/giode/components/virtuallist"
-	"github.com/xmhrnx/giode/elements"
-	"github.com/xmhrnx/giode/styles"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/components/dialog"
+	"github.com/xmhrnx/giode/ui/components/virtuallist"
+	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 // logDialog shows mpv's recent log lines.

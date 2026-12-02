@@ -8,10 +8,10 @@ import (
 	"gioui.org/font"
 	"gioui.org/font/gofont"
 	"gioui.org/font/opentype"
-	"github.com/xmhrnx/giode/elements"
-	"github.com/xmhrnx/giode/fonts"
-	"github.com/xmhrnx/giode/styles"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/ui/fonts"
+	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 
 	notofonts "github.com/mehran9675/goplay/fonts"
 )
@@ -37,8 +37,6 @@ const (
 
 // Sizes in dp.
 const (
-	titleBarH    = 36
-	titleBarMacH = 30
 	controlBarH  = 92
 	panelWidth   = 360
 	buttonSize   = 40
