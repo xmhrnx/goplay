@@ -1,17 +1,14 @@
 package app
 
 import (
-	"github.com/xmhrnx/giode/elements"
-	"github.com/xmhrnx/giode/styles"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 // infoPanel is the media information panel.
 func infoPanel(u *ui) elements.Element {
 	top := 16
-	if u.overlay() {
-		top += u.titleHeightDp()
-	}
 	rows := []elements.Element{elements.Text(tr("Media information"), styles.Styles{Color: colText, FontSize: 13, FontWeight: properties.FontWeightSemiBold})}
 	for _, r := range u.infoRows {
 		rows = append(rows, elements.Row(styles.Styles{Gap: 12, Wrap: properties.WrapNoWrap},

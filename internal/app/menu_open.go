@@ -1,6 +1,6 @@
 package app
 
-import "github.com/xmhrnx/giode/components/menu"
+import "github.com/xmhrnx/giode/ui/components/menu"
 
 // openMenu holds the ways to open media and what's open.
 func (u *ui) openMenu() *menu.Menu {

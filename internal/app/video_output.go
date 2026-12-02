@@ -52,16 +52,15 @@ func (a *App) releaseVideo() {
 	}
 }
 
-// updateVideoMargins keeps mpv's picture out of the title bar's and
-// control bar's strips when they're beside the video (a normal window);
-// maximized and fullscreen, the bars float over it.
+// updateVideoMargins keeps mpv's picture out of the control bar's strip
+// when it's below the video; in fullscreen and picture in picture the
+// bar floats over it.
 func (a *App) updateVideoMargins(fb image.Point) {
 	top, bottom := 0.0, 0.0
 	if !a.ui.overlay() {
-		top = float64(a.ui.titleHeightPx()) / float64(fb.Y)
 		bottom = float64(a.ui.barHeightPx()) / float64(fb.Y)
-		if top+bottom > 0.8 {
-			top, bottom = 0, 0
+		if bottom > 0.8 {
+			bottom = 0
 		}
 	}
 	if top != a.ui.marginTop {

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xmhrnx/giode/components/virtuallist"
+	"github.com/xmhrnx/giode/ui/components/virtuallist"
 
 	"github.com/mehran9675/goplay/internal/cast"
 )

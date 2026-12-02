@@ -30,6 +30,19 @@ func (a *App) setFullscreen(on bool) {
 	a.dirty = true
 }
 
+// toggleMaximize maximizes the window or restores it, leaving
+// fullscreen or picture in picture first.
+func (a *App) toggleMaximize() {
+	if a.ui.pip {
+		a.togglePiP()
+	}
+	if a.g.Fullscreen() {
+		a.setFullscreen(false)
+		return
+	}
+	a.g.ToggleMaximize()
+}
+
 // setOnTop keeps the window above others, or not.
 func (a *App) setOnTop(on bool) {
 	a.g.SetAlwaysOnTop(on)
@@ -96,7 +109,7 @@ func (a *App) sizeToVideo() {
 	if s <= 0 {
 		s = 1
 	}
-	chrome := a.ui.titleHeightDp() + controlBarH
+	chrome := controlBarH
 	maxW, maxH := float32(maxFitW), float32(maxFitH)
 	if sc, err := a.g.Screen(); err == nil && sc.WorkArea.Width > 0 {
 		maxW, maxH = sc.WorkArea.Width*maxFit, sc.WorkArea.Height*maxFit

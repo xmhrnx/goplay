@@ -7,8 +7,8 @@ import (
 	"gioui.org/f32"
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode/components/menu"
-	"github.com/xmhrnx/giode/elements"
+	"github.com/xmhrnx/giode/ui/components/menu"
+	"github.com/xmhrnx/giode/ui/elements"
 )
 
 // anchor records where an element was laid out, to open popovers from
@@ -20,7 +20,7 @@ type anchor struct {
 	pos, tracked image.Point
 	size         image.Point
 	// frame is when the current frame started; el may be laid out more
-	// than once in it (measured first, as the title bar does).
+	// than once in it (measured first, then placed).
 	frame time.Time
 }
 

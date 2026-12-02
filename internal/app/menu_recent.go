@@ -1,6 +1,6 @@
 package app
 
-import "github.com/xmhrnx/giode/components/menu"
+import "github.com/xmhrnx/giode/ui/components/menu"
 
 // recentMenu lists the recently played files.
 func (u *ui) recentMenu() *menu.Menu {

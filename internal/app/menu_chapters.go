@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/xmhrnx/giode/components/menu"
+	"github.com/xmhrnx/giode/ui/components/menu"
 
 	"github.com/mehran9675/goplay/internal/player"
 )

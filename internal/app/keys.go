@@ -1,7 +1,11 @@
 package app
 
 import (
+	"fmt"
+	"os"
+
 	"gioui.org/io/key"
+	"github.com/xmhrnx/giode/system/power"
 
 	"github.com/mehran9675/goplay/internal/actions"
 	"github.com/mehran9675/goplay/internal/settings"
@@ -67,16 +71,31 @@ func (a *App) escape() bool {
 	return false
 }
 
+// windowTitle is the title the system's title bar shows: what's playing,
+// and where it's cast to.
+func (a *App) windowTitle() string {
+	st := &a.player.State
+	switch {
+	case a.casting():
+		return tr("{title} — casting to {device}", "title", st.Title, "device", a.cast.device)
+	case !st.Idle && st.Title != "":
+		return st.Title + " — GoPlay"
+	}
+	return "GoPlay"
+}
+
 // afterPlayerChange reacts to state changes: keeping the display awake
 // while playing, the window title, remembering progress.
 func (a *App) afterPlayerChange() {
 	st := &a.player.State
 	playing := !st.Idle && !st.Paused && !a.casting()
-	a.g.KeepScreenOn(playing && st.HasVideo())
-	title := "GoPlay"
-	if !st.Idle && st.Title != "" {
-		title = st.Title + " — GoPlay"
+	if awake := playing && st.HasVideo(); awake != a.screenOn {
+		a.screenOn = awake
+		if err := power.KeepScreenOn(a.g, awake); err != nil {
+			fmt.Fprintln(os.Stderr, "GoPlay: keeping the screen on:", err)
+		}
 	}
+	title := a.windowTitle()
 	if title != a.title {
 		a.title = title
 		a.g.SetTitle(title)

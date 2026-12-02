@@ -2,19 +2,16 @@ package app
 
 import (
 	"image"
-	"runtime"
 	"time"
 
 	"gioui.org/f32"
 	"gioui.org/gesture"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/drawer"
-	"github.com/xmhrnx/giode/components/menu"
-	"github.com/xmhrnx/giode/components/titlebar"
-	"github.com/xmhrnx/giode/components/toaster"
-	"github.com/xmhrnx/giode/styles"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/components/drawer"
+	"github.com/xmhrnx/giode/ui/components/menu"
+	"github.com/xmhrnx/giode/ui/components/toaster"
+	"github.com/xmhrnx/giode/ui/styles"
 
 	"github.com/mehran9675/goplay/internal/settings"
 )
@@ -31,17 +28,16 @@ type ui struct {
 	// marginTop and marginBottom are the video margins last sent to mpv.
 	marginTop, marginBottom float64
 
-	title *titlebar.TitleBar
-	bar   *controlBar
+	bar *controlBar
 
-	// The chrome in overlay mode (maximized, fullscreen, picture in
-	// picture) shows while the pointer is over its strip.
-	topHover, bottomHover gesture.Hover
-	topShown, bottomShown bool
-	lastMove              time.Time
-	lastPointer           f32.Point
-	cursorHidden          bool
-	pointerTag            struct{}
+	// The control bar in overlay mode (fullscreen, picture in picture)
+	// shows while the pointer is over its strip.
+	bottomHover  gesture.Hover
+	bottomShown  bool
+	lastMove     time.Time
+	lastPointer  f32.Point
+	cursorHidden bool
+	pointerTag   struct{}
 
 	pip         bool
 	pipRestore  giode.Rect // the window's place and size before, in dp
@@ -71,26 +67,12 @@ type ui struct {
 
 	toasts *toaster.Toaster
 
-	appMenuAnchor *anchor
-
 	// flipH and flipV mirror the picture (per file).
 	flipH, flipV bool
 }
 
 func newUI(a *App) *ui {
 	u := &ui{a: a, osdLevel: -1, lastMove: time.Now()}
-	// The bar itself is transparent: titleBar puts it on a solid strip
-	// or a fade, depending on the mode.
-	u.title = titlebar.New(windowCtl{a}, "GoPlay", styles.Styles{
-		Background: "transparent",
-		Color:      colText,
-		FontSize:   13,
-		Height:     properties.Height(u.titleHeightDp()),
-	})
-	if runtime.GOOS == "darwin" {
-		u.title.Variant(titlebar.VariantMac)
-	}
-	u.title.Trailing(u.titleButtons()...)
 	u.bar = newControlBar(u)
 	u.video = newVideoArea(u)
 	u.panel = newSidePanel(u)
@@ -123,25 +105,16 @@ func (a *App) rebuildUI() {
 	a.ui = u
 }
 
-func (u *ui) titleHeightDp() int {
-	if runtime.GOOS == "darwin" {
-		return titleBarMacH
-	}
-	return titleBarH
-}
-
 func (u *ui) dp(v int) int { return int(float32(v)*u.scale + 0.5) }
 
-func (u *ui) titleHeightPx() int { return u.dp(u.titleHeightDp()) }
-func (u *ui) barHeightPx() int   { return u.dp(controlBarH) }
+func (u *ui) barHeightPx() int { return u.dp(controlBarH) }
 
-// overlay reports whether the chrome floats over the video (fullscreen,
-// picture in picture, and maximized except on macOS) rather than sitting
-// beside it. A zoomed Mac window is still an ordinary window, with its
-// title bar above the content.
+// overlay reports whether the control bar floats over the video
+// (fullscreen, picture in picture) rather than sitting below it. A
+// maximized window keeps the system's title bar, and the bar below the
+// video as in any other window.
 func (u *ui) overlay() bool {
-	g := u.a.g
-	return g.Fullscreen() || u.pip || (g.Maximized() && runtime.GOOS != "darwin")
+	return u.a.g.Fullscreen() || u.pip
 }
 
 // beginFrame records the frame's size and refreshes what depends on
@@ -151,7 +124,7 @@ func (u *ui) beginFrame(fb image.Point, scale float32) {
 	if u.overlay() {
 		u.videoRect = image.Rectangle{Max: fb}
 	} else {
-		u.videoRect = image.Rect(0, u.titleHeightPx(), fb.X, fb.Y-u.barHeightPx())
+		u.videoRect = image.Rect(0, 0, fb.X, fb.Y-u.barHeightPx())
 	}
 	if u.infoOpen && !time.Now().Before(u.infoNext) {
 		u.infoRows = u.a.player.MediaInfo()

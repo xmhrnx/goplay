@@ -27,7 +27,7 @@ import (
 	"sync/atomic"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/elements"
+	"github.com/xmhrnx/giode/ui/elements"
 
 	"github.com/mehran9675/goplay/internal/actions"
 	"github.com/mehran9675/goplay/internal/library"
@@ -41,6 +41,7 @@ type App struct {
 	g        *giode.App
 	player   *player.Player
 	settings *settings.Store
+	fonts    *uiFonts
 	history  *library.History
 	actions  *actions.Registry
 	ui       *ui
@@ -61,8 +62,10 @@ type App struct {
 	dirty bool
 
 	// The window: its title as last set and its size in pixels.
-	title   string
-	winSize image.Point
+	title string
+	// screenOn is whether the display is being kept awake.
+	screenOn bool
+	winSize  image.Point
 
 	// starting runs once the video output is ready (or failed): the files
 	// and commands from the command line. mpv turns video off for a file
@@ -114,14 +117,20 @@ func New(files, commands []string, icon []byte) (*App, error) {
 	a.loadPrefs()
 
 	a.g = giode.New(giode.Config{
-		Title:      "GoPlay",
-		Locale:     uiLocale(a.settings.Get(settings.KeyLanguage)),
-		Intl:       intlOptions,
-		Size:       image.Pt(960, 600),
-		MinSize:    image.Pt(360, 240),
-		Resizable:  true,
-		Frameless:  true,
-		Center:     true,
+		Title:     "GoPlay",
+		Locale:    uiLocale(a.settings.Get(settings.KeyLanguage)),
+		Intl:      intlOptions,
+		Size:      image.Pt(960, 600),
+		MinSize:   image.Pt(360, 240),
+		Resizable: true,
+		Center:    true,
+		NativeFrame: giode.NativeFrame{
+			Appearance: giode.FrameAppearanceDark,
+			TitleBar:   colSurface,
+			TitleText:  colText,
+			Border:     colBorder,
+			Corners:    giode.FrameCornersRound,
+		},
 		Background: colBackground,
 		Icon:       icon,
 		Renderer:   giode.RendererOpenGL,
@@ -152,6 +161,8 @@ func New(files, commands []string, icon []byte) (*App, error) {
 	}
 
 	setupTheme()
+	a.fonts = loadUIFonts()
+	a.fonts.register(uiLocale(a.settings.Get(settings.KeyLanguage)))
 	a.registerCommands()
 	a.applyKeyBindings()
 	a.ui = newUI(a)

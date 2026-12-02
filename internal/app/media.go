@@ -5,7 +5,7 @@ import (
 	"errors"
 	"path/filepath"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/system/files"
 
 	"github.com/mehran9675/goplay/internal/library"
 )
@@ -28,9 +28,9 @@ func extList(exts map[string]bool) []string {
 // the paths back with Post.
 func (a *App) pick(types []string, multiple bool, then func([]string)) {
 	a.picked(func() ([]string, error) {
-		files, err := a.g.PickFiles(context.Background(), giode.PickOptions{Types: types, Multiple: multiple})
+		picked, err := files.Pick(context.Background(), a.g, files.PickOptions{Types: types, Multiple: multiple})
 		var paths []string
-		for _, f := range files {
+		for _, f := range picked {
 			f.Close()
 			if f.Path != "" {
 				paths = append(paths, f.Path)
@@ -46,7 +46,7 @@ func (a *App) picked(show func() ([]string, error), then func([]string)) {
 		paths, err := show()
 		a.Post(func() {
 			switch {
-			case errors.Is(err, giode.ErrCanceled):
+			case errors.Is(err, files.ErrCanceled):
 			case err != nil:
 				a.toastError(tr("The file dialog failed: {error}", "error", err))
 			case len(paths) > 0:
@@ -62,7 +62,7 @@ func (a *App) openFileDialog() {
 
 func (a *App) openFolderDialog() {
 	a.picked(func() ([]string, error) {
-		d, err := a.g.PickFolder(context.Background(), giode.FolderOptions{Title: tr("Open Folder")})
+		d, err := files.PickFolder(context.Background(), a.g, files.FolderOptions{Title: tr("Open Folder")})
 		return []string{d}, err
 	}, func(p []string) { a.openItems(p, false) })
 }
@@ -80,7 +80,7 @@ func (a *App) openDisc() {
 			}
 			a.toast(tr("There's no DVD or Blu-ray in a drive. Pick a disc's folder."))
 			a.picked(func() ([]string, error) {
-				d, err := a.g.PickFolder(context.Background(), giode.FolderOptions{Title: tr("Open DVD or Blu-ray")})
+				d, err := files.PickFolder(context.Background(), a.g, files.FolderOptions{Title: tr("Open DVD or Blu-ray")})
 				return []string{d}, err
 			}, func(p []string) {
 				if k, _ := library.Disc(p[0]); k == library.NoDisc {

@@ -5,7 +5,7 @@ import (
 
 	"gioui.org/io/key"
 
-	"github.com/xmhrnx/giode/shortcut"
+	"github.com/xmhrnx/giode/ui/shortcut"
 )
 
 // Shortcuts are written the way Giode's shortcut package reads them:

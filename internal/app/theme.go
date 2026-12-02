@@ -1,19 +1,9 @@
 package app
 
 import (
-	"os"
-	"runtime"
-	"strings"
-
-	"gioui.org/font"
-	"gioui.org/font/gofont"
-	"gioui.org/font/opentype"
-	"github.com/xmhrnx/giode/elements"
-	"github.com/xmhrnx/giode/fonts"
-	"github.com/xmhrnx/giode/styles"
-	"github.com/xmhrnx/giode/styles/properties"
-
-	notofonts "github.com/mehran9675/goplay/fonts"
+	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/ui/styles"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 // The look: near-black surfaces, white for what matters, no color but
@@ -37,8 +27,6 @@ const (
 
 // Sizes in dp.
 const (
-	titleBarH    = 36
-	titleBarMacH = 30
 	controlBarH  = 92
 	panelWidth   = 360
 	buttonSize   = 40
@@ -71,8 +59,7 @@ func gapped(row func(i int) elements.Element) func(i int) elements.Element {
 	}
 }
 
-// setupTheme installs the palette Giode components draw with, and the
-// platform's own UI font.
+// setupTheme installs the palette Giode components draw with.
 func setupTheme() {
 	properties.SetMode(properties.ModeDark)
 	properties.SetPalette(properties.ModeDark, properties.Palette{
@@ -90,87 +77,7 @@ func setupTheme() {
 		Danger:     colDanger,
 		Info:       "#c9c9d1",
 	})
-	fonts.Register(uiFonts())
 	registerIcons()
-}
-
-// uiFonts loads the platform's interface font - Segoe UI on Windows,
-// Helvetica Neue on macOS, Cantarell or DejaVu Sans on Linux - with the
-// Go fonts as a fallback for anything they lack.
-func uiFonts() []font.FontFace {
-	var candidates []struct {
-		path   string
-		weight font.Weight
-	}
-	add := func(path string, w font.Weight) {
-		candidates = append(candidates, struct {
-			path   string
-			weight font.Weight
-		}{path, w})
-	}
-	switch runtime.GOOS {
-	case "windows":
-		dir := os.Getenv("WINDIR") + `\Fonts\`
-		add(dir+"segoeui.ttf", font.Normal)
-		add(dir+"seguisb.ttf", font.SemiBold)
-		add(dir+"segoeuib.ttf", font.Bold)
-	case "darwin":
-		add("/System/Library/Fonts/HelveticaNeue.ttc", font.Normal)
-	default:
-		add("/usr/share/fonts/cantarell/Cantarell-VF.otf", font.Normal)
-		add("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", font.Normal)
-		add("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", font.Bold)
-		add("/usr/share/fonts/TTF/DejaVuSans.ttf", font.Normal)
-	}
-	var faces []font.FontFace
-	for _, c := range candidates {
-		data, err := os.ReadFile(c.path)
-		if err != nil {
-			continue
-		}
-		fs, err := opentype.ParseCollection(data)
-		if err != nil {
-			continue
-		}
-		for _, f := range fs {
-			// A collection (.ttc) carries its own weights; a single
-			// file is the weight it was listed as.
-			if len(fs) == 1 {
-				f.Font.Weight = c.weight
-			}
-			f.Font.Typeface = ""
-			faces = append(faces, f)
-		}
-	}
-	faces = append(faces, scriptFonts()...)
-	return append(faces, gofont.Collection()...)
-}
-
-// scriptFonts loads the embedded Noto fonts, which text falls back to
-// for scripts the UI font lacks (Bengali, Thai, CJK, ...).
-func scriptFonts() []font.FontFace {
-	files, err := notofonts.FS.ReadDir(".")
-	if err != nil {
-		return nil
-	}
-	var faces []font.FontFace
-	for _, file := range files {
-		data, err := notofonts.FS.ReadFile(file.Name())
-		if err != nil {
-			continue
-		}
-		fs, err := opentype.ParseCollection(data)
-		if err != nil {
-			continue
-		}
-		for _, f := range fs {
-			// Each needs a typeface of its own: Gio keys faces by their
-			// description, so one sharing the UI font's would replace it.
-			f.Font.Typeface = font.Typeface(strings.TrimSuffix(file.Name(), ".ttf"))
-			faces = append(faces, f)
-		}
-	}
-	return faces
 }
 
 // scrollStyles fill a scrolling page and use goplay's scroll bar.
