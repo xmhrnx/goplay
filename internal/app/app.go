@@ -41,6 +41,7 @@ type App struct {
 	g        *giode.App
 	player   *player.Player
 	settings *settings.Store
+	fonts    *uiFonts
 	history  *library.History
 	actions  *actions.Registry
 	ui       *ui
@@ -160,6 +161,8 @@ func New(files, commands []string, icon []byte) (*App, error) {
 	}
 
 	setupTheme()
+	a.fonts = loadUIFonts()
+	a.fonts.register(uiLocale(a.settings.Get(settings.KeyLanguage)))
 	a.registerCommands()
 	a.applyKeyBindings()
 	a.ui = newUI(a)

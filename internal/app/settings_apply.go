@@ -27,6 +27,7 @@ func (a *App) applySetting(key string) {
 	switch key {
 	case settings.KeyLanguage:
 		giode.SetLocale(uiLocale(v))
+		a.fonts.register(uiLocale(v))
 		a.rebuildUI()
 		a.player.Set("alang", a.audioLanguages())
 		return
