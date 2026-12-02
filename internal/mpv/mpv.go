@@ -7,14 +7,7 @@
 package mpv
 
 /*
-#cgo !darwin pkg-config: mpv
-// On macOS libmpv comes from Homebrew, in its prefix for the
-// architecture: no pkg-config needed (its mpv.pc also wants libarchive's,
-// which Homebrew keeps out of the prefix).
-#cgo darwin,arm64 CFLAGS: -I/opt/homebrew/include
-#cgo darwin,arm64 LDFLAGS: -L/opt/homebrew/lib -lmpv
-#cgo darwin,amd64 CFLAGS: -I/usr/local/include
-#cgo darwin,amd64 LDFLAGS: -L/usr/local/lib -lmpv
+#cgo pkg-config: mpv
 #include <stdlib.h>
 #include <stdint.h>
 #include <mpv/client.h>
