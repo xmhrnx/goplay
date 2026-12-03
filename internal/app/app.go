@@ -152,6 +152,7 @@ func New(files, commands []string, icon []byte) (*App, error) {
 				a.g.InstallContextActions()
 			}
 		},
+		OnReady:             a.keepSystemTitleBar,
 		OnWindowStateChange: a.windowStateChanged,
 		OnShutdown:          a.shutdown,
 	})

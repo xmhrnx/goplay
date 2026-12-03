@@ -3,6 +3,7 @@ package app
 import (
 	"image"
 
+	gioapp "gioui.org/app"
 	"github.com/xmhrnx/giode"
 
 	"github.com/mehran9675/goplay/internal/settings"
@@ -28,6 +29,15 @@ func (a *App) setFullscreen(on bool) {
 	}
 	a.g.SetFullscreen(on)
 	a.dirty = true
+}
+
+// keepSystemTitleBar asks for the system's title bar again once the
+// first frame is on screen. On macOS Gio learns that the window has one
+// only when it draws; a window option set before then (the title, a
+// size) is applied as if it had none, and Gio draws a title bar of its
+// own instead - blue, with Windows' buttons.
+func (a *App) keepSystemTitleBar() {
+	a.g.Window().Option(gioapp.Decorated(true))
 }
 
 // toggleMaximize maximizes the window or restores it, leaving
