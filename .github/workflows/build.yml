@@ -83,9 +83,26 @@ jobs:
           security create-keychain -p ci build.keychain
           security default-keychain -s build.keychain
           security unlock-keychain -p ci build.keychain
+          # Stays unlocked through signing and notarizing.
+          security set-keychain-settings -lut 7200 build.keychain
+          # find-identity and codesign look in the search list, which a
+          # new keychain isn't on by itself.
+          security list-keychains -d user -s build.keychain $(security list-keychains -d user | tr -d '"')
           security import cert.p12 -k build.keychain -P "$MACOS_CERT_PASS" -T /usr/bin/codesign
-          security set-key-partition-list -S apple-tool:,apple: -s -k ci build.keychain
           rm cert.p12
+          # Apple's Developer ID intermediate, which the certificate
+          # chains through: without it the identity isn't valid.
+          curl -fsSL -o devid.cer https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer
+          security import devid.cer -k build.keychain || true
+          rm devid.cer
+          security set-key-partition-list -S apple-tool:,apple: -s -k ci build.keychain > /dev/null
+          security find-identity -v -p codesigning build.keychain
+          identity=$(security find-identity -v -p codesigning build.keychain | sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p' | head -n 1)
+          if [ -z "$identity" ]; then
+            echo "::error::MACOS_CERT_BASE64 holds no valid Developer ID Application identity (listed above)"
+            exit 1
+          fi
+          echo "GIODE_MACOS_IDENTITY=$identity" >> "$GITHUB_ENV"
       - name: Package
         env:
           # Signed with the certificate's Developer ID identity, and
