@@ -31,9 +31,9 @@ func (a *App) osdLevel(text string, level float64) {
 // flashPlayPause shows a large play or pause symbol fading out in the
 // middle of the picture.
 func (u *ui) flashPlayPause(playing bool) {
-	u.flash = "pause"
+	u.flash = iconPause
 	if playing {
-		u.flash = "play"
+		u.flash = iconPlay
 	}
 	u.flashAt = time.Now()
 }

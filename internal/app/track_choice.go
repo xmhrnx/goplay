@@ -22,6 +22,8 @@ func (a *App) pickTrack(k player.TrackKind, id int) {
 			return
 		}
 		a.settings.Set(settings.KeySubtitleChoice, string(data))
+	case player.Video:
+		// Files have one video track worth playing: nothing to remember.
 	}
 }
 

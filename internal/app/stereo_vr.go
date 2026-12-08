@@ -83,7 +83,9 @@ func (a *App) sendVRView() {
 		s.live = false
 	}
 	w, h := a.vrOutputSize()
-	a.player.SetFilter("goplay-360", player.VRFilter(s.projection, s.vrStereo, s.vr, w, h))
+	if err := a.player.SetFilter("goplay-360", player.VRFilter(s.projection, s.vrStereo, s.vr, w, h)); err != nil {
+		a.toastError(tr("360°: {error}", "error", err))
+	}
 }
 
 // vrDragEnd restores full resolution after a drag.

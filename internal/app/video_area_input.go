@@ -48,6 +48,8 @@ func (v *videoArea) handleVRDrag(gtx layout.Context) {
 			a.vrDrag(d.X, d.Y)
 		case pointer.Release, pointer.Cancel:
 			a.vrDragEnd()
+		default:
+			// A drag gesture reports no other kinds.
 		}
 	}
 }

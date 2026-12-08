@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -111,14 +112,14 @@ func (a *App) revealCurrent() {
 	}
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
-	case "windows":
-		cmd = exec.Command("explorer", "/select,", path)
-	case "darwin":
-		cmd = exec.Command("open", "-R", path)
+	case goosWindows:
+		cmd = exec.CommandContext(context.Background(), "explorer", "/select,", path)
+	case goosDarwin:
+		cmd = exec.CommandContext(context.Background(), "open", "-R", path)
 	default:
-		cmd = exec.Command("xdg-open", filepath.Dir(path))
+		cmd = exec.CommandContext(context.Background(), "xdg-open", filepath.Dir(path))
 	}
-	startDetached(cmd)
+	a.startDetached(cmd)
 }
 
 func (a *App) copyCurrentPath() {

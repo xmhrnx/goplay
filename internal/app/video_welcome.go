@@ -29,12 +29,12 @@ func newWelcomeScreen(u *ui) *welcomeScreen {
 		Background: colSurface3, Color: colText, FontSize: 14, FontWeight: properties.FontWeightMedium,
 		Padding: properties.SymmetricInset(18, 11), BorderRadius: 22,
 	}
-	w.openBtn = button.New(tr("Open File"), primary).Icon(ic("file", 18, colOnLight)).OnClick(a.openFileDialog)
+	w.openBtn = button.New(tr("Open File"), primary).Icon(ic(iconFile, 18, colOnLight)).OnClick(a.openFileDialog)
 	w.urlBtn = button.New(tr("Open URL"), secondary).Icon(ic("link", 18, colText)).OnClick(func() { u.dialogs.url.show() })
 	w.folderBtn = button.New(tr("Open Folder"), secondary).Icon(ic("folder", 18, colText)).OnClick(a.openFolderDialog)
 	w.netBtn = button.New(tr("Network"), secondary).Icon(ic("tv", 18, colText)).OnClick(func() { u.dialogs.net.show() })
 	w.againBtn = button.New(tr("Play Again"), primary).Icon(ic("replay", 18, colOnLight)).OnClick(a.playAgain)
-	w.openNextBtn = button.New(tr("Open File"), secondary).Icon(ic("file", 18, colText)).OnClick(a.openFileDialog)
+	w.openNextBtn = button.New(tr("Open File"), secondary).Icon(ic(iconFile, 18, colText)).OnClick(a.openFileDialog)
 	return w
 }
 

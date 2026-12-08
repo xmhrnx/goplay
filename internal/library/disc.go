@@ -27,6 +27,7 @@ type DiscTitle struct {
 	Length time.Duration
 }
 
+// The kinds of disc that Disc tells apart.
 const (
 	NoDisc DiscKind = iota
 	DVD
@@ -122,7 +123,7 @@ func imageKind(path string, size int64) DiscKind {
 	if err != nil {
 		return NoDisc
 	}
-	defer f.Close()
+	defer f.Close() //nolint:errcheck // opened read-only: closing can't lose data
 	buf, _ := io.ReadAll(io.LimitReader(f, 32<<20))
 	switch {
 	case bytes.Contains(buf, []byte("BDMV")):
@@ -143,8 +144,8 @@ func ParseDiscTitle(s string) (DiscTitle, bool) {
 	}
 	n, _ := strconv.Atoi(m[1])
 	h, _ := strconv.Atoi(m[2])
-	min, _ := strconv.Atoi(m[3])
+	mins, _ := strconv.Atoi(m[3])
 	sec, _ := strconv.ParseFloat(m[4], 64)
-	d := time.Duration(h)*time.Hour + time.Duration(min)*time.Minute + time.Duration(sec*float64(time.Second))
+	d := time.Duration(h)*time.Hour + time.Duration(mins)*time.Minute + time.Duration(sec*float64(time.Second))
 	return DiscTitle{Number: n, Length: d}, true
 }

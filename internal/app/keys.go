@@ -51,8 +51,9 @@ func isPlainKey(e key.Event) bool {
 	switch e.Name {
 	case key.NameTab, key.NameReturn, key.NameEnter, key.NameCtrl, key.NameShift, key.NameAlt, key.NameSuper, key.NameCommand:
 		return false
+	default:
+		return true
 	}
-	return true
 }
 
 // escape closes the innermost thing open: a menu, dialog or panel, then

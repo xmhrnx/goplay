@@ -33,6 +33,12 @@ const (
 	Text
 )
 
+// The values a Toggle setting stores: mpv's flag syntax.
+const (
+	Yes = "yes"
+	No  = "no"
+)
+
 // Option is one value a Choice setting can take.
 type Option struct {
 	Label, Value string
@@ -167,7 +173,7 @@ func (s *Store) Get(key string) string {
 }
 
 // Bool reports whether a Toggle setting is on.
-func (s *Store) Bool(key string) bool { return s.Get(key) == "yes" }
+func (s *Store) Bool(key string) bool { return s.Get(key) == Yes }
 
 // Float returns a numeric setting, or 0 if it doesn't parse.
 func (s *Store) Float(key string) float64 {
@@ -217,12 +223,12 @@ func (s *Store) Flush() error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(s.path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(s.path), 0o750); err != nil {
 		return err
 	}
 	// Write then rename, so a crash mid-write can't corrupt the file.
 	tmp := s.path + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o644); err != nil {
+	if err := os.WriteFile(tmp, data, 0o600); err != nil {
 		return err
 	}
 	return os.Rename(tmp, s.path)

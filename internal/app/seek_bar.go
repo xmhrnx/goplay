@@ -2,7 +2,6 @@ package app
 
 import (
 	"image"
-	"image/color"
 	"math"
 	"time"
 
@@ -11,7 +10,6 @@ import (
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
 	"gioui.org/op/clip"
-	"gioui.org/op/paint"
 
 	"github.com/xmhrnx/giode/ui/components/kit"
 )
@@ -33,17 +31,12 @@ type seekBar struct {
 // seekInterval paces seeks while dragging.
 const seekInterval = 60 * time.Millisecond
 
+// Layout handles the pointer over the bar and draws it.
 func (s *seekBar) Layout(gtx layout.Context) layout.Dimensions {
-	a := s.u.a
-	pos, dur := a.timeline()
-	w := gtx.Constraints.Max.X
-	h := gtx.Dp(22)
-	size := image.Pt(w, h)
+	pos, dur := s.u.a.timeline()
+	size := image.Pt(gtx.Constraints.Max.X, gtx.Dp(22))
 	pad := float32(gtx.Dp(6))
-	span := float32(w) - 2*pad
-	fracAt := func(x float32) float64 {
-		return math.Max(0, math.Min(1, float64((x-pad)/span)))
-	}
+	g := seekGeometry{pad: pad, span: float32(size.X) - 2*pad, dur: dur}
 
 	area := clip.Rect{Max: size}.Push(gtx.Ops)
 	event.Op(gtx.Ops, s)
@@ -52,10 +45,44 @@ func (s *seekBar) Layout(gtx layout.Context) layout.Dimensions {
 		pointer.CursorPointer.Add(gtx.Ops)
 	}
 	kit.BlockDragHere(gtx)
+	s.updateHover(gtx)
+	s.updateDrag(gtx, g)
+	area.Pop()
+	if s.dragging {
+		kit.MarkLive()
+	}
+
+	s.draw(gtx, size.Y, g, pos)
+	return layout.Dimensions{Size: size}
+}
+
+// seekGeometry maps between times, fractions of the duration and x
+// positions on the bar.
+type seekGeometry struct {
+	pad  float32 // space at each end, for the knob
+	span float32 // the track's length
+	dur  float64
+}
+
+// fracAt is the fraction of the duration at x, clamped to the track.
+func (g seekGeometry) fracAt(x float32) float64 {
+	return math.Max(0, math.Min(1, float64((x-g.pad)/g.span)))
+}
+
+// x is where time t lies on the track.
+func (g seekGeometry) x(t float64) float32 {
+	if g.dur <= 0 {
+		return g.pad
+	}
+	return g.pad + g.span*float32(math.Max(0, math.Min(1, t/g.dur)))
+}
+
+// updateHover follows the pointer for the knob and the time preview.
+func (s *seekBar) updateHover(gtx layout.Context) {
 	for {
 		ev, ok := gtx.Event(pointer.Filter{Target: s, Kinds: pointer.Move | pointer.Enter | pointer.Leave | pointer.Cancel})
 		if !ok {
-			break
+			return
 		}
 		if e, ok := ev.(pointer.Event); ok {
 			switch e.Kind {
@@ -67,103 +94,41 @@ func (s *seekBar) Layout(gtx layout.Context) layout.Dimensions {
 			}
 		}
 	}
+}
+
+// updateDrag seeks as the bar is pressed and dragged: to keyframes,
+// paced by seekInterval, while dragging, and exactly on release.
+func (s *seekBar) updateDrag(gtx layout.Context, g seekGeometry) {
+	a := s.u.a
 	for {
 		e, ok := s.drag.Update(gtx.Metric, gtx.Source, gesture.Horizontal)
 		if !ok {
-			break
+			return
 		}
-		if dur <= 0 {
+		if g.dur <= 0 {
 			continue
 		}
 		s.hoverX = e.Position.X
 		switch e.Kind {
 		case pointer.Press:
 			s.dragging = true
-			s.dragFrac = fracAt(e.Position.X)
+			s.dragFrac = g.fracAt(e.Position.X)
 			a.seekFraction(s.dragFrac, false)
 			s.lastSeek = time.Now()
 		case pointer.Drag:
-			s.dragFrac = fracAt(e.Position.X)
+			s.dragFrac = g.fracAt(e.Position.X)
 			if time.Since(s.lastSeek) >= seekInterval {
 				a.seekFraction(s.dragFrac, false)
 				s.lastSeek = time.Now()
 			}
 		case pointer.Release:
-			s.dragFrac = fracAt(e.Position.X)
+			s.dragFrac = g.fracAt(e.Position.X)
 			a.seekFraction(s.dragFrac, true)
 			s.dragging = false
 		case pointer.Cancel:
 			s.dragging = false
+		default:
+			// A drag gesture reports no other kinds.
 		}
 	}
-	area.Pop()
-	if s.dragging {
-		kit.MarkLive()
-	}
-
-	active := s.hovered || s.dragging
-	trackH := float32(gtx.Dp(4))
-	if active {
-		trackH = float32(gtx.Dp(6))
-	}
-	y := (float32(h) - trackH) / 2
-	x := func(t float64) float32 {
-		if dur <= 0 {
-			return pad
-		}
-		return pad + span*float32(math.Max(0, math.Min(1, t/dur)))
-	}
-	bar := func(x0, x1 float32, c color.NRGBA) {
-		if x1 <= x0 {
-			return
-		}
-		r := int(trackH / 2)
-		rect := image.Rect(int(x0), int(y), int(math.Ceil(float64(x1))), int(y+trackH))
-		paint.FillShape(gtx.Ops, c, clip.UniformRRect(rect, r).Op(gtx.Ops))
-	}
-
-	// What's left is dark and see-through, what's buffered a faint
-	// white over it, and what's played white, so the three stand apart.
-	bar(pad, pad+span, rgba(0x34343a, 0xcc))
-	st := &a.player.State
-	if !a.casting() {
-		for _, r := range st.CacheRanges {
-			bar(x(r[0]), x(r[1]), rgba(0xffffff, 0x2a))
-		}
-		if !math.IsNaN(st.ABLoopA) {
-			end := dur
-			if !math.IsNaN(st.ABLoopB) {
-				end = st.ABLoopB
-			}
-			bar(x(st.ABLoopA), x(end), rgba(0xf5a524, 0x90))
-		}
-	}
-	shown := pos
-	if s.dragging {
-		shown = s.dragFrac * dur
-	}
-	bar(pad, x(shown), rgba(0xffffff, 0xff))
-	// Chapter marks: small gaps in the track.
-	if !a.casting() && dur > 0 {
-		gap := float32(gtx.Dp(2))
-		for _, c := range st.Chapters {
-			if c.Time <= 0.5 || c.Time >= dur-0.5 {
-				continue
-			}
-			cx := x(c.Time)
-			r := image.Rect(int(cx-gap/2), int(y-1), int(cx+gap/2), int(y+trackH+1))
-			paint.FillShape(gtx.Ops, rgba(0x000000, 0xb0), clip.Rect(r).Op())
-		}
-	}
-	if active && dur > 0 {
-		r := float32(gtx.Dp(7))
-		cx := x(shown)
-		if !s.dragging {
-			cx = max(pad, min(pad+span, s.hoverX))
-		}
-		c := image.Rect(int(cx-r), int(float32(h)/2-r), int(cx+r), int(float32(h)/2+r))
-		paint.FillShape(gtx.Ops, rgba(0xffffff, 0xff), clip.Ellipse(c).Op(gtx.Ops))
-		s.preview(gtx, fracAt(cx)*dur, cx)
-	}
-	return layout.Dimensions{Size: size}
 }

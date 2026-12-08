@@ -74,6 +74,9 @@ palette (Ctrl+K / Cmd+K).
 // no console) as well as on stderr, and exits.
 func fatal(err error) {
 	log.Print(err)
-	zenity.Error(err.Error(), zenity.Title("GoPlay"))
+	if dlgErr := zenity.Error(err.Error(), zenity.Title("GoPlay")); dlgErr != nil {
+		// No dialog (zenity missing, no display): stderr has the error.
+		log.Print("showing the error dialog: ", dlgErr)
+	}
 	os.Exit(1)
 }

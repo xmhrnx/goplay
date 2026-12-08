@@ -150,7 +150,9 @@ func New(files, commands []string, icon []byte) (*App, error) {
 			if runtime.GOOS == "linux" {
 				// Linux file managers find "Play with GoPlay" in the
 				// user's home; the other systems' installers add it.
-				a.g.InstallContextActions()
+				if err := a.g.InstallContextActions(); err != nil {
+					a.appendLog("error", "goplay", "adding Play with GoPlay to the file manager: "+err.Error())
+				}
 			}
 		},
 		OnReady:             a.keepSystemTitleBar,

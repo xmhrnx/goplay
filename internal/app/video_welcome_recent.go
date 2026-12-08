@@ -22,10 +22,7 @@ func (w *welcomeScreen) clearRecent() elements.Element {
 				c = colText
 			}
 			return elements.Text(tr("Clear"), styles.Styles{Color: c, FontSize: 12})
-		}).Label(tr("Clear recent")).Focusable(false).OnClick(func(elements.ClickEvent) {
-			a.history.Clear()
-			a.history.Save()
-		})
+		}).Label(tr("Clear recent")).Focusable(false).OnClick(func(elements.ClickEvent) { a.clearHistory() })
 	})
 }
 
@@ -39,7 +36,7 @@ func (w *welcomeScreen) recentRow(r library.Recent) elements.Element {
 			if s.Hovered {
 				bg = colSurface2
 			}
-			icon := "file"
+			icon := iconFile
 			where := filepath.Dir(r.Path)
 			if library.IsURL(r.Path) {
 				icon, where = "link", hostOf(r.Path)

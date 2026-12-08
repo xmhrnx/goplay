@@ -148,7 +148,7 @@ func (n *netMedia) addAddress(addr string) {
 	}
 	st := n.u.a.settings
 	st.Set(settings.KeyMediaServers, strings.Join(append(addrs, addr), "\n"))
-	st.Flush()
+	n.u.a.saveSettings()
 	n.addrInput.SetText("")
 	n.scan()
 }

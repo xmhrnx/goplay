@@ -29,10 +29,10 @@ func (a *App) applySetting(key string) {
 		giode.SetLocale(uiLocale(v))
 		a.fonts.register(uiLocale(v))
 		a.rebuildUI()
-		a.player.Set("alang", a.audioLanguages())
+		a.applyAudioLanguages(d)
 		return
 	case settings.KeyAudioLang, settings.KeyAudioMatchUI:
-		a.player.Set("alang", a.audioLanguages())
+		a.applyAudioLanguages(d)
 		return
 	case settings.KeyAudioDevice:
 		// The player follows the device as it comes and goes.
@@ -82,4 +82,13 @@ func (a *App) audioLanguages() string {
 		return player.LanguageCodes(uiLocale(a.settings.Get(settings.KeyLanguage)))
 	}
 	return ""
+}
+
+// applyAudioLanguages tells mpv which audio languages to prefer after d,
+// a setting they follow from, changed.
+func (a *App) applyAudioLanguages(d *settings.Def) {
+	langs := a.audioLanguages()
+	if err := a.player.Set("alang", langs); err != nil {
+		a.toastError(tr("{setting}: mpv didn't accept {option}", "setting", tr(d.Label), "option", "alang="+langs))
+	}
 }

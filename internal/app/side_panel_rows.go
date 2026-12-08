@@ -42,7 +42,7 @@ func (p *sidePanel) playlistRow(i int) elements.Element {
 		}
 		var num elements.Element = elements.Text(strconv.Itoa(i+1), styles.Styles{Color: colFaint, FontSize: 12})
 		if current {
-			num = ic("play", 14, colHighlight)
+			num = ic(iconPlay, 14, colHighlight)
 		}
 		titleColor := colText
 		if !current && !s.Hovered {

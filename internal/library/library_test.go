@@ -1,7 +1,6 @@
 package library
 
 import (
-	"os"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -27,7 +26,7 @@ func TestNaturalLess(t *testing.T) {
 func TestExpand(t *testing.T) {
 	dir := t.TempDir()
 	for _, n := range []string{"b 10.mkv", "b 2.mp4", "notes.txt", "a.srt", ".hidden.mkv"} {
-		os.WriteFile(filepath.Join(dir, n), nil, 0o644)
+		writeFile(t, filepath.Join(dir, n), nil)
 	}
 	list, start := Expand([]string{filepath.Join(dir, "b 10.mkv")}, true)
 	if len(list) != 2 || filepath.Base(list[0]) != "b 2.mp4" || start != 1 {

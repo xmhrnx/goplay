@@ -13,7 +13,7 @@ import (
 func (a *App) fileLoaded() {
 	st := &a.player.State
 	a.history.Played(library.Recent{Path: st.Path, Title: titleFor(st)})
-	a.history.Save()
+	a.saveHistory()
 	a.applyTrackChoices()
 	a.stereoFileLoaded()
 	a.ui.fileLoaded()
@@ -32,7 +32,7 @@ func (a *App) fileEnded(reason int, err error) {
 			pos = st.Duration
 		}
 		a.history.Update(a.lastPath, a.lastTitle, pos, st.Duration)
-		a.history.Save()
+		a.saveHistory()
 	}
 	if cmds := a.startupCommands; cmds != nil && reason == mpv.EndError {
 		a.startupCommands = nil

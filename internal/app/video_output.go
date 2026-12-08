@@ -1,6 +1,7 @@
 package app
 
 import (
+	"errors"
 	"image"
 
 	"gioui.org/layout"
@@ -63,16 +64,21 @@ func (a *App) updateVideoMargins(fb image.Point) {
 			bottom = 0
 		}
 	}
+	// Failures are logged, not retried: this runs every frame.
+	var errs []error
 	if top != a.ui.marginTop {
-		a.player.Handle().SetDouble("video-margin-ratio-top", top)
+		errs = append(errs, a.player.Handle().SetDouble("video-margin-ratio-top", top))
 		a.ui.marginTop = top
 	}
 	if bottom != a.ui.marginBottom {
-		a.player.Handle().SetDouble("video-margin-ratio-bottom", bottom)
+		errs = append(errs, a.player.Handle().SetDouble("video-margin-ratio-bottom", bottom))
 		a.ui.marginBottom = bottom
 		// Subtitles go in the picture's black bars when there are any,
 		// but the margins goplay adds are covered by its own bars.
-		a.player.Handle().SetFlag("sub-use-margins", bottom == 0)
+		errs = append(errs, a.player.Handle().SetFlag("sub-use-margins", bottom == 0))
+	}
+	if err := errors.Join(errs...); err != nil {
+		a.appendLog("error", "render", "setting the video margins: "+err.Error())
 	}
 }
 

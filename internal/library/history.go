@@ -72,13 +72,14 @@ func (h *History) Update(path, title string, position, duration float64) {
 	}
 }
 
-// Remove drops one entry; Clear drops them all.
+// Remove drops one entry.
 func (h *History) Remove(path string) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.items = slices.DeleteFunc(h.items, func(x Recent) bool { return x.Path == path })
 }
 
+// Clear drops every entry.
 func (h *History) Clear() {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -96,11 +97,12 @@ func (h *History) Save() error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(h.path), 0o755); err != nil {
+	// The list shows what the user watched: only they may read it.
+	if err := os.MkdirAll(filepath.Dir(h.path), 0o750); err != nil {
 		return err
 	}
 	tmp := h.path + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o644); err != nil {
+	if err := os.WriteFile(tmp, data, 0o600); err != nil {
 		return err
 	}
 	return os.Rename(tmp, h.path)

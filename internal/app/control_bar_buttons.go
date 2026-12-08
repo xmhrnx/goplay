@@ -29,28 +29,27 @@ func (b *controlBar) refresh() {
 	a := b.u.a
 	st := &a.player.State
 	playing := !st.Idle && !st.Paused
-	icon := "play"
+	icon := iconPlay
 	switch {
 	case a.casting():
 		if s := a.cast.status.State; s == cast.StatePlaying || s == cast.StateBuffering || s == cast.StateLoading {
-			icon = "pause"
+			icon = iconPause
 		}
 	case st.EOF && st.Paused:
 		icon = "replay"
 	case playing:
-		icon = "pause"
+		icon = iconPause
 	}
 	b.play.Icon(ic(icon, playIconSize, colOnLight))
 
-	vol, max := st.Volume, st.VolumeMax
-	if max <= 0 {
-		max = 100
+	vol, volMax := st.Volume, st.VolumeMax
+	if volMax <= 0 {
+		volMax = 100
 	}
-	level := vol / max
+	level := vol / volMax
 	if a.casting() {
 		level = math.Max(0, a.cast.status.Volume)
 		vol = level * 100
-		max = 100
 	}
 	mic := "volume-high"
 	switch {

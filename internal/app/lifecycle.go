@@ -88,11 +88,10 @@ func (a *App) shutdown() {
 	if a.lastPath != "" && st.Duration > 0 {
 		a.history.Update(a.lastPath, a.lastTitle, st.Position, st.Duration)
 	}
-	a.history.Save()
 	if a.settings.Bool(settings.KeyRememberVolume) && st.Volume > 0 {
 		a.settings.Set(settings.KeyVolume, strconv.FormatFloat(st.Volume, 'f', 0, 64))
 	}
-	a.settings.Flush()
+	a.saveOnShutdown()
 	a.stopCasting()
 	if !a.resumeSaved {
 		a.player.SaveResumePosition()

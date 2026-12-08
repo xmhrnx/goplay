@@ -110,7 +110,7 @@ func (n *netMedia) row(i int) elements.Element {
 			if ps.Hovered {
 				bg = colSurface2
 			}
-			icon, sub := "file", ""
+			icon, sub := iconFile, ""
 			switch {
 			case e.Folder:
 				icon = "folder"

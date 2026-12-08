@@ -31,7 +31,10 @@ func (a *App) pick(types []string, multiple bool, then func([]string)) {
 		picked, err := files.Pick(context.Background(), a.g, files.PickOptions{Types: types, Multiple: multiple})
 		var paths []string
 		for _, f := range picked {
-			f.Close()
+			// Only the path is used: mpv opens the file itself.
+			if err := f.Close(); err != nil {
+				a.appendLog("warn", "goplay", "closing a picked file: "+err.Error())
+			}
 			if f.Path != "" {
 				paths = append(paths, f.Path)
 			}

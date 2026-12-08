@@ -43,7 +43,7 @@ func newControlBar(u *ui) *controlBar {
 
 	b.prev = ghostButton("previous", iconSize, tr("Previous"), run("previous"))
 	b.next = ghostButton("next", iconSize, tr("Next"), run("next"))
-	b.play = iconbutton.New(ic("play", playIconSize, colOnLight), styles.Styles{
+	b.play = iconbutton.New(ic(iconPlay, playIconSize, colOnLight), styles.Styles{
 		Background:   colHighlight,
 		Width:        playSize,
 		Height:       playSize,
@@ -63,11 +63,11 @@ func newControlBar(u *ui) *controlBar {
 				a.castVolume(float64(v))
 				return
 			}
-			max := a.player.State.VolumeMax
-			if max <= 0 {
-				max = 100
+			volMax := a.player.State.VolumeMax
+			if volMax <= 0 {
+				volMax = 100
 			}
-			a.setVolume(float64(v) * max)
+			a.setVolume(float64(v) * volMax)
 		})
 
 	b.normalize = ghostButton("normalize", iconSize, tr("Even out loudness"), func() { a.toggleSetting("normalize", "Even out loudness") })

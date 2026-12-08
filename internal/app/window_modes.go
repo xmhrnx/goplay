@@ -1,6 +1,7 @@
 package app
 
 import (
+	"errors"
 	"image"
 
 	gioapp "gioui.org/app"
@@ -67,7 +68,7 @@ func (a *App) togglePiP() {
 		a.setOnTop(u.pipWasOnTop)
 		a.g.SetSize(int(u.pipRestore.Width+0.5), int(u.pipRestore.Height+0.5))
 		if u.pipHadFrame {
-			a.g.SetPosition(u.pipRestore.X, u.pipRestore.Y)
+			a.logWindowPlacement(a.g.SetPosition(u.pipRestore.X, u.pipRestore.Y))
 		}
 		return
 	}
@@ -94,7 +95,16 @@ func (a *App) togglePiP() {
 	a.setOnTop(true)
 	a.g.SetSize(w, h)
 	// Where windows can't be placed (Wayland), it stays where it is.
-	a.g.MoveTo(giode.CornerBottomRight, pipMargin)
+	a.logWindowPlacement(a.g.MoveTo(giode.CornerBottomRight, pipMargin))
+}
+
+// logWindowPlacement logs a failure to move the window. Systems that
+// place windows themselves (Wayland) don't count: the window just stays
+// where it is.
+func (a *App) logWindowPlacement(err error) {
+	if err != nil && !errors.Is(err, giode.ErrNotSupported) {
+		a.appendLog("error", "goplay", "moving the window: "+err.Error())
+	}
 }
 
 // windowSizeDp is the window's size in dp.

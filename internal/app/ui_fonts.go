@@ -73,12 +73,12 @@ func platformFonts() []font.FontFace {
 		}{path, w})
 	}
 	switch runtime.GOOS {
-	case "windows":
+	case goosWindows:
 		dir := os.Getenv("WINDIR") + `\Fonts\`
 		add(dir+"segoeui.ttf", font.Normal)
 		add(dir+"seguisb.ttf", font.SemiBold)
 		add(dir+"segoeuib.ttf", font.Bold)
-	case "darwin":
+	case goosDarwin:
 		add("/System/Library/Fonts/HelveticaNeue.ttc", font.Normal)
 	default:
 		add("/usr/share/fonts/cantarell/Cantarell-VF.otf", font.Normal)

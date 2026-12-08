@@ -29,6 +29,8 @@ func TestDefs(t *testing.T) {
 			t.Errorf("%s: group without GroupFunc", d.Key)
 		}
 		switch d.Kind {
+		case Text:
+			// Any text is a valid default.
 		case Toggle:
 			if d.Default != "yes" && d.Default != "no" {
 				t.Errorf("%s: toggle default %q", d.Key, d.Default)
@@ -144,7 +146,7 @@ func TestParseOptions(t *testing.T) {
 // Windows Notepad writes them.
 func TestLoadBOM(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
-	if err := os.WriteFile(path, append([]byte{0xEF, 0xBB, 0xBF}, "{\"seek_step\": \"10\"}"...), 0o644); err != nil {
+	if err := os.WriteFile(path, append([]byte{0xEF, 0xBB, 0xBF}, "{\"seek_step\": \"10\"}"...), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	s, err := Load(path)

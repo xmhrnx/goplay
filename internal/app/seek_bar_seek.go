@@ -60,6 +60,7 @@ func (a *App) seekFraction(f float64, exact bool) {
 	a.player.SeekFraction(f, exact)
 }
 
+// rgba is the color 0xRRGGBB with the given alpha.
 func rgba(rgb uint32, alpha uint8) color.NRGBA {
-	return color.NRGBA{R: uint8(rgb >> 16), G: uint8(rgb >> 8), B: uint8(rgb), A: alpha}
+	return color.NRGBA{R: uint8(rgb >> 16 & 0xff), G: uint8(rgb >> 8 & 0xff), B: uint8(rgb & 0xff), A: alpha}
 }

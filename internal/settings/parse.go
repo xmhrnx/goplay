@@ -14,7 +14,7 @@ func ParseOptions(text string) []MPVOption {
 		line = strings.TrimPrefix(line, "--")
 		name, value, ok := strings.Cut(line, "=")
 		if !ok {
-			value = "yes"
+			value = Yes
 		}
 		out = append(out, MPVOption{strings.TrimSpace(name), strings.TrimSpace(value)})
 	}

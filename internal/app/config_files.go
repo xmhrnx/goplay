@@ -1,10 +1,10 @@
 package app
 
 import (
+	"errors"
+	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"runtime"
 )
 
 var configTemplates = map[string]string{
@@ -34,8 +34,11 @@ func (a *App) openConfigFolder() {
 	if a.configDir == "" {
 		return
 	}
-	os.MkdirAll(filepath.Join(a.configDir, "scripts"), 0o755)
-	openPath(a.configDir)
+	if err := os.MkdirAll(filepath.Join(a.configDir, "scripts"), configDirPerm); err != nil {
+		a.toastError(tr("Couldn't create the configuration folder: {error}", "error", err))
+		return
+	}
+	a.openPath(a.configDir)
 }
 
 // editConfigFile opens mpv.conf or input.conf in a text editor, creating
@@ -45,40 +48,27 @@ func (a *App) editConfigFile(name string) {
 		return
 	}
 	path := filepath.Join(a.configDir, name)
-	if _, err := os.Stat(path); os.IsNotExist(err) {
-		os.MkdirAll(a.configDir, 0o755)
-		os.WriteFile(path, []byte(configTemplates[name]), 0o644)
+	if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
+		if err := writeConfigTemplate(a.configDir, path, configTemplates[name]); err != nil {
+			a.toastError(tr("Couldn't create {file}: {error}", "file", name, "error", err))
+			return
+		}
 	}
-	var cmd *exec.Cmd
-	switch runtime.GOOS {
-	case "windows":
-		cmd = exec.Command("notepad.exe", path)
-	case "darwin":
-		cmd = exec.Command("open", "-t", path)
-	default:
-		cmd = exec.Command("xdg-open", path)
-	}
-	startDetached(cmd)
+	a.startDetached(textEditorCommand(path))
 	a.toast(tr("{file} is read when GoPlay starts", "file", name))
 }
 
-func openPath(p string) {
-	var cmd *exec.Cmd
-	switch runtime.GOOS {
-	case "windows":
-		cmd = exec.Command("explorer", p)
-	case "darwin":
-		cmd = exec.Command("open", p)
-	default:
-		cmd = exec.Command("xdg-open", p)
-	}
-	startDetached(cmd)
-}
+// Permissions for the configuration folder and the files goplay creates
+// in it: they're the user's own, and may hold paths and server addresses.
+const (
+	configDirPerm  = 0o750
+	configFilePerm = 0o600
+)
 
-func openWebPage(u string) { openPath(u) }
-
-func startDetached(cmd *exec.Cmd) {
-	if cmd.Start() == nil {
-		go cmd.Wait()
+// writeConfigTemplate creates the configuration file at path in dir.
+func writeConfigTemplate(dir, path, template string) error {
+	if err := os.MkdirAll(dir, configDirPerm); err != nil {
+		return err
 	}
+	return os.WriteFile(path, []byte(template), configFilePerm)
 }

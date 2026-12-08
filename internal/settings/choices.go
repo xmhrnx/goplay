@@ -5,7 +5,7 @@ package settings
 // T forms where they differ) and the 639-1 code, so tracks tagged either
 // way match.
 var languages = []Option{
-	{"Automatic", ""},
+	{"Automatic", ""}, //nolint:goconst // option labels are English UI text and translation keys
 	{"English", "eng,en"},
 	{"Arabic", "ara,ar"},
 	{"Chinese", "chi,zho,zh"},

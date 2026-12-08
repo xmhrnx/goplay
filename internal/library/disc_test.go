@@ -11,15 +11,15 @@ func TestDisc(t *testing.T) {
 	dir := t.TempDir()
 	dvd := filepath.Join(dir, "Movie DVD")
 	bd := filepath.Join(dir, "Movie BD")
-	os.MkdirAll(filepath.Join(dvd, "VIDEO_TS"), 0o755)
-	os.WriteFile(filepath.Join(dvd, "VIDEO_TS", "VIDEO_TS.IFO"), nil, 0o644)
-	os.WriteFile(filepath.Join(dvd, "VIDEO_TS", "VTS_01_1.VOB"), nil, 0o644)
+	mkdirAll(t, filepath.Join(dvd, "VIDEO_TS"))
+	writeFile(t, filepath.Join(dvd, "VIDEO_TS", "VIDEO_TS.IFO"), nil)
+	writeFile(t, filepath.Join(dvd, "VIDEO_TS", "VTS_01_1.VOB"), nil)
 	// Copied discs sometimes have their names in lower case.
-	os.MkdirAll(filepath.Join(bd, "bdmv"), 0o755)
-	os.WriteFile(filepath.Join(bd, "bdmv", "index.bdmv"), nil, 0o644)
-	os.WriteFile(filepath.Join(dir, "dvd.iso"), append(make([]byte, 40000), "VIDEO_TS"...), 0o644)
-	os.WriteFile(filepath.Join(dir, "bd.iso"), append(make([]byte, 40000), "\x08BDMV"...), 0o644)
-	os.MkdirAll(filepath.Join(dir, "Plain", "VIDEO_TS"), 0o755)
+	mkdirAll(t, filepath.Join(bd, "bdmv"))
+	writeFile(t, filepath.Join(bd, "bdmv", "index.bdmv"), nil)
+	writeFile(t, filepath.Join(dir, "dvd.iso"), append(make([]byte, 40000), "VIDEO_TS"...))
+	writeFile(t, filepath.Join(dir, "bd.iso"), append(make([]byte, 40000), "\x08BDMV"...))
+	mkdirAll(t, filepath.Join(dir, "Plain", "VIDEO_TS"))
 
 	for _, c := range []struct {
 		path string
@@ -73,5 +73,21 @@ func TestParseDiscTitle(t *testing.T) {
 	}
 	if _, ok := ParseDiscTitle("Director's Cut"); ok {
 		t.Error("a file's edition parsed as a disc title")
+	}
+}
+
+// mkdirAll creates dir and its parents, failing the test if it can't.
+func mkdirAll(t *testing.T, dir string) {
+	t.Helper()
+	if err := os.MkdirAll(dir, 0o750); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// writeFile writes data to path, failing the test if it can't.
+func writeFile(t *testing.T, path string, data []byte) {
+	t.Helper()
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatal(err)
 	}
 }

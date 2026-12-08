@@ -2,16 +2,23 @@ package settings
 
 import "strings"
 
+// mpv values that are both a setting's default and one of its options.
+const (
+	hwdecAuto         = "auto-safe" // hwdec: a hardware decoder known to work well
+	audioChannelsAuto = "auto-safe" // audio-channels: the layouts the device reports as safe
+	assOverrideScale  = "scale"     // sub-ass-override: restyle the size only
+)
+
 // Sections are the settings dialog's pages, in order.
-var Sections = []string{"General", "Playback", "Video", "Audio", "Subtitles", "3D & VR", "Casting", "Advanced"}
+var Sections = []string{"General", "Playback", "Video", "Audio", "Subtitles", "3D & VR", "Casting", "Advanced"} //nolint:goconst // section names are English UI text and translation keys
 
 // Defs is every setting, grouped by Section in display order.
 var Defs = []Def{
 	// General
 	{Key: KeyLanguage, Section: "General", Label: "Language", Kind: Choice, Default: "", Options: uiLanguages},
-	{Key: KeyResizeToVideo, Section: "General", Label: "Resize the window to fit each video", Kind: Toggle, Default: "yes"},
+	{Key: KeyResizeToVideo, Section: "General", Label: "Resize the window to fit each video", Kind: Toggle, Default: Yes},
 	{
-		Key: KeyClickToPause, Section: "General", Label: "Click the video to pause", Kind: Toggle, Default: "yes",
+		Key: KeyClickToPause, Section: "General", Label: "Click the video to pause", Kind: Toggle, Default: Yes,
 		Help: "Double-click always toggles fullscreen.",
 	},
 	{
@@ -23,35 +30,35 @@ var Defs = []Def{
 		Help:    "When maximized or fullscreen, where the controls cover the video.",
 		Options: []Option{{"1 second", "1"}, {"2 seconds", "2"}, {"3 seconds", "3"}, {"5 seconds", "5"}},
 	},
-	{Key: KeyRemainingTime, Section: "General", Label: "Show remaining time instead of duration", Kind: Toggle, Default: "no"},
+	{Key: KeyRemainingTime, Section: "General", Label: "Show remaining time instead of duration", Kind: Toggle, Default: No},
 	{
-		Key: KeyOSD, Section: "General", Label: "Show on-screen messages", Kind: Toggle, Default: "yes",
+		Key: KeyOSD, Section: "General", Label: "Show on-screen messages", Kind: Toggle, Default: Yes,
 		Help: "Briefly shows volume, speed and seek changes over the video.",
 	},
-	{Key: KeyPauseMinimized, Section: "General", Label: "Pause when minimized", Kind: Toggle, Default: "no"},
+	{Key: KeyPauseMinimized, Section: "General", Label: "Pause when minimized", Kind: Toggle, Default: No},
 
 	// Playback
 	{
-		Key: "resume", Section: "Playback", Label: "Resume where you left off", Kind: Toggle, Default: "yes",
+		Key: "resume", Section: "Playback", Label: "Resume where you left off", Kind: Toggle, Default: Yes,
 		MPVFunc: func(v string) []MPVOption {
 			return []MPVOption{{"save-position-on-quit", v}, {"resume-playback", v}}
 		},
 	},
 	{
-		Key: "autoplay_next", Section: "Playback", Label: "Play the next file automatically", Kind: Toggle, Default: "yes",
+		Key: "autoplay_next", Section: "Playback", Label: "Play the next file automatically", Kind: Toggle, Default: Yes,
 		MPVFunc: func(v string) []MPVOption {
 			keep := "always"
-			if v == "yes" {
-				keep = "yes"
+			if v == Yes {
+				keep = Yes
 			}
 			return []MPVOption{{"keep-open", keep}}
 		},
 	},
 	{
-		Key: KeyQueueFolder, Section: "Playback", Label: "Queue the rest of the folder", Kind: Toggle, Default: "yes",
+		Key: KeyQueueFolder, Section: "Playback", Label: "Queue the rest of the folder", Kind: Toggle, Default: Yes,
 		Help: "Opening one file also adds the other videos next to it, so Next plays them.",
 	},
-	{Key: KeyRememberVolume, Section: "Playback", Label: "Remember the volume", Kind: Toggle, Default: "yes"},
+	{Key: KeyRememberVolume, Section: "Playback", Label: "Remember the volume", Kind: Toggle, Default: Yes},
 	{
 		Key: "volume_max", Section: "Playback", Label: "Allow volume up to", Kind: Choice, Default: "100", MPV: "volume-max",
 		Options: []Option{{"100%", "100"}, {"130%", "130"}, {"150%", "150"}, {"200%", "200"}},
@@ -69,9 +76,9 @@ var Defs = []Def{
 		Options: []Option{{"1%", "1"}, {"2%", "2"}, {"5%", "5"}, {"10%", "10"}},
 	},
 	{
-		Key: KeyHwdec, Section: "Playback", Label: "Hardware decoding", Kind: Choice, Default: "auto-safe", MPV: "hwdec",
+		Key: KeyHwdec, Section: "Playback", Label: "Hardware decoding", Kind: Choice, Default: hwdecAuto, MPV: "hwdec",
 		Help:    "Decodes on the graphics card: much less CPU and power. Turn off if the picture shows glitches.",
-		Options: []Option{{"Automatic", "auto-safe"}, {"Automatic (any method)", "auto"}, {"Automatic, copy back", "auto-copy"}, {"Off", "no"}},
+		Options: []Option{{"Automatic", hwdecAuto}, {"Automatic (any method)", "auto"}, {"Automatic, copy back", "auto-copy"}, {"Off", No}}, //nolint:goconst // option labels are English UI text and translation keys
 	},
 
 	// Video
@@ -81,11 +88,11 @@ var Defs = []Def{
 		MPVFunc: func(v string) []MPVOption {
 			switch v {
 			case "cover":
-				return []MPVOption{{"keepaspect", "yes"}, {"panscan", "1"}}
+				return []MPVOption{{"keepaspect", Yes}, {"panscan", "1"}}
 			case "stretch":
-				return []MPVOption{{"keepaspect", "no"}, {"panscan", "0"}}
+				return []MPVOption{{"keepaspect", No}, {"panscan", "0"}}
 			}
-			return []MPVOption{{"keepaspect", "yes"}, {"panscan", "0"}}
+			return []MPVOption{{"keepaspect", Yes}, {"panscan", "0"}}
 		},
 	},
 	{
@@ -99,17 +106,17 @@ var Defs = []Def{
 			{"Best, sharper", "ewa_lanczossharp"},
 		},
 	},
-	{Key: "deband", Section: "Video", Label: "Remove color banding", Kind: Toggle, Default: "no", MPV: "deband"},
+	{Key: "deband", Section: "Video", Label: "Remove color banding", Kind: Toggle, Default: No, MPV: "deband"},
 	{
-		Key: "deinterlace", Section: "Video", Label: "Deinterlace", Kind: Toggle, Default: "no", MPV: "deinterlace",
+		Key: "deinterlace", Section: "Video", Label: "Deinterlace", Kind: Toggle, Default: No, MPV: "deinterlace",
 		Help: "For TV recordings and DVDs that show comb-like lines in motion.",
 	},
 	{
-		Key: "interpolation", Section: "Video", Label: "Smooth motion", Kind: Toggle, Default: "no",
+		Key: "interpolation", Section: "Video", Label: "Smooth motion", Kind: Toggle, Default: No,
 		Help: "Blends frames to match the display's refresh rate, removing judder.",
 		MPVFunc: func(v string) []MPVOption {
 			sync := "audio"
-			if v == "yes" {
+			if v == Yes {
 				sync = "display-resample"
 			}
 			return []MPVOption{{"video-sync", sync}, {"interpolation", v}}
@@ -127,13 +134,13 @@ var Defs = []Def{
 			{"Clip", "clip"},
 		},
 	},
-	{Key: "icc", Section: "Video", Label: "Use the display's color profile", Kind: Toggle, Default: "no", MPV: "icc-profile-auto"},
+	{Key: "icc", Section: "Video", Label: "Use the display's color profile", Kind: Toggle, Default: No, MPV: "icc-profile-auto"},
 	{
-		Key: "dither", Section: "Video", Label: "Dither", Kind: Toggle, Default: "no",
+		Key: "dither", Section: "Video", Label: "Dither", Kind: Toggle, Default: No,
 		Help: "Reduces banding on 8-bit displays.",
 		MPVFunc: func(v string) []MPVOption {
-			d := "no"
-			if v == "yes" {
+			d := No
+			if v == Yes {
 				d = "auto"
 			}
 			return []MPVOption{{"dither-depth", d}}
@@ -152,11 +159,11 @@ var Defs = []Def{
 		Options: []Option{{"Automatic", "auto"}},
 	},
 	{Key: KeyAudioLang, Section: "Audio", Label: "Preferred language", Kind: Choice, Default: "", Options: languages},
-	{Key: KeyAudioMatchUI, Section: "Audio", Label: "Prefer the app's language", Kind: Toggle, Default: "yes"},
+	{Key: KeyAudioMatchUI, Section: "Audio", Label: "Prefer the app's language", Kind: Toggle, Default: Yes},
 	{
-		Key: "audio_channels", Section: "Audio", Label: "Channels", Kind: Choice, Default: "auto-safe", MPV: "audio-channels",
+		Key: "audio_channels", Section: "Audio", Label: "Channels", Kind: Choice, Default: audioChannelsAuto, MPV: "audio-channels",
 		Options: []Option{
-			{"Automatic", "auto-safe"},
+			{"Automatic", audioChannelsAuto},
 			{"Automatic (any layout)", "auto"},
 			{"Stereo", "stereo"},
 			{"5.1", "5.1"},
@@ -164,21 +171,21 @@ var Defs = []Def{
 		},
 	},
 	{
-		Key: "spdif", Section: "Audio", Label: "Pass surround sound to the receiver", Kind: Toggle, Default: "no",
+		Key: "spdif", Section: "Audio", Label: "Pass surround sound to the receiver", Kind: Toggle, Default: No,
 		Help: "Sends Dolby and DTS audio undecoded over HDMI or S/PDIF.",
 		MPVFunc: func(v string) []MPVOption {
 			codecs := ""
-			if v == "yes" {
+			if v == Yes {
 				codecs = "ac3,eac3,dts,dts-hd,truehd"
 			}
 			return []MPVOption{{"audio-spdif", codecs}}
 		},
 	},
 	{
-		Key: "normalize", Section: "Audio", Label: "Even out loudness", Kind: Toggle, Default: "no", Group: "af",
+		Key: "normalize", Section: "Audio", Label: "Even out loudness", Kind: Toggle, Default: No, Group: "af",
 		Help: "Raises quiet passages and tames loud ones.",
 		GroupFunc: func(v string) string {
-			if v == "yes" {
+			if v == Yes {
 				// Gain follows each 200 ms frame's RMS toward -24 dBFS
 				// (r), smoothed over 11 frames, at most 18 dB (m) and never
 				// past the peak (p); near-silence (t) is left alone. The old
@@ -189,10 +196,10 @@ var Defs = []Def{
 		},
 	},
 	{
-		Key: "night_mode", Section: "Audio", Label: "Night mode", Kind: Toggle, Default: "no", Group: "af",
+		Key: "night_mode", Section: "Audio", Label: "Night mode", Kind: Toggle, Default: No, Group: "af",
 		Help: "Compresses explosions and music so dialogue stays audible at low volume.",
 		GroupFunc: func(v string) string {
-			if v == "yes" {
+			if v == Yes {
 				// Pivots on dialogue level (-25 dBFS passes unchanged):
 				// up to about +10 dB below it, down to about -8 dB above,
 				// with the output never over -13 dBFS. Near-silence keeps
@@ -225,18 +232,18 @@ var Defs = []Def{
 			return ""
 		},
 	},
-	{Key: "pitch_correction", Section: "Audio", Label: "Keep the pitch when changing speed", Kind: Toggle, Default: "yes", MPV: "audio-pitch-correction"},
+	{Key: "pitch_correction", Section: "Audio", Label: "Keep the pitch when changing speed", Kind: Toggle, Default: Yes, MPV: "audio-pitch-correction"},
 	{
-		Key: "audio_exclusive", Section: "Audio", Label: "Exclusive mode", Kind: Toggle, Default: "no", MPV: "audio-exclusive",
+		Key: "audio_exclusive", Section: "Audio", Label: "Exclusive mode", Kind: Toggle, Default: No, MPV: "audio-exclusive",
 		Help: "Takes over the audio device for bit-perfect output; other apps go silent.",
 	},
 
 	// Subtitles
-	{Key: "sub_visibility", Section: "Subtitles", Label: "Show subtitles", Kind: Toggle, Default: "yes", MPV: "sub-visibility"},
+	{Key: "sub_visibility", Section: "Subtitles", Label: "Show subtitles", Kind: Toggle, Default: Yes, MPV: "sub-visibility"},
 	{Key: "slang", Section: "Subtitles", Label: "Preferred language", Kind: Choice, Default: "", MPV: "slang", Options: languages},
 	{
 		Key: "sub_auto", Section: "Subtitles", Label: "Load subtitle files from the folder", Kind: Choice, Default: "fuzzy", MPV: "sub-auto",
-		Options: []Option{{"Named like the video", "exact"}, {"Containing the video's name", "fuzzy"}, {"All of them", "all"}, {"Off", "no"}},
+		Options: []Option{{"Named like the video", "exact"}, {"Containing the video's name", "fuzzy"}, {"All of them", "all"}, {"Off", No}},
 	},
 	{Key: "sub_scale", Section: "Subtitles", Label: "Text size", Kind: Range, Default: "1", Min: 0.5, Max: 2.5, Step: 0.1, Unit: "×", MPV: "sub-scale"},
 	{
@@ -259,10 +266,10 @@ var Defs = []Def{
 	},
 	{Key: "sub_outline", Section: "Subtitles", Label: "Outline", Kind: Range, Default: "1.65", Min: 0, Max: 6, Step: 0.05, MPV: "sub-outline-size"},
 	{
-		Key: "sub_box", Section: "Subtitles", Label: "Dark box behind the text", Kind: Toggle, Default: "no",
+		Key: "sub_box", Section: "Subtitles", Label: "Dark box behind the text", Kind: Toggle, Default: No,
 		MPVFunc: func(v string) []MPVOption {
 			style := "outline-and-shadow"
-			if v == "yes" {
+			if v == Yes {
 				style = "opaque-box"
 			}
 			return []MPVOption{{"sub-border-style", style}}
@@ -288,29 +295,29 @@ var Defs = []Def{
 		},
 	},
 	{
-		Key: "ass_override", Section: "Subtitles", Label: "Restyle styled (ASS) subtitles", Kind: Choice, Default: "scale", MPV: "sub-ass-override",
-		Options: []Option{{"Size only", "scale"}, {"Yes", "yes"}, {"Always", "force"}, {"Never", "no"}},
+		Key: "ass_override", Section: "Subtitles", Label: "Restyle styled (ASS) subtitles", Kind: Choice, Default: assOverrideScale, MPV: "sub-ass-override",
+		Options: []Option{{"Size only", assOverrideScale}, {"Yes", Yes}, {"Always", "force"}, {"Never", No}},
 	},
 
 	// 3D & VR
 	{
-		Key: KeyAuto3D, Section: "3D & VR", Label: "Detect 3D and 360° videos", Kind: Toggle, Default: "yes",
+		Key: KeyAuto3D, Section: "3D & VR", Label: "Detect 3D and 360° videos", Kind: Toggle, Default: Yes,
 		Help: "From names like “3D.HSBS”, “TAB”, “360” or “VR180”. You can always choose in the 3D menu.",
 	},
 	{Key: KeyStereoView, Section: "3D & VR", Label: "Show 3D video as", Kind: Choice, Default: "arcd", Options: StereoViews},
 	{Key: KeyVRFOV, Section: "3D & VR", Label: "360° field of view", Kind: Range, Default: "100", Min: 50, Max: 140, Step: 1, Unit: "°"},
 	{Key: KeyVRSensitivity, Section: "3D & VR", Label: "360° drag speed", Kind: Range, Default: "1", Min: 0.25, Max: 3, Step: 0.05, Unit: "×"},
 	{
-		Key: KeyVRInvert, Section: "3D & VR", Label: "Invert dragging in 360° video", Kind: Toggle, Default: "no",
+		Key: KeyVRInvert, Section: "3D & VR", Label: "Invert dragging in 360° video", Kind: Toggle, Default: No,
 		Help: "Drag the picture instead of the view.",
 	},
 
 	// Casting
 	{
-		Key: KeyCastConvert, Section: "Casting", Label: "Convert files the TV can't play", Kind: Toggle, Default: "yes",
+		Key: KeyCastConvert, Section: "Casting", Label: "Convert files the TV can't play", Kind: Toggle, Default: Yes,
 		Help: "Repackages MKV and other files on the fly so Chromecast and DLNA devices accept them. Needs FFmpeg.",
 	},
-	{Key: KeyCastSubtitles, Section: "Casting", Label: "Send subtitles", Kind: Toggle, Default: "yes"},
+	{Key: KeyCastSubtitles, Section: "Casting", Label: "Send subtitles", Kind: Toggle, Default: Yes},
 	{
 		Key: KeyMediaServers, Section: "Casting", Label: "Media server addresses", Kind: Text, Default: "", Lines: 3,
 		Help: "Media servers that aren't found by themselves, one per line: an IP address or name (192.168.1.20), " +
@@ -320,7 +327,7 @@ var Defs = []Def{
 	// Advanced
 	{
 		Key: "cache", Section: "Advanced", Label: "Network cache", Kind: Choice, Default: "auto", MPV: "cache",
-		Options: []Option{{"Automatic", "auto"}, {"On", "yes"}, {"Off", "no"}},
+		Options: []Option{{"Automatic", "auto"}, {"On", Yes}, {"Off", No}},
 	},
 	{
 		Key: "cache_size", Section: "Advanced", Label: "Read-ahead buffer", Kind: Choice, Default: "48MiB", MPV: "demuxer-max-bytes",
@@ -332,7 +339,7 @@ var Defs = []Def{
 		Options: []Option{{"Off", "0"}, {"16 MB", "16MiB"}, {"48 MB", "48MiB"}, {"150 MB", "150MiB"}},
 	},
 	{
-		Key: "ytdl", Section: "Advanced", Label: "Play web pages with yt-dlp", Kind: Toggle, Default: "yes", MPV: "ytdl",
+		Key: "ytdl", Section: "Advanced", Label: "Play web pages with yt-dlp", Kind: Toggle, Default: Yes, MPV: "ytdl",
 		Help: "Lets you open YouTube and thousands of other sites. Needs yt-dlp installed.",
 	},
 	{
@@ -357,10 +364,10 @@ var Defs = []Def{
 		},
 	},
 	{
-		Key: KeyPassKeys, Section: "Advanced", Label: "Send other keys to mpv", Kind: Toggle, Default: "yes",
+		Key: KeyPassKeys, Section: "Advanced", Label: "Send other keys to mpv", Kind: Toggle, Default: Yes,
 		Help: "Keys GoPlay doesn't use go to mpv, so bindings in input.conf and scripts work.",
 	},
-	{Key: KeyMPVConf, Section: "Advanced", Label: "Load mpv.conf, input.conf and scripts", Kind: Toggle, Default: "yes", Restart: true},
+	{Key: KeyMPVConf, Section: "Advanced", Label: "Load mpv.conf, input.conf and scripts", Kind: Toggle, Default: Yes, Restart: true},
 	{
 		Key: KeyLogLevel, Section: "Advanced", Label: "mpv log detail", Kind: Choice, Default: "warn", Restart: true,
 		Help:    "What the log window shows.",

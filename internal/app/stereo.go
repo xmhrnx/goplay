@@ -55,8 +55,8 @@ func (a *App) stereoFileLoaded() {
 			a.toast(tr("3D video — change how it's shown in the 3D menu"))
 		}
 	}
-	a.player.SetFilter("goplay-3d", "")
-	a.player.SetFilter("goplay-360", "")
+	a.removeFilter("goplay-3d")
+	a.removeFilter("goplay-360")
 	a.applyStereo()
 }
 
@@ -114,7 +114,7 @@ func (a *App) applyStereo() {
 		a.toastError(tr("3D: {error}", "error", err))
 	}
 	if s.projection == player.ProjectionFlat {
-		a.player.SetFilter("goplay-360", "")
+		a.removeFilter("goplay-360")
 		return
 	}
 	w, h := a.vrOutputSize()
@@ -126,4 +126,12 @@ func (a *App) applyStereo() {
 	s.live = true
 	s.pending = false
 	s.lastSent = time.Now()
+}
+
+// removeFilter takes one of goplay's video filters off the video.
+// Nothing the user did depends on it, so a failure goes to the log.
+func (a *App) removeFilter(label string) {
+	if err := a.player.SetFilter(label, ""); err != nil {
+		a.appendLog("error", "goplay", "removing filter "+label+": "+err.Error())
+	}
 }

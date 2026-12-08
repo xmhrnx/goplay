@@ -19,6 +19,6 @@ func (u *ui) recentMenu() *menu.Menu {
 		m.Item(ellipsize(r.Name(), 48), func() { a.openItems([]string{path}, false) })
 	}
 	m.Separator()
-	m.Item(tr("Clear Recent"), func() { a.history.Clear(); a.history.Save() })
+	m.Item(tr("Clear Recent"), a.clearHistory)
 	return m
 }

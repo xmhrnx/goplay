@@ -19,6 +19,8 @@ func (u *ui) captureKey(ev key.Event) {
 	switch ev.Name {
 	case key.NameCtrl, key.NameShift, key.NameAlt, key.NameSuper, key.NameCommand:
 		return // wait for the key itself
+	default:
+		// Any other key, with its modifiers, is the shortcut.
 	}
 	id, idx := e.capture, e.captureIdx
 	e.capture = ""

@@ -21,11 +21,11 @@ func (a *App) addVolume(d float64) {
 	if st.Muted && d > 0 {
 		a.player.SetMute(false)
 	}
-	max := st.VolumeMax
-	if max <= 0 {
-		max = 100
+	volMax := st.VolumeMax
+	if volMax <= 0 {
+		volMax = 100
 	}
-	a.osdLevel(tr("Volume {percent}%", "percent", int(math.Round(math.Max(0, math.Min(max, v))))), math.Max(0, math.Min(max, v))/max)
+	a.osdLevel(tr("Volume {percent}%", "percent", int(math.Round(math.Max(0, math.Min(volMax, v))))), math.Max(0, math.Min(volMax, v))/volMax)
 }
 
 func (a *App) setVolume(v float64) {
@@ -59,7 +59,10 @@ func (a *App) scaleSubs(d float64) {
 		cur = 1
 	}
 	v := math.Max(0.3, math.Min(4, cur+d))
-	a.player.Set("sub-scale", strconv.FormatFloat(v, 'f', 2, 64))
+	if err := a.player.Set("sub-scale", strconv.FormatFloat(v, 'f', 2, 64)); err != nil {
+		a.toastError(tr("Couldn't change the subtitle size: {error}", "error", err))
+		return
+	}
 	a.osd(tr("Subtitle size {percent}%", "percent", int(math.Round(v*100))))
 }
 
