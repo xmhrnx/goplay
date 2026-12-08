@@ -93,6 +93,7 @@ type State struct {
 	Hwdec        string
 }
 
+// Track kinds, as mpv names them in track-list.
 const (
 	Video    TrackKind = "video"
 	Audio    TrackKind = "audio"

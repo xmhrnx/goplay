@@ -121,6 +121,8 @@ import (
 // Format is the type an observed property is delivered as.
 type Format int
 
+// Formats an observed property can be delivered in, matching mpv's
+// mpv_format values. FormatNone carries no value, only the change.
 const (
 	FormatNone   Format = C.MPV_FORMAT_NONE
 	FormatString Format = C.MPV_FORMAT_STRING
@@ -132,6 +134,8 @@ const (
 // EventID identifies an mpv event.
 type EventID int
 
+// Events goplay handles, matching mpv's mpv_event_id values. EventNone
+// is what Wait returns when no event came before the timeout.
 const (
 	EventNone            EventID = C.MPV_EVENT_NONE
 	EventShutdown        EventID = C.MPV_EVENT_SHUTDOWN
@@ -330,14 +334,22 @@ func (m *Handle) Flag(name string) (bool, bool) {
 	return cv != 0, true
 }
 
+// ErrUnavailable is returned (wrapped) by JSON when the property has no
+// value, such as a file's lists while nothing is loaded.
+var ErrUnavailable = errors.New("property unavailable")
+
 // JSON decodes a list or map property (track-list, chapter-list, ...)
-// into v.
+// into v. It returns an error wrapping ErrUnavailable when the property
+// has no value, and the decoding error when its JSON doesn't fit v.
 func (m *Handle) JSON(name string, v any) error {
 	s, ok := m.String(name)
 	if !ok {
-		return fmt.Errorf("mpv: property %s unavailable", name)
+		return fmt.Errorf("mpv: %s: %w", name, ErrUnavailable)
 	}
-	return json.Unmarshal([]byte(s), v)
+	if err := json.Unmarshal([]byte(s), v); err != nil {
+		return fmt.Errorf("mpv: %s: %w", name, err)
+	}
+	return nil
 }
 
 // Observe asks for EventPropertyChange events for name, delivered in
@@ -373,6 +385,9 @@ func (m *Handle) Wait(timeout float64) Event {
 			ev.Flag = ce.flag != 0
 		case FormatString:
 			ev.String = C.GoString(ce.str)
+		default:
+			// FormatNone: the property is unavailable or observed
+			// without a format; there is no value to copy.
 		}
 	case EventLogMessage:
 		ev.LogPrefix = C.GoString(ce.log_prefix)
@@ -383,6 +398,8 @@ func (m *Handle) Wait(timeout float64) Event {
 		if ce.end_error < 0 {
 			ev.Error = errorFor(ce.end_error)
 		}
+	default:
+		// Other events carry nothing beyond their ID, error and reply.
 	}
 	return ev
 }

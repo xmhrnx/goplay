@@ -17,9 +17,9 @@ func (p *Player) Open(items []string, appendToPlaylist bool) error {
 	mode := "replace"
 	if appendToPlaylist {
 		mode = "append-play"
-	} else if e, _ := p.h.String("options/edition"); e != "auto" {
+	} else if e, _ := p.h.String("options/edition"); e != auto {
 		// A title picked with SetEdition was for the last disc.
-		p.h.SetString("options/edition", "auto")
+		p.setString("options/edition", auto)
 	}
 	for i, it := range items {
 		if err := p.h.Command("loadfile", it, mode); err != nil {
@@ -58,4 +58,4 @@ func (p *Player) titleOf(path, mediaTitle string) string {
 }
 
 // Stop ends playback and clears the playlist.
-func (p *Player) Stop() { p.h.Command("stop") }
+func (p *Player) Stop() { p.command("stop") }

@@ -31,6 +31,7 @@ type VRView struct {
 	Yaw, Pitch, Roll, FOV float64
 }
 
+// Stereo layouts. Layout2D is an ordinary picture, needing no filter.
 const (
 	Layout2D            StereoLayout = ""
 	LayoutSBSHalf       StereoLayout = "sbs2l" // side by side, squeezed, left eye first
@@ -44,6 +45,7 @@ const (
 	LayoutAlternateLeft StereoLayout = "al" // frame sequential
 )
 
+// Ways to show stereoscopic video.
 const (
 	ViewLeft            StereoView = "ml" // 2D, left eye
 	ViewRight           StereoView = "mr" // 2D, right eye
@@ -58,6 +60,7 @@ const (
 	ViewCheckerboard    StereoView = "chl" // DLP 3D projectors
 )
 
+// Projections. ProjectionFlat is an ordinary picture, needing no filter.
 const (
 	ProjectionFlat     Projection = ""
 	ProjectionEquirect Projection = "e"         // 360° equirectangular
@@ -67,6 +70,7 @@ const (
 	ProjectionCubemap  Projection = "c3x2"
 )
 
+// VR eye packings. VRMono is one picture for both eyes.
 const (
 	VRMono       VRStereo = "2d"
 	VRSideBySide VRStereo = "sbs"

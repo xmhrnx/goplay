@@ -13,6 +13,7 @@ import (
 // GOPLAY_TEST_MEDIA_DIR: a folder with the test videos (see the README's
 // Testing section).
 func newTestPlayer(t *testing.T) (*Player, string) {
+	t.Helper()
 	dir := os.Getenv("GOPLAY_TEST_MEDIA_DIR")
 	if dir == "" {
 		t.Skip("GOPLAY_TEST_MEDIA_DIR not set")
@@ -66,7 +67,9 @@ func TestStereoFilterApplies(t *testing.T) {
 	p.OnFileLoaded = func() { loaded = true }
 	p.waitFor(t, "file to load", func() bool { return loaded })
 
-	p.Set("hwdec", "auto-safe")
+	if err := p.Set("hwdec", "auto-safe"); err != nil {
+		t.Fatal(err)
+	}
 	if err := p.SetFilter("goplay-3d", StereoFilter(LayoutSBSHalf, ViewRedCyan)); err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +101,9 @@ func TestStereoFilterApplies(t *testing.T) {
 
 func TestSetHwdecDuringFilter(t *testing.T) {
 	p, _ := newTestPlayer(t)
-	p.Set("hwdec", "auto-safe")
+	if err := p.Set("hwdec", "auto-safe"); err != nil {
+		t.Fatal(err)
+	}
 	if err := p.SetFilter("goplay-3d", StereoFilter(LayoutSBSHalf, ViewRedCyan)); err != nil {
 		t.Fatal(err)
 	}

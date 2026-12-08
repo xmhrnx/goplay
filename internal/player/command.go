@@ -13,12 +13,12 @@ func (p *Player) Command(args ...string) error { return p.h.Command(args...) }
 
 // Keypress forwards a key to mpv, so bindings in input.conf and scripts
 // work. name uses mpv's key names ("ctrl+a", "F1", "KP_ENTER").
-func (p *Player) Keypress(name string) { p.h.Command("keypress", name) }
+func (p *Player) Keypress(name string) { p.command("keypress", name) }
 
 // SaveResumePosition stores the current file's position so it resumes
 // there next time (mpv saves on quit by itself).
 func (p *Player) SaveResumePosition() {
 	if !p.State.Idle && !p.State.EOF {
-		p.h.Command("write-watch-later-config")
+		p.command("write-watch-later-config")
 	}
 }

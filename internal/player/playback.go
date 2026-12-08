@@ -10,15 +10,15 @@ import (
 // TogglePause pauses or resumes; at the end of the file it replays.
 func (p *Player) TogglePause() {
 	if p.State.EOF && p.State.Paused {
-		p.h.Command("seek", "0", "absolute")
-		p.h.SetFlag("pause", false)
+		p.command("seek", "0", "absolute")
+		p.setFlag("pause", false)
 		return
 	}
-	p.h.Command("cycle", "pause")
+	p.command("cycle", "pause")
 }
 
 // SetPause pauses or resumes.
-func (p *Player) SetPause(paused bool) { p.h.SetFlag("pause", paused) }
+func (p *Player) SetPause(paused bool) { p.setFlag("pause", paused) }
 
 // Seek jumps to t seconds; exact seeks land on the exact frame (slower).
 func (p *Player) Seek(t float64, exact bool) {
@@ -26,11 +26,11 @@ func (p *Player) Seek(t float64, exact bool) {
 	if exact {
 		mode = "absolute+exact"
 	}
-	p.h.Command("seek", ftoa(t), mode)
+	p.command("seek", ftoa(t), mode)
 }
 
 // SeekBy moves by d seconds.
-func (p *Player) SeekBy(d float64) { p.h.Command("seek", ftoa(d), "relative") }
+func (p *Player) SeekBy(d float64) { p.command("seek", ftoa(d), "relative") }
 
 // SeekFraction jumps to a fraction [0, 1] of the duration.
 func (p *Player) SeekFraction(f float64, exact bool) {
@@ -42,42 +42,42 @@ func (p *Player) SeekFraction(f float64, exact bool) {
 // FrameStep advances one frame, or goes back one; both pause.
 func (p *Player) FrameStep(back bool) {
 	if back {
-		p.h.Command("frame-back-step")
+		p.command("frame-back-step")
 	} else {
-		p.h.Command("frame-step")
+		p.command("frame-step")
 	}
 }
 
 // SetSpeed sets the playback speed (1 is normal).
-func (p *Player) SetSpeed(s float64) { p.h.SetDouble("speed", math.Max(0.01, math.Min(100, s))) }
+func (p *Player) SetSpeed(s float64) { p.setDouble("speed", math.Max(0.01, math.Min(100, s))) }
 
 // Chapters.
 
 // ChapterBy moves d chapters (negative goes back).
-func (p *Player) ChapterBy(d int) { p.h.Command("add", "chapter", strconv.Itoa(d)) }
+func (p *Player) ChapterBy(d int) { p.command("add", "chapter", strconv.Itoa(d)) }
 
 // SetChapter jumps to chapter i.
-func (p *Player) SetChapter(i int) { p.h.SetString("chapter", strconv.Itoa(i)) }
+func (p *Player) SetChapter(i int) { p.setString("chapter", strconv.Itoa(i)) }
 
 // SetEdition plays the edition (a disc's title) with the given ID,
 // reopening the file. It stays chosen until something else is opened
 // (unlike a track, an edition can't be set for one file: reopening ends
 // the file, which would undo it).
-func (p *Player) SetEdition(id int) { p.h.SetString("edition", strconv.Itoa(id)) }
+func (p *Player) SetEdition(id int) { p.setString("edition", strconv.Itoa(id)) }
 
 // A-B loop and repeat.
 
 // CycleABLoop sets point A, then B, then clears the loop.
-func (p *Player) CycleABLoop() { p.h.Command("ab-loop") }
+func (p *Player) CycleABLoop() { p.command("ab-loop") }
 
 // ClearABLoop removes the A-B loop.
 func (p *Player) ClearABLoop() {
-	p.h.SetString("ab-loop-a", "no")
-	p.h.SetString("ab-loop-b", "no")
+	p.setString("ab-loop-a", "no")
+	p.setString("ab-loop-b", "no")
 }
 
 // SetLoopFile repeats the current file.
-func (p *Player) SetLoopFile(on bool) { p.h.SetString("loop-file", infOrNo(on)) }
+func (p *Player) SetLoopFile(on bool) { p.setString("loop-file", infOrNo(on)) }
 
 // SetLoopPlaylist repeats the playlist.
-func (p *Player) SetLoopPlaylist(on bool) { p.h.SetString("loop-playlist", infOrNo(on)) }
+func (p *Player) SetLoopPlaylist(on bool) { p.setString("loop-playlist", infOrNo(on)) }

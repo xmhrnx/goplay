@@ -36,30 +36,30 @@ var observed = []struct {
 	{"eof-reached", mpv.FormatFlag, func(p *Player, ev *mpv.Event) { p.State.EOF = ev.Flag }},
 	{"seekable", mpv.FormatFlag, func(p *Player, ev *mpv.Event) { p.State.Seekable = ev.Flag }},
 	{"demuxer-cache-duration", mpv.FormatDouble, func(p *Player, ev *mpv.Event) { p.State.CacheAhead = ev.Double }},
-	{"demuxer-cache-state", mpv.FormatNone, func(p *Player, ev *mpv.Event) { p.readCacheRanges() }},
+	{"demuxer-cache-state", mpv.FormatNone, func(p *Player, _ *mpv.Event) { p.readCacheRanges() }},
 	{"volume", mpv.FormatDouble, func(p *Player, ev *mpv.Event) { p.State.Volume = ev.Double }},
 	{"volume-max", mpv.FormatDouble, func(p *Player, ev *mpv.Event) { p.State.VolumeMax = ev.Double }},
 	{"mute", mpv.FormatFlag, func(p *Player, ev *mpv.Event) { p.State.Muted = ev.Flag }},
 	{"speed", mpv.FormatDouble, func(p *Player, ev *mpv.Event) { p.State.Speed = ev.Double }},
-	{"track-list", mpv.FormatNone, func(p *Player, ev *mpv.Event) {
+	{"track-list", mpv.FormatNone, func(p *Player, _ *mpv.Event) {
 		p.State.Tracks = nil
-		p.h.JSON("track-list", &p.State.Tracks)
+		p.readList("track-list", &p.State.Tracks)
 		p.noteAudioTrack()
 	}},
-	{"audio-device-list", mpv.FormatNone, func(p *Player, ev *mpv.Event) { p.audioDevicesChanged() }},
-	{"chapter-list", mpv.FormatNone, func(p *Player, ev *mpv.Event) {
+	{"audio-device-list", mpv.FormatNone, func(p *Player, _ *mpv.Event) { p.audioDevicesChanged() }},
+	{"chapter-list", mpv.FormatNone, func(p *Player, _ *mpv.Event) {
 		p.State.Chapters = nil
-		p.h.JSON("chapter-list", &p.State.Chapters)
+		p.readList("chapter-list", &p.State.Chapters)
 	}},
 	{"chapter", mpv.FormatInt64, func(p *Player, ev *mpv.Event) { p.State.Chapter = intOr(ev, -1) }},
-	{"edition-list", mpv.FormatNone, func(p *Player, ev *mpv.Event) {
+	{"edition-list", mpv.FormatNone, func(p *Player, _ *mpv.Event) {
 		p.State.Editions = nil
-		p.h.JSON("edition-list", &p.State.Editions)
+		p.readList("edition-list", &p.State.Editions)
 	}},
 	{"current-edition", mpv.FormatInt64, func(p *Player, ev *mpv.Event) { p.State.Edition = intOr(ev, 0) }},
-	{"playlist", mpv.FormatNone, func(p *Player, ev *mpv.Event) {
+	{"playlist", mpv.FormatNone, func(p *Player, _ *mpv.Event) {
 		p.State.Playlist = nil
-		p.h.JSON("playlist", &p.State.Playlist)
+		p.readList("playlist", &p.State.Playlist)
 		for i, e := range p.State.Playlist {
 			if e.Title == "" {
 				p.State.Playlist[i].Title = p.titles[e.Filename]

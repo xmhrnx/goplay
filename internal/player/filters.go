@@ -14,7 +14,7 @@ func (p *Player) SetFilter(label, filter string) error {
 		return nil
 	}
 	if _, ok := p.filters[label]; ok {
-		p.h.Command("vf", "remove", "@"+label)
+		p.command("vf", "remove", "@"+label)
 		delete(p.filters, label)
 	}
 	if filter != "" {
@@ -38,9 +38,9 @@ func (p *Player) copyBackHwdec(on bool) {
 			return
 		}
 		p.hwdecSaved = cur
-		p.h.SetString("hwdec", "auto-copy")
+		p.setString("hwdec", "auto-copy")
 	case !on && p.hwdecSaved != "":
-		p.h.SetString("hwdec", p.hwdecSaved)
+		p.setString("hwdec", p.hwdecSaved)
 		p.hwdecSaved = ""
 	}
 }

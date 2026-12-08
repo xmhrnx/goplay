@@ -17,7 +17,7 @@ func (p *Player) SetAspect(ratio string) {
 	if ratio == "" {
 		ratio = "no"
 	}
-	p.h.SetString("video-aspect-override", ratio)
+	p.setString("video-aspect-override", ratio)
 }
 
 // Fit modes for SetFit.
@@ -31,29 +31,29 @@ const (
 func (p *Player) SetFit(mode string) {
 	switch mode {
 	case FitCover:
-		p.h.SetString("keepaspect", "yes")
-		p.h.SetDouble("panscan", 1)
+		p.setString("keepaspect", "yes")
+		p.setDouble("panscan", 1)
 	case FitStretch:
-		p.h.SetString("keepaspect", "no")
-		p.h.SetDouble("panscan", 0)
+		p.setString("keepaspect", "no")
+		p.setDouble("panscan", 0)
 	default:
-		p.h.SetString("keepaspect", "yes")
-		p.h.SetDouble("panscan", 0)
+		p.setString("keepaspect", "yes")
+		p.setDouble("panscan", 0)
 	}
 }
 
 // SetZoom zooms the picture: 0 is none, 1 doubles it (log2 scale).
-func (p *Player) SetZoom(z float64) { p.h.SetDouble("video-zoom", z) }
+func (p *Player) SetZoom(z float64) { p.setDouble("video-zoom", z) }
 
 // SetPan moves the zoomed picture, in fractions of its size.
 func (p *Player) SetPan(x, y float64) {
-	p.h.SetDouble("video-pan-x", x)
-	p.h.SetDouble("video-pan-y", y)
+	p.setDouble("video-pan-x", x)
+	p.setDouble("video-pan-y", y)
 }
 
 // SetRotation rotates the picture by a multiple of 90 degrees.
 func (p *Player) SetRotation(deg int) {
-	p.h.SetString("video-rotate", strconv.Itoa(((deg%360)+360)%360))
+	p.setString("video-rotate", strconv.Itoa(((deg%360)+360)%360))
 }
 
 // SetFlip mirrors the picture horizontally and/or vertically.
@@ -69,5 +69,5 @@ func (p *Player) SetFlip(h, v bool) {
 	if len(f) > 0 {
 		filter = "lavfi=[" + strings.Join(f, ",") + "]"
 	}
-	p.SetFilter("goplay-flip", filter)
+	p.report("flip filter", p.SetFilter("goplay-flip", filter))
 }

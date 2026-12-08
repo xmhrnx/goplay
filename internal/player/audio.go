@@ -17,7 +17,7 @@ import "strconv"
 // plays; the device is used again when it comes back.
 func (p *Player) SetAudioDevice(name string) {
 	if name == "" {
-		name = "auto"
+		name = auto
 	}
 	p.audioDevice = name
 	p.applyAudioDevice()
@@ -41,7 +41,7 @@ func (p *Player) audioDevicesChanged() {
 		p.applyAudioDevice()
 		return
 	}
-	if p.applyAudioDevice() || p.audioDevice == "auto" {
+	if p.applyAudioDevice() || p.audioDevice == auto {
 		// A chosen device came or went, or the default may have
 		// changed: mpv opened its output on what was the default.
 		p.restartAudio()
@@ -53,15 +53,18 @@ func (p *Player) audioDevicesChanged() {
 func (p *Player) applyAudioDevice() bool {
 	want := p.audioDevice
 	if want == "" {
-		want = "auto"
+		want = auto
 	}
-	if want != "auto" && !p.hasAudioDevice(want) {
-		want = "auto"
+	if want != auto && !p.hasAudioDevice(want) {
+		want = auto
 	}
 	if cur, _ := p.h.String("audio-device"); cur == want {
 		return false
 	}
-	p.h.SetString("audio-device", want)
+	if err := p.h.SetString("audio-device", want); err != nil {
+		p.report("set audio-device="+want, err)
+		return false
+	}
 	return true
 }
 
@@ -86,7 +89,7 @@ func (p *Player) hasAudioDevice(name string) bool {
 // the audio track starts the audio again, output and all.
 func (p *Player) restartAudio() {
 	if _, ok := p.h.String("current-ao"); ok {
-		p.h.Command("ao-reload")
+		p.command("ao-reload")
 		return
 	}
 	if p.audioTrack == 0 {
@@ -94,8 +97,8 @@ func (p *Player) restartAudio() {
 	}
 	// mpv deselects the track when its output fails; it may also still
 	// count it selected, so it's turned off first.
-	p.h.SetString(fileLocal("aid"), "no")
-	p.h.SetString(fileLocal("aid"), strconv.Itoa(p.audioTrack))
+	p.setString(fileLocal("aid"), "no")
+	p.setString(fileLocal("aid"), strconv.Itoa(p.audioTrack))
 }
 
 // noteAudioTrack remembers the playing audio track from the track list,

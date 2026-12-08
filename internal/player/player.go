@@ -10,6 +10,7 @@
 package player
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"path/filepath"
@@ -47,7 +48,9 @@ type Player struct {
 	// ends, with the reason (mpv.EndEOF, mpv.EndError, ...) and error.
 	OnFileLoaded func()
 	OnEndFile    func(reason int, err error)
-	// OnLog receives mpv's log messages at the configured level.
+	// OnLog receives mpv's log messages at the configured level, and
+	// the player's own warnings (prefix logPrefix) about mpv commands
+	// and properties that failed where no caller gets the error.
 	OnLog func(level, prefix, text string)
 
 	filters map[string]string // labeled video filters goplay manages
@@ -128,7 +131,7 @@ func New(cfg Config) (*Player, error) {
 			return nil, fmt.Errorf("mpv: %s=%s: %w", o.Name, o.Value, err)
 		}
 	}
-	p.audioDevice = "auto"
+	p.audioDevice = auto
 	var bad []string
 	for _, o := range cfg.Options {
 		if o.Name == "audio-device" {
@@ -148,9 +151,16 @@ func New(cfg Config) (*Player, error) {
 	if level == "" {
 		level = "warn"
 	}
-	h.RequestLog(level)
+	if err := h.RequestLog(level); err != nil {
+		// Like a bad option: the player works, without mpv's log.
+		bad = append(bad, fmt.Sprintf("log level %s: %v", level, err))
+	}
 	for i, o := range observed {
-		h.Observe(uint64(i+1), o.name, o.format)
+		if err := h.Observe(uint64(i+1), o.name, o.format); err != nil {
+			// State would silently stop following the property.
+			h.Destroy()
+			return nil, fmt.Errorf("mpv: observe %s: %w", o.name, err)
+		}
 	}
 	if cfg.Wakeup != nil {
 		h.SetWakeupCallback(cfg.Wakeup)
@@ -179,8 +189,9 @@ func (p *Player) Process() bool {
 		case mpv.EventNone:
 			return changed
 		case mpv.EventPropertyChange:
-			if i := int(ev.Reply) - 1; i >= 0 && i < len(observed) {
-				observed[i].apply(p, &ev)
+			// Observe IDs are the index in observed plus one.
+			if ev.Reply >= 1 && ev.Reply <= uint64(len(observed)) {
+				observed[ev.Reply-1].apply(p, &ev)
 				changed = true
 			}
 		case mpv.EventStartFile:
@@ -197,7 +208,7 @@ func (p *Player) Process() bool {
 			p.State.Title = p.titleOf(p.State.Path, mt)
 			p.State.Duration, _ = p.h.Double("duration")
 			p.State.Tracks = nil
-			p.h.JSON("track-list", &p.State.Tracks)
+			p.readList("track-list", &p.State.Tracks)
 			p.noteAudioTrack()
 			if p.OnFileLoaded != nil {
 				p.OnFileLoaded()
@@ -216,9 +227,60 @@ func (p *Player) Process() bool {
 			}
 		case mpv.EventShutdown:
 			return true
+		default:
+			// The rest (seeks, reconfigs, command replies) show up in
+			// the observed properties.
 		}
 	}
 }
 
 // Destroy stops mpv. Free the render context first.
 func (p *Player) Destroy() { p.h.Destroy() }
+
+// Errors from mpv commands and properties. Methods whose callers act on
+// a failure return the error. The rest are the UI's fire-and-forget
+// actions: a failed seek or property change is not fatal for a player,
+// so it goes to OnLog as a warning instead of being dropped.
+
+// logPrefix is the prefix of the player's own OnLog messages.
+const logPrefix = "goplay"
+
+// auto is mpv's value for "choose automatically" (audio-device,
+// edition, hwdec).
+const auto = "auto"
+
+// report passes err, if any, to OnLog as a warning about what.
+func (p *Player) report(what string, err error) {
+	if err != nil && p.OnLog != nil {
+		p.OnLog("warn", logPrefix, what+": "+err.Error())
+	}
+}
+
+// command runs an mpv command, reporting a failure to OnLog.
+func (p *Player) command(args ...string) {
+	p.report(strings.Join(args, " "), p.h.Command(args...))
+}
+
+// setString sets a property, reporting a failure to OnLog.
+func (p *Player) setString(name, value string) {
+	p.report("set "+name+"="+value, p.h.SetString(name, value))
+}
+
+// setDouble sets a numeric property, reporting a failure to OnLog.
+func (p *Player) setDouble(name string, v float64) {
+	p.report("set "+name+"="+ftoa(v), p.h.SetDouble(name, v))
+}
+
+// setFlag sets a yes/no property, reporting a failure to OnLog.
+func (p *Player) setFlag(name string, v bool) {
+	p.report("set "+name+"="+yesNo(v), p.h.SetFlag(name, v))
+}
+
+// readList decodes a list property into v, leaving v as it is when the
+// property has no value (nothing loaded) and reporting other failures to
+// OnLog.
+func (p *Player) readList(name string, v any) {
+	if err := p.h.JSON(name, v); !errors.Is(err, mpv.ErrUnavailable) {
+		p.report("read "+name, err)
+	}
+}

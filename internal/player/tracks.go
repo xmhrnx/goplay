@@ -9,13 +9,13 @@ func (p *Player) SelectTrack(k TrackKind, id int) {
 	if k == Audio {
 		p.audioTrack = id
 	}
-	p.h.SetString(fileLocal(trackProperty(k)), idOrNo(id))
+	p.setString(fileLocal(trackProperty(k)), idOrNo(id))
 }
 
 // SelectSecondarySubtitle shows track id as a second subtitle line; 0
 // turns it off.
 func (p *Player) SelectSecondarySubtitle(id int) {
-	p.h.SetString(fileLocal("secondary-sid"), idOrNo(id))
+	p.setString(fileLocal("secondary-sid"), idOrNo(id))
 }
 
 // fileLocal names option for the playing file only. A track picked by
@@ -35,10 +35,10 @@ func (p *Player) AddAudio(path string) error {
 }
 
 // SetSubDelay sets the subtitle delay in seconds.
-func (p *Player) SetSubDelay(d float64) { p.h.SetDouble("sub-delay", d) }
+func (p *Player) SetSubDelay(d float64) { p.setDouble("sub-delay", d) }
 
 // SubStep shows the next (or previous) subtitle line by seeking to it.
-func (p *Player) SubStep(d int) { p.h.Command("sub-seek", strconv.Itoa(d)) }
+func (p *Player) SubStep(d int) { p.command("sub-seek", strconv.Itoa(d)) }
 
 func trackProperty(k TrackKind) string {
 	switch k {
@@ -46,6 +46,7 @@ func trackProperty(k TrackKind) string {
 		return "vid"
 	case Audio:
 		return "aid"
+	default:
+		return "sid"
 	}
-	return "sid"
 }
