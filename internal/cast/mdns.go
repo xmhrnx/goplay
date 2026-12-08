@@ -27,7 +27,8 @@ type service struct {
 
 // browse queries for service (e.g. "_googlecast._tcp.local.") every few
 // seconds until ctx ends, reporting each instance once its address is
-// known.
+// known. It returns nil when ctx ends, or the error that kept the search
+// from starting.
 func browse(ctx context.Context, svc string, found func(service)) error {
 	msg, err := mdnsQuery(svc)
 	if err != nil {
@@ -43,20 +44,7 @@ func browse(ctx context.Context, svc string, found func(service)) error {
 	addrs := map[string]net.IP{}
 	reported := map[string]bool{}
 	return query(ctx, mdnsAddr, msg, 3*time.Second, func(pk packet) {
-		var p dnsmessage.Parser
-		if _, err := p.Start(pk.data); err != nil {
-			return
-		}
-		p.SkipAllQuestions()
-		var records []dnsmessage.Resource
-		for _, section := range []func() ([]dnsmessage.Resource, error){p.AllAnswers, p.AllAuthorities, p.AllAdditionals} {
-			rs, err := section()
-			if err != nil {
-				break
-			}
-			records = append(records, rs...)
-		}
-		for _, r := range records {
+		for _, r := range mdnsRecords(pk.data) {
 			name := strings.ToLower(r.Header.Name.String())
 			switch b := r.Body.(type) {
 			case *dnsmessage.PTRResource:
@@ -102,6 +90,28 @@ func browse(ctx context.Context, svc string, found func(service)) error {
 			found(service{Instance: inst, Host: in.host, Port: in.port, Addr: ip, TXT: in.txt})
 		}
 	})
+}
+
+// mdnsRecords returns the resource records in an mDNS message: its
+// answers, authorities and additionals, as far as they parse. A message
+// that isn't DNS has none.
+func mdnsRecords(data []byte) []dnsmessage.Resource {
+	var p dnsmessage.Parser
+	if _, err := p.Start(data); err != nil {
+		return nil
+	}
+	if err := p.SkipAllQuestions(); err != nil {
+		return nil
+	}
+	var records []dnsmessage.Resource
+	for _, section := range []func() ([]dnsmessage.Resource, error){p.AllAnswers, p.AllAuthorities, p.AllAdditionals} {
+		rs, err := section()
+		if err != nil {
+			break
+		}
+		records = append(records, rs...)
+	}
+	return records
 }
 
 // mdnsQuery builds a PTR query for svc.

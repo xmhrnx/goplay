@@ -8,6 +8,7 @@ package cast
 import (
 	"context"
 	"errors"
+	"io"
 	"sort"
 	"strings"
 	"sync"
@@ -17,13 +18,20 @@ import (
 // State is a device's playback state.
 type State string
 
+// The states a device reports.
 const (
-	StateIdle      State = "idle"
-	StateLoading   State = "loading"
-	StatePlaying   State = "playing"
-	StatePaused    State = "paused"
+	// StateIdle is a device with nothing loaded.
+	StateIdle State = "idle"
+	// StateLoading is a device fetching media it was just given.
+	StateLoading State = "loading"
+	// StatePlaying is a device playing.
+	StatePlaying State = "playing"
+	// StatePaused is a device paused.
+	StatePaused State = "paused"
+	// StateBuffering is a device waiting for data before it plays on.
 	StateBuffering State = "buffering"
-	StateStopped   State = "stopped"
+	// StateStopped is a device that finished or was stopped.
+	StateStopped State = "stopped"
 )
 
 // Status is what a device reports.
@@ -80,7 +88,9 @@ func Discover(ctx context.Context, found func(Device)) {
 		mu.Lock()
 		defer mu.Unlock()
 		if seen[d.ID()] {
-			d.Close()
+			// A duplicate was never connected: closing it releases
+			// nothing that could fail.
+			_ = d.Close()
 			return
 		}
 		seen[d.ID()] = true
@@ -88,8 +98,11 @@ func Discover(ctx context.Context, found func(Device)) {
 	}
 	var wg sync.WaitGroup
 	wg.Add(2)
-	go func() { defer wg.Done(); discoverChromecasts(ctx, report) }()
-	go func() { defer wg.Done(); discoverDLNA(ctx, report) }()
+	// Discovery is best effort: a kind of device whose search can't start
+	// (no usable network adapter) is simply not found, and the devices
+	// that are found are all the caller can be given.
+	go func() { defer wg.Done(); _ = discoverChromecasts(ctx, report) }()
+	go func() { defer wg.Done(); _ = discoverDLNA(ctx, report) }()
 	wg.Wait()
 }
 
@@ -102,3 +115,8 @@ func SortDevices(ds []Device) {
 
 // requestTimeout bounds every network request to a device.
 const requestTimeout = 8 * time.Second
+
+// closeQuietly closes c where a failed close can't be acted on: a
+// response body or file already read, or a socket the caller is done
+// with.
+func closeQuietly(c io.Closer) { _ = c.Close() }

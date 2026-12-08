@@ -49,6 +49,10 @@ func TestParseDIDL(t *testing.T) {
 // TestBrowse runs Browse against a fake ContentDirectory that pages its
 // answer, and checks pictures are left out and folders come first.
 func TestBrowse(t *testing.T) {
+	firstItem, firstContainer := strings.Index(testDIDL, "<item"), strings.Index(testDIDL, "<container")
+	if firstItem < 0 || firstContainer < 0 {
+		t.Fatal("testDIDL lacks a container or an item")
+	}
 	var calls int
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
@@ -60,14 +64,14 @@ func TestBrowse(t *testing.T) {
 		var page string
 		var n int
 		if strings.Contains(string(body), "<StartingIndex>0</StartingIndex>") {
-			page, n = testDIDL[:strings.Index(testDIDL, "<item")]+"</DIDL-Lite>", 1
+			page, n = testDIDL[:firstItem]+"</DIDL-Lite>", 1
 		} else {
-			page, n = testDIDL[:strings.Index(testDIDL, "<container")]+testDIDL[strings.Index(testDIDL, "<item"):], 3
+			page, n = testDIDL[:firstContainer]+testDIDL[firstItem:], 3
 		}
-		fmt.Fprintf(w, `<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body>`+
+		respond(w, fmt.Sprintf(`<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body>`+
 			`<u:BrowseResponse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:1"><Result>%s</Result>`+
 			`<NumberReturned>%d</NumberReturned><TotalMatches>4</TotalMatches><UpdateID>1</UpdateID></u:BrowseResponse></s:Body></s:Envelope>`,
-			html.EscapeString(page), n)
+			html.EscapeString(page), n))
 	}))
 	defer srv.Close()
 	s := &MediaServer{Name: "Test", browseURL: srv.URL, browseType: contentDirPrefix + "1"}
@@ -94,9 +98,9 @@ func TestAskAddressEmby(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/emby/System/Info/Public":
-			fmt.Fprint(w, `{"ServerName":"Living Room","Id":"a1b2c3"}`)
+			respond(w, `{"ServerName":"Living Room","Id":"a1b2c3"}`)
 		case "/dlna/a1b2c3/description.xml":
-			fmt.Fprint(w, `<?xml version="1.0"?><root xmlns="urn:schemas-upnp-org:device-1-0"><device>`+
+			respond(w, `<?xml version="1.0"?><root xmlns="urn:schemas-upnp-org:device-1-0"><device>`+
 				`<friendlyName>Living Room</friendlyName><manufacturer>Emby</manufacturer><UDN>uuid:a1b2c3</UDN>`+
 				`<serviceList><service><serviceType>urn:schemas-upnp-org:service:ContentDirectory:1</serviceType>`+
 				`<controlURL>/dlna/a1b2c3/contentdirectory/control</controlURL></service></serviceList></device></root>`)

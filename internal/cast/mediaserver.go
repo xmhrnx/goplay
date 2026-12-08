@@ -96,7 +96,9 @@ func DiscoverMediaServers(ctx context.Context, addrs []string, found func(*Media
 	}
 	for i, addr := range addrs {
 		wg.Go(func() {
-			askAddress(ctx, addr, func(loc string) {
+			// An address that can't be asked (not a host, no route)
+			// never answers, and is returned in silent.
+			_ = askAddress(ctx, addr, func(loc string) {
 				if add(loc) {
 					mu.Lock()
 					answered[i] = true
@@ -105,7 +107,10 @@ func DiscoverMediaServers(ctx context.Context, addrs []string, found func(*Media
 			})
 		})
 	}
-	ssdpSearch(ctx, ssdpAddr, serverType, func(loc string) { add(loc) })
+	// Discovery is best effort: when the network-wide search can't start
+	// (no usable network adapter), the servers asked by address are all
+	// that is found.
+	_ = ssdpSearch(ctx, ssdpAddr, serverType, func(loc string) { add(loc) })
 	wg.Wait()
 	mu.Lock()
 	defer mu.Unlock()
@@ -124,26 +129,30 @@ func DiscoverMediaServers(ctx context.Context, addrs []string, found func(*Media
 // reaches servers a multicast search doesn't (a firewall or router that
 // drops multicast, another subnet); Emby and Jellyfin, whose description
 // is at a URL with their server ID in it, are also asked through their
-// web API.
-func askAddress(ctx context.Context, addr string, found func(location string)) {
+// web API. It returns nil when ctx ends, or the error that kept the
+// device from being asked.
+func askAddress(ctx context.Context, addr string, found func(location string)) error {
 	addr = strings.TrimSpace(addr)
 	if !strings.Contains(addr, "://") {
 		addr = "http://" + addr
 	}
 	u, err := url.Parse(addr)
-	if err != nil || u.Hostname() == "" {
-		return
+	if err != nil {
+		return err
+	}
+	if u.Hostname() == "" {
+		return fmt.Errorf("cast: %q has no host", addr)
 	}
 	if u.Path != "" && u.Path != "/" {
 		found(u.String())
-		return
+		return nil
 	}
 	go func() {
 		if loc := embyDescription(ctx, u); loc != "" {
 			found(loc)
 		}
 	}()
-	ssdpSearch(ctx, net.JoinHostPort(u.Hostname(), "1900"), serverType, found)
+	return ssdpSearch(ctx, net.JoinHostPort(u.Hostname(), "1900"), serverType, found)
 }
 
 // embyDescription returns the UPnP description URL of the Emby or
@@ -157,14 +166,17 @@ func embyDescription(ctx context.Context, u *url.URL) string {
 	base := u.Scheme + "://" + host
 	// Emby answers under /emby too; Jellyfin only at the top.
 	for _, path := range []string{"/System/Info/Public", "/emby/System/Info/Public"} {
-		var info struct{ Id string }
-		if getJSON(ctx, base+path, &info) == nil && info.Id != "" {
-			return base + "/dlna/" + url.PathEscape(info.Id) + "/description.xml"
+		var info struct {
+			ID string `json:"Id"`
+		}
+		if getJSON(ctx, base+path, &info) == nil && info.ID != "" {
+			return base + "/dlna/" + url.PathEscape(info.ID) + "/description.xml"
 		}
 	}
 	return ""
 }
 
+// getJSON fetches link and decodes its JSON body into v.
 func getJSON(ctx context.Context, link string, v any) error {
 	ctx, cancel := context.WithTimeout(ctx, requestTimeout)
 	defer cancel()
@@ -176,7 +188,7 @@ func getJSON(ctx context.Context, link string, v any) error {
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	defer closeQuietly(resp.Body)
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("cast: %s: %s", link, resp.Status)
 	}

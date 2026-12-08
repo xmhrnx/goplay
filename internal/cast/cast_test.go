@@ -2,7 +2,6 @@ package cast
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -29,7 +28,9 @@ func TestCastMessageRoundTrip(t *testing.T) {
 
 func TestSRTToVTT(t *testing.T) {
 	var b strings.Builder
-	SRTToVTT(&b, strings.NewReader("\xef\xbb\xbf1\n00:00:01,500 --> 00:00:04,000\nHello\n"))
+	if err := SRTToVTT(&b, strings.NewReader("\xef\xbb\xbf1\n00:00:01,500 --> 00:00:04,000\nHello\n")); err != nil {
+		t.Fatal(err)
+	}
 	want := "WEBVTT\n\n1\n00:00:01.500 --> 00:00:04.000\nHello\n"
 	if b.String() != want {
 		t.Errorf("got %q, want %q", b.String(), want)
@@ -67,53 +68,77 @@ func TestNeedsConversion(t *testing.T) {
 func TestServer(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "clip.mp4")
-	os.WriteFile(path, []byte("0123456789"), 0o644)
+	if err := os.WriteFile(path, []byte("0123456789"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	sub := filepath.Join(dir, "clip.srt")
-	os.WriteFile(sub, []byte("1\n00:00:01,000 --> 00:00:02,000\nHi\n"), 0o644)
+	if err := os.WriteFile(sub, []byte("1\n00:00:01,000 --> 00:00:02,000\nHi\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 
-	s, err := NewServer("127.0.0.1:9")
+	s, err := NewServer(t.Context(), "127.0.0.1:9")
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer s.Close()
+	defer func() {
+		if err := s.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
 	media, ctype, subs := s.Share(Source{Path: path, Subtitles: sub})
 	if ctype != "video/mp4" || !strings.HasSuffix(media, "/media.mp4") || subs == "" {
 		t.Fatalf("share: %s %s %s", media, ctype, subs)
 	}
 
-	req, _ := http.NewRequest(http.MethodGet, media, nil)
-	req.Header.Set("Range", "bytes=2-5")
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatal(err)
+	status, header, body := get(t, media, "bytes=2-5")
+	if status != http.StatusPartialContent || string(body) != "2345" {
+		t.Errorf("range: %d %q", status, body)
 	}
-	body, _ := io.ReadAll(resp.Body)
-	resp.Body.Close()
-	if resp.StatusCode != http.StatusPartialContent || string(body) != "2345" {
-		t.Errorf("range: %d %q", resp.StatusCode, body)
-	}
-	if resp.Header.Get("transferMode.dlna.org") != "Streaming" {
+	if header.Get("transferMode.dlna.org") != "Streaming" {
 		t.Error("missing DLNA streaming header")
 	}
 
-	resp, err = http.Get(subs)
-	if err != nil {
-		t.Fatal(err)
-	}
-	body, _ = io.ReadAll(resp.Body)
-	resp.Body.Close()
+	_, _, body = get(t, subs, "")
 	if !strings.HasPrefix(string(body), "WEBVTT") || !strings.Contains(string(body), "00:00:01.000") {
 		t.Errorf("subtitles: %q", body)
 	}
 
 	// Another token, or a guessed path, finds nothing.
 	bad := strings.Replace(media, "/media/", "/media/00", 1)
-	if resp, err := http.Get(bad); err == nil {
-		resp.Body.Close()
-		if resp.StatusCode != http.StatusNotFound {
-			t.Errorf("unknown token: %d", resp.StatusCode)
-		}
+	if status, _, _ := get(t, bad, ""); status != http.StatusNotFound {
+		t.Errorf("unknown token: %d", status)
 	}
+}
+
+// get fetches link, asking for byte range rng unless it's "", and
+// returns the response's status, header and body.
+func get(t *testing.T, link, rng string) (status int, header http.Header, body []byte) {
+	t.Helper()
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, link, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rng != "" {
+		req.Header.Set("Range", rng)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err = io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := resp.Body.Close(); err != nil {
+		t.Error(err)
+	}
+	return resp.StatusCode, resp.Header, body
+}
+
+// respond writes a fake device's answer. A test's client reads every
+// answer, so a failed write shows up there as a wrong response.
+func respond(w io.Writer, s string) {
+	_, _ = io.WriteString(w, s)
 }
 
 // fakeRenderer is a minimal UPnP renderer: a description and an
@@ -127,7 +152,7 @@ type fakeRenderer struct {
 func (f *fakeRenderer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch r.URL.Path {
 	case "/desc.xml":
-		fmt.Fprint(w, `<?xml version="1.0"?><root xmlns="urn:schemas-upnp-org:device-1-0"><device>
+		respond(w, `<?xml version="1.0"?><root xmlns="urn:schemas-upnp-org:device-1-0"><device>
 <friendlyName>Living Room TV</friendlyName><manufacturer>ACME</manufacturer><modelName>X1</modelName><UDN>uuid:tv1</UDN>
 <serviceList><service><serviceType>urn:schemas-upnp-org:service:AVTransport:1</serviceType><controlURL>/avt</controlURL></service>
 <service><serviceType>urn:schemas-upnp-org:service:RenderingControl:1</serviceType><controlURL>/rc</controlURL></service></serviceList>
@@ -144,13 +169,13 @@ func (f *fakeRenderer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.mu.Unlock()
 		switch action {
 		case "GetTransportInfo":
-			fmt.Fprint(w, `<s:Envelope><s:Body><u:GetTransportInfoResponse><CurrentTransportState>PLAYING</CurrentTransportState></u:GetTransportInfoResponse></s:Body></s:Envelope>`)
+			respond(w, `<s:Envelope><s:Body><u:GetTransportInfoResponse><CurrentTransportState>PLAYING</CurrentTransportState></u:GetTransportInfoResponse></s:Body></s:Envelope>`)
 		case "GetPositionInfo":
-			fmt.Fprint(w, `<s:Envelope><s:Body><u:R><RelTime>0:00:42</RelTime><TrackDuration>0:10:00</TrackDuration></u:R></s:Body></s:Envelope>`)
+			respond(w, `<s:Envelope><s:Body><u:R><RelTime>0:00:42</RelTime><TrackDuration>0:10:00</TrackDuration></u:R></s:Body></s:Envelope>`)
 		case "GetVolume":
-			fmt.Fprint(w, `<s:Envelope><s:Body><u:R><CurrentVolume>30</CurrentVolume></u:R></s:Body></s:Envelope>`)
+			respond(w, `<s:Envelope><s:Body><u:R><CurrentVolume>30</CurrentVolume></u:R></s:Body></s:Envelope>`)
 		default:
-			fmt.Fprint(w, `<s:Envelope><s:Body/></s:Envelope>`)
+			respond(w, `<s:Envelope><s:Body/></s:Envelope>`)
 		}
 	default:
 		http.NotFound(w, r)
@@ -183,8 +208,12 @@ func TestDLNA(t *testing.T) {
 	if st.State != StatePlaying || st.Position != 42 || st.Duration != 600 || st.Volume != 0.3 {
 		t.Errorf("status = %+v", st)
 	}
-	d.Seek(90)
-	d.SetVolume(0.5)
+	if err := d.Seek(90); err != nil {
+		t.Error(err)
+	}
+	if err := d.SetVolume(0.5); err != nil {
+		t.Error(err)
+	}
 	fake.mu.Lock()
 	got := strings.Join(fake.actions, ",")
 	fake.mu.Unlock()

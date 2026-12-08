@@ -9,6 +9,8 @@ import (
 	"time"
 )
 
+// Load sets m as the renderer's current media and starts playing it, at
+// m.Start when that is past the first second.
 func (d *DLNARenderer) Load(ctx context.Context, m Media) error {
 	d.mu.Lock()
 	d.duration = m.Duration
@@ -25,7 +27,10 @@ func (d *DLNARenderer) Load(ctx context.Context, m Media) error {
 		// Many renderers only accept a seek once playing.
 		go func() {
 			time.Sleep(2 * time.Second)
-			d.Seek(m.Start)
+			// Load has returned, so there is no one to tell when this
+			// fails: playback goes on from the start, and the status
+			// poll shows where it is.
+			_ = d.Seek(m.Start)
 		}()
 	}
 	return nil
@@ -50,27 +55,33 @@ func didl(m Media) string {
 	return b.String()
 }
 
+// Play starts or resumes playback.
 func (d *DLNARenderer) Play() error {
 	_, err := d.soap(context.Background(), d.transportURL, d.transportType, "Play", "<InstanceID>0</InstanceID><Speed>1</Speed>")
 	return err
 }
 
+// Pause pauses playback.
 func (d *DLNARenderer) Pause() error {
 	_, err := d.soap(context.Background(), d.transportURL, d.transportType, "Pause", "<InstanceID>0</InstanceID>")
 	return err
 }
 
+// Seek jumps to s seconds.
 func (d *DLNARenderer) Seek(s float64) error {
 	_, err := d.soap(context.Background(), d.transportURL, d.transportType, "Seek",
 		"<InstanceID>0</InstanceID><Unit>REL_TIME</Unit><Target>"+hms(s)+"</Target>")
 	return err
 }
 
+// Stop stops playback.
 func (d *DLNARenderer) Stop() error {
 	_, err := d.soap(context.Background(), d.transportURL, d.transportType, "Stop", "<InstanceID>0</InstanceID>")
 	return err
 }
 
+// SetVolume sets the volume, from 0 to 1, or returns ErrUnsupported when
+// the renderer has no RenderingControl service.
 func (d *DLNARenderer) SetVolume(level float64) error {
 	if d.renderingURL == "" {
 		return ErrUnsupported
@@ -81,6 +92,9 @@ func (d *DLNARenderer) SetVolume(level float64) error {
 	return err
 }
 
+// Status asks the renderer for its transport state, position and
+// volume. Only the transport state is required; the rest is filled in
+// when the renderer answers.
 func (d *DLNARenderer) Status(ctx context.Context) (Status, error) {
 	st := Status{Volume: -1}
 	info, err := d.soap(ctx, d.transportURL, d.transportType, "GetTransportInfo", "<InstanceID>0</InstanceID>")
@@ -119,6 +133,7 @@ func (d *DLNARenderer) Status(ctx context.Context) (Status, error) {
 	return st, nil
 }
 
+// Close does nothing: UPnP control is stateless HTTP.
 func (d *DLNARenderer) Close() error { return nil }
 
 // soap calls action on one of the renderer's services.

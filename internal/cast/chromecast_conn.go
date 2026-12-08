@@ -13,6 +13,9 @@ import (
 	"time"
 )
 
+// maxMessageSize is the largest message the Cast protocol carries.
+const maxMessageSize = 64 << 10
+
 // connect opens the TLS connection and the receiver channel, once.
 func (c *Chromecast) connect(ctx context.Context) error {
 	c.mu.Lock()
@@ -21,7 +24,10 @@ func (c *Chromecast) connect(ctx context.Context) error {
 		return nil
 	}
 	c.mu.Unlock()
-	d := tls.Dialer{Config: &tls.Config{InsecureSkipVerify: true}} // devices use self-signed certificates
+	// Cast devices present self-signed certificates, so there is no
+	// chain to verify; the device is the one mDNS found on the local
+	// network.
+	d := tls.Dialer{Config: &tls.Config{InsecureSkipVerify: true}} //nolint:gosec // G402: Cast devices only offer self-signed certificates.
 	conn, err := d.DialContext(ctx, "tcp", c.addr)
 	if err != nil {
 		return fmt.Errorf("cast: connect to %s: %w", c.name, err)
@@ -35,9 +41,11 @@ func (c *Chromecast) connect(ctx context.Context) error {
 	c.mu.Unlock()
 	go c.readLoop(conn)
 	go c.heartbeat()
-	return c.send(receiverID, nsConnection, map[string]any{"type": "CONNECT"})
+	return c.send(receiverID, nsConnection, map[string]any{keyType: "CONNECT"})
 }
 
+// heartbeat pings the device every few seconds, as the protocol asks,
+// until the connection closes.
 func (c *Chromecast) heartbeat() {
 	t := time.NewTicker(5 * time.Second)
 	defer t.Stop()
@@ -46,24 +54,26 @@ func (c *Chromecast) heartbeat() {
 		case <-c.closed:
 			return
 		case <-t.C:
-			if c.send(receiverID, nsHeartbeat, map[string]any{"type": "PING"}) != nil {
+			if c.send(receiverID, nsHeartbeat, map[string]any{keyType: "PING"}) != nil {
 				return
 			}
 		}
 	}
 }
 
+// readLoop hands each message from the device to handle, until the
+// connection fails or closes.
 func (c *Chromecast) readLoop(conn net.Conn) {
 	r := bufio.NewReader(conn)
 	for {
 		var size uint32
 		if err := binary.Read(r, binary.BigEndian, &size); err != nil {
-			c.drop()
+			c.lost()
 			return
 		}
 		buf := make([]byte, size)
 		if _, err := io.ReadFull(r, buf); err != nil {
-			c.drop()
+			c.lost()
 			return
 		}
 		msg, err := decodeCastMessage(buf)
@@ -78,13 +88,22 @@ func (c *Chromecast) readLoop(conn net.Conn) {
 	}
 }
 
-func (c *Chromecast) drop() {
+// lost drops a connection that has already failed.
+func (c *Chromecast) lost() {
+	// Reading failed, so closing the connection can only fail the same
+	// way; what matters is that the session state is reset.
+	_ = c.drop()
+}
+
+// drop closes the connection, if open, and forgets the media session,
+// returning the error closing it gave.
+func (c *Chromecast) drop() error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.conn == nil {
-		return
+		return nil
 	}
-	c.conn.Close()
+	err := c.conn.Close()
 	c.conn = nil
 	close(c.closed)
 	for id, ch := range c.waiters {
@@ -93,23 +112,38 @@ func (c *Chromecast) drop() {
 	}
 	c.transport, c.session, c.mediaID = "", "", 0
 	c.status.State = StateIdle
+	return err
 }
 
+// send writes one message to dest on namespace ns.
 func (c *Chromecast) send(dest, ns string, payload map[string]any) error {
 	data, err := json.Marshal(payload)
 	if err != nil {
 		return err
 	}
 	frame := encodeCastMessage(castMessage{source: senderID, dest: dest, namespace: ns, payload: string(data)})
+	size := len(frame)
+	if size > maxMessageSize {
+		return fmt.Errorf("cast: message to %s too large (%d bytes)", c.name, size)
+	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.conn == nil {
 		return errors.New("cast: not connected")
 	}
-	c.conn.SetWriteDeadline(time.Now().Add(requestTimeout))
-	binary.Write(c.w, binary.BigEndian, uint32(len(frame)))
-	c.w.Write(frame)
-	return c.w.Flush()
+	if err := c.conn.SetWriteDeadline(time.Now().Add(requestTimeout)); err != nil {
+		return fmt.Errorf("cast: %s: %w", c.name, err)
+	}
+	if err := binary.Write(c.w, binary.BigEndian, uint32(size)); err != nil {
+		return fmt.Errorf("cast: send to %s: %w", c.name, err)
+	}
+	if _, err := c.w.Write(frame); err != nil {
+		return fmt.Errorf("cast: send to %s: %w", c.name, err)
+	}
+	if err := c.w.Flush(); err != nil {
+		return fmt.Errorf("cast: send to %s: %w", c.name, err)
+	}
+	return nil
 }
 
 // request sends a payload with a fresh requestId and waits for the reply.
@@ -135,7 +169,7 @@ func (c *Chromecast) request(ctx context.Context, dest, ns string, payload map[s
 		if !ok {
 			return nil, errors.New("cast: connection lost")
 		}
-		if t, _ := reply["type"].(string); t == "LOAD_FAILED" || t == "LAUNCH_ERROR" || t == "INVALID_REQUEST" {
+		if t, _ := reply[keyType].(string); t == "LOAD_FAILED" || t == "LAUNCH_ERROR" || t == "INVALID_REQUEST" {
 			reason, _ := reply["reason"].(string)
 			if reason == "" {
 				reason = t

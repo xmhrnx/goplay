@@ -9,6 +9,12 @@ import (
 	"strings"
 )
 
+// serveMedia serves a shared file, as is (with range requests) or
+// converted.
+//
+// Like every handler here, it ignores errors writing the response: they
+// come once the response is under way, when the device has hung up or
+// FFmpeg stopped, and there is no one left to tell.
 func (s *Server) serveMedia(w http.ResponseWriter, r *http.Request) {
 	sh, ok := s.lookup(r, "/media/")
 	if !ok {
@@ -29,7 +35,7 @@ func (s *Server) serveMedia(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusNotFound)
 		return
 	}
-	defer f.Close()
+	defer closeQuietly(f)
 	fi, err := f.Stat()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -65,13 +71,13 @@ func (s *Server) streamConverted(w http.ResponseWriter, r *http.Request, sh *sha
 		args = append(args, "-c:a", "aac", "-b:a", "192k", "-ac", "2")
 	}
 	args = append(args, "-movflags", "frag_keyframe+empty_moov+default_base_moof", "-f", "mp4", "pipe:1")
-	w.Header().Set("Content-Type", "video/mp4")
+	w.Header().Set("Content-Type", mimeMP4)
 	if r.Method == http.MethodHead {
 		return
 	}
-	cmd := exec.CommandContext(r.Context(), ffmpeg, args...)
+	cmd := exec.CommandContext(r.Context(), ffmpeg, args...) //nolint:gosec // G702: arguments are the user's own file and a parsed number, passed without a shell.
 	cmd.Stdout = w
-	cmd.Run()
+	_ = cmd.Run() // the response is under way: see serveMedia
 }
 
 // serveSubs serves subtitles as WebVTT, which both Chromecast and most
@@ -94,8 +100,8 @@ func (s *Server) serveSubs(w http.ResponseWriter, r *http.Request) {
 			http.NotFound(w, r)
 			return
 		}
-		defer f.Close()
-		SRTToVTT(w, f)
+		defer closeQuietly(f)
+		_ = SRTToVTT(w, f) // the response is under way: see serveMedia
 	default:
 		// Anything else (ASS, embedded tracks): FFmpeg converts.
 		ffmpeg, err := exec.LookPath("ffmpeg")
@@ -107,9 +113,9 @@ func (s *Server) serveSubs(w http.ResponseWriter, r *http.Request) {
 		if sh.subtitles == "embedded" {
 			in, mapArg = sh.path, "0:s:"+strconv.Itoa(sh.subIndex)
 		}
-		cmd := exec.CommandContext(r.Context(), ffmpeg, "-hide_banner", "-loglevel", "error",
+		cmd := exec.CommandContext(r.Context(), ffmpeg, "-hide_banner", "-loglevel", "error", //nolint:gosec // G702: arguments are the user's own files and a stream number, passed without a shell.
 			"-i", in, "-map", mapArg, "-f", "webvtt", "pipe:1")
 		cmd.Stdout = w
-		cmd.Run()
+		_ = cmd.Run() // the response is under way: see serveMedia
 	}
 }

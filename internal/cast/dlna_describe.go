@@ -37,7 +37,7 @@ func describe(ctx context.Context, location string) (*upnpDescription, *url.URL,
 	if err != nil {
 		return nil, nil, err
 	}
-	defer resp.Body.Close()
+	defer closeQuietly(resp.Body)
 	var desc upnpDescription
 	if err := xml.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&desc); err != nil {
 		return nil, nil, err

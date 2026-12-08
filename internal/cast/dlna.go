@@ -30,8 +30,11 @@ const (
 	renderingContrl = "urn:schemas-upnp-org:service:RenderingControl:1"
 )
 
-func discoverDLNA(ctx context.Context, report func(Device)) {
-	ssdpSearch(ctx, ssdpAddr, rendererType, func(loc string) {
+// discoverDLNA searches for media renderers until ctx ends, reporting
+// each one whose description it can read. It returns the error that kept
+// the search from starting, if any.
+func discoverDLNA(ctx context.Context, report func(Device)) error {
+	return ssdpSearch(ctx, ssdpAddr, rendererType, func(loc string) {
 		if d, err := describeRenderer(ctx, loc); err == nil {
 			report(d)
 		}
@@ -41,21 +44,22 @@ func discoverDLNA(ctx context.Context, report func(Device)) {
 // ssdpSearch asks for UPnP devices of type st every few seconds until
 // ctx ends, calling found on its own goroutine with each new device's
 // description URL. dst is the multicast group (ssdpAddr), or one
-// device's address and SSDP port to ask it alone.
-func ssdpSearch(ctx context.Context, dst, st string, found func(location string)) {
+// device's address and SSDP port to ask it alone. It returns nil when
+// ctx ends, or the error that kept the search from starting.
+func ssdpSearch(ctx context.Context, dst, st string, found func(location string)) error {
 	to, err := net.ResolveUDPAddr("udp4", dst)
 	if err != nil {
-		return
+		return err
 	}
 	search := []byte("M-SEARCH * HTTP/1.1\r\nHOST: " + dst + "\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: " + st + "\r\n\r\n")
 	seen := map[string]bool{}
-	query(ctx, to, search, 4*time.Second, func(p packet) {
+	return query(ctx, to, search, 4*time.Second, func(p packet) {
 		resp, err := http.ReadResponse(bufio.NewReader(bytes.NewReader(p.data)), nil)
 		if err != nil {
 			return
 		}
 		loc := resp.Header.Get("Location")
-		resp.Body.Close()
+		_ = resp.Body.Close() // the body reads from the datagram in memory: closing can't fail
 		if loc == "" || seen[loc] {
 			return
 		}
@@ -64,9 +68,16 @@ func ssdpSearch(ctx context.Context, dst, st string, found func(location string)
 	})
 }
 
-func (d *DLNARenderer) ID() string    { return d.id }
-func (d *DLNARenderer) Name() string  { return d.name }
-func (d *DLNARenderer) Kind() string  { return "DLNA" }
+// ID identifies the device across searches: "dlna:" and its UPnP UDN.
+func (d *DLNARenderer) ID() string { return d.id }
+
+// Name is the device's friendly name, or its host when it gives none.
+func (d *DLNARenderer) Name() string { return d.name }
+
+// Kind is "DLNA".
+func (d *DLNARenderer) Kind() string { return "DLNA" }
+
+// Model is the manufacturer and model name the device gives, or "".
 func (d *DLNARenderer) Model() string { return d.model }
 
 // Addr is the device's network address, for the media server.

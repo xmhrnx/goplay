@@ -9,12 +9,20 @@ import (
 	"strings"
 )
 
+// Media types named in more than one place.
+const (
+	mimeMP4     = "video/mp4"
+	mimeUnknown = "application/octet-stream"
+)
+
 var srtTime = regexp.MustCompile(`(\d+:\d\d:\d\d),(\d\d\d)`)
 
 // SRTToVTT converts SubRip subtitles to WebVTT.
 func SRTToVTT(w io.Writer, r io.Reader) error {
 	bw := bufio.NewWriter(w)
-	bw.WriteString("WEBVTT\n\n")
+	if _, err := bw.WriteString("WEBVTT\n\n"); err != nil {
+		return err
+	}
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 64*1024), 1024*1024)
 	for sc.Scan() {
@@ -22,8 +30,9 @@ func SRTToVTT(w io.Writer, r io.Reader) error {
 		if strings.Contains(line, "-->") {
 			line = srtTime.ReplaceAllString(line, "$1.$2")
 		}
-		bw.WriteString(line)
-		bw.WriteByte('\n')
+		if _, err := bw.WriteString(line + "\n"); err != nil {
+			return err
+		}
 	}
 	if err := sc.Err(); err != nil {
 		return err
@@ -35,7 +44,7 @@ func SRTToVTT(w io.Writer, r io.Reader) error {
 func ContentType(path string) string {
 	switch strings.ToLower(filepath.Ext(path)) {
 	case ".mp4", ".m4v":
-		return "video/mp4"
+		return mimeMP4
 	case ".webm":
 		return "video/webm"
 	case ".mkv":
@@ -60,7 +69,7 @@ func ContentType(path string) string {
 	if t := mime.TypeByExtension(filepath.Ext(path)); t != "" {
 		return t
 	}
-	return "application/octet-stream"
+	return mimeUnknown
 }
 
 // NeedsConversion reports whether a file likely won't play on a cast
@@ -78,6 +87,8 @@ func NeedsConversion(path, videoCodec, audioCodec string) bool {
 	return audioCodec != "" && !castableAudio(audioCodec)
 }
 
+// castableVideo reports whether cast devices generally play video codec
+// c (an FFmpeg name).
 func castableVideo(c string) bool {
 	switch strings.ToLower(c) {
 	case "h264", "vp8", "vp9":
@@ -86,6 +97,8 @@ func castableVideo(c string) bool {
 	return false
 }
 
+// castableAudio reports whether cast devices generally play audio codec
+// c (an FFmpeg name).
 func castableAudio(c string) bool {
 	switch strings.ToLower(c) {
 	case "aac", "mp3", "opus", "vorbis", "flac":

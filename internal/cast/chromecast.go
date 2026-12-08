@@ -38,10 +38,16 @@ const (
 	defaultReceiverApp = "CC1AD845"
 	senderID           = "sender-goplay"
 	receiverID         = "receiver-0"
+
+	// keyType is the message type's key in every payload.
+	keyType = "type"
 )
 
-func discoverChromecasts(ctx context.Context, report func(Device)) {
-	browse(ctx, "_googlecast._tcp.local.", func(s service) {
+// discoverChromecasts browses for Google Cast devices until ctx ends,
+// reporting each one found. It returns the error that kept the search
+// from starting, if any.
+func discoverChromecasts(ctx context.Context, report func(Device)) error {
+	return browse(ctx, "_googlecast._tcp.local.", func(s service) {
 		name := s.TXT["fn"]
 		if name == "" {
 			name = s.Instance
@@ -59,9 +65,16 @@ func discoverChromecasts(ctx context.Context, report func(Device)) {
 	})
 }
 
-func (c *Chromecast) ID() string    { return c.id }
-func (c *Chromecast) Name() string  { return c.name }
-func (c *Chromecast) Kind() string  { return "Chromecast" }
+// ID identifies the device across searches: "cast:" and its Cast ID.
+func (c *Chromecast) ID() string { return c.id }
+
+// Name is the name the device was given when it was set up.
+func (c *Chromecast) Name() string { return c.name }
+
+// Kind is "Chromecast".
+func (c *Chromecast) Kind() string { return "Chromecast" }
+
+// Model is the hardware model the device announces, or "".
 func (c *Chromecast) Model() string { return c.model }
 
 // Addr is the device's network address, for the media server.

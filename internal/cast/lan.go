@@ -13,7 +13,8 @@ type packet struct {
 }
 
 // query sends msg to dst now and every interval until ctx ends, calling
-// recv with each answer, one at a time, on the calling goroutine.
+// recv with each answer, one at a time, on the calling goroutine. It
+// returns nil when ctx ends, or the error that kept it from starting.
 //
 // A multicast query goes out on every network adapter: an unbound socket
 // sends it on the one Windows picks, which is often a virtual adapter
@@ -23,9 +24,14 @@ func query(ctx context.Context, dst *net.UDPAddr, msg []byte, interval time.Dura
 	if err != nil {
 		return err
 	}
+	// Closing the sockets also ends the goroutines reading them.
+	defer func() {
+		for _, c := range conns {
+			closeQuietly(c)
+		}
+	}()
 	in := make(chan packet)
 	for _, c := range conns {
-		defer c.Close()
 		go func() {
 			for {
 				buf := make([]byte, 9000)
@@ -43,7 +49,10 @@ func query(ctx context.Context, dst *net.UDPAddr, msg []byte, interval time.Dura
 	}
 	send := func() {
 		for _, c := range conns {
-			c.WriteToUDP(msg, dst)
+			// An adapter that can't send (gone down, no route) is
+			// skipped: the others still ask, and the next interval
+			// tries it again.
+			_, _ = c.WriteToUDP(msg, dst)
 		}
 	}
 	send()
@@ -52,7 +61,7 @@ func query(ctx context.Context, dst *net.UDPAddr, msg []byte, interval time.Dura
 	for {
 		select {
 		case <-ctx.Done():
-			return ctx.Err()
+			return nil
 		case <-t.C:
 			send()
 		case p := <-in:

@@ -3,7 +3,7 @@ package cast
 import (
 	"context"
 	"crypto/rand"
-	"encoding/hex"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -20,11 +20,15 @@ type Server struct {
 	srv      *http.Server
 	listener net.Listener
 	host     string
+	// served is closed once Serve has returned, with serveErr.
+	served   chan struct{}
+	serveErr error
 
 	mu     sync.Mutex
 	shares map[string]*share
 }
 
+// share is a file shared by Share, and how to serve it.
 type share struct {
 	path      string
 	convert   bool
@@ -50,30 +54,42 @@ type Source struct {
 }
 
 // NewServer starts a server on the local address used to reach
-// deviceAddr ("host:port" or a host).
-func NewServer(deviceAddr string) (*Server, error) {
-	ip, err := LocalIPFor(deviceAddr)
+// deviceAddr ("host:port" or a host). ctx bounds starting it; the server
+// runs until Close.
+func NewServer(ctx context.Context, deviceAddr string) (*Server, error) {
+	ip, err := LocalIPFor(ctx, deviceAddr)
 	if err != nil {
 		return nil, err
 	}
-	l, err := net.Listen("tcp", net.JoinHostPort(ip, "0"))
+	var lc net.ListenConfig
+	l, err := lc.Listen(ctx, "tcp", net.JoinHostPort(ip, "0"))
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("cast: serve media: %w", err)
 	}
-	s := &Server{listener: l, host: l.Addr().String(), shares: map[string]*share{}}
+	s := &Server{listener: l, host: l.Addr().String(), shares: map[string]*share{}, served: make(chan struct{})}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/media/", s.serveMedia)
 	mux.HandleFunc("/subs/", s.serveSubs)
 	s.srv = &http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second}
-	go s.srv.Serve(l)
+	go func() {
+		s.serveErr = s.srv.Serve(l)
+		close(s.served)
+	}()
 	return s, nil
 }
 
-// Close stops the server.
+// Close stops the server. It returns the error that stopped the server
+// early, if one did, along with any from shutting it down.
 func (s *Server) Close() error {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
-	return s.srv.Shutdown(ctx)
+	err := s.srv.Shutdown(ctx)
+	// Shutdown closes the listener, so Serve has returned or is about to.
+	<-s.served
+	if !errors.Is(s.serveErr, http.ErrServerClosed) {
+		err = errors.Join(fmt.Errorf("cast: media server stopped: %w", s.serveErr), err)
+	}
+	return err
 }
 
 // Share makes src reachable and returns its URL, MIME type and the
@@ -91,7 +107,7 @@ func (s *Server) Share(src Source) (media, contentType, subs string) {
 	ext := strings.ToLower(filepath.Ext(src.Path))
 	if src.Convert {
 		media = base + "/media/" + tok + "/video.mp4"
-		contentType = "video/mp4"
+		contentType = mimeMP4
 	} else {
 		media = base + "/media/" + tok + "/media" + ext
 		contentType = ContentType(src.Path)
@@ -102,6 +118,7 @@ func (s *Server) Share(src Source) (media, contentType, subs string) {
 	return media, contentType, subs
 }
 
+// lookup finds the share whose token follows prefix in r's path.
 func (s *Server) lookup(r *http.Request, prefix string) (*share, bool) {
 	rest := strings.TrimPrefix(r.URL.Path, prefix)
 	tok, _, _ := strings.Cut(rest, "/")
@@ -113,21 +130,25 @@ func (s *Server) lookup(r *http.Request, prefix string) (*share, bool) {
 
 // LocalIPFor returns this computer's address on the network that reaches
 // addr. No packets are sent: dialing UDP only picks the route.
-func LocalIPFor(addr string) (string, error) {
+func LocalIPFor(ctx context.Context, addr string) (string, error) {
 	host := addr
 	if h, _, err := net.SplitHostPort(addr); err == nil {
 		host = h
 	}
-	c, err := net.Dial("udp", net.JoinHostPort(host, "9"))
+	var d net.Dialer
+	c, err := d.DialContext(ctx, "udp", net.JoinHostPort(host, "9"))
 	if err != nil {
 		return "", fmt.Errorf("cast: no route to %s: %w", host, err)
 	}
-	defer c.Close()
-	return c.LocalAddr().(*net.UDPAddr).IP.String(), nil
+	defer closeQuietly(c) // nothing was sent on it
+	la, ok := c.LocalAddr().(*net.UDPAddr)
+	if !ok {
+		return "", fmt.Errorf("cast: no local address for %s", host)
+	}
+	return la.IP.String(), nil
 }
 
+// token returns a new unguessable share token.
 func token() string {
-	b := make([]byte, 16)
-	rand.Read(b)
-	return hex.EncodeToString(b)
+	return rand.Text()
 }

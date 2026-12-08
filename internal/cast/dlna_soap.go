@@ -28,8 +28,11 @@ func soapCall(ctx context.Context, name, controlURL, service, action, args strin
 	if err != nil {
 		return "", fmt.Errorf("cast: %s: %w", name, err)
 	}
-	defer resp.Body.Close()
-	data, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	defer closeQuietly(resp.Body)
+	data, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if err != nil {
+		return "", fmt.Errorf("cast: %s: %w", name, err)
+	}
 	if resp.StatusCode != http.StatusOK {
 		msg := tag(string(data), "errorDescription")
 		if msg == "" {
