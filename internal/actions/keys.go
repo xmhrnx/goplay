@@ -60,8 +60,14 @@ func FromEvent(e key.Event) string {
 	for _, mod := range []struct {
 		m    key.Modifiers
 		name string
-	}{{key.ModShortcut, "Mod"}, {key.ModCtrl, "Ctrl"}, {key.ModCommand, "Cmd"}, {key.ModSuper, "Super"},
-		{key.ModAlt, "Alt"}, {key.ModShift, "Shift"}} {
+	}{
+		{key.ModShortcut, "Mod"},
+		{key.ModCtrl, "Ctrl"},
+		{key.ModCommand, "Cmd"},
+		{key.ModSuper, "Super"},
+		{key.ModAlt, "Alt"},
+		{key.ModShift, "Shift"},
+	} {
 		if m.Contain(mod.m) {
 			parts = append(parts, mod.name)
 			m &^= mod.m

@@ -17,6 +17,7 @@
 package app
 
 import (
+	"errors"
 	"fmt"
 	"image"
 	"os"
@@ -225,7 +226,7 @@ func (a *App) startPlayer() error {
 	switch {
 	case p == nil:
 		return fmt.Errorf("mpv: %w", err)
-	case err != nil && asOptionError(err, &optErr):
+	case err != nil && errors.As(err, &optErr):
 		a.starting = append(a.starting, func() { a.toastError(optErr.Error()) })
 	}
 	a.player = p
@@ -233,14 +234,6 @@ func (a *App) startPlayer() error {
 	p.OnFileLoaded = a.fileLoaded
 	p.OnEndFile = a.fileEnded
 	return nil
-}
-
-func asOptionError(err error, target **player.OptionError) bool {
-	oe, ok := err.(*player.OptionError)
-	if ok {
-		*target = oe
-	}
-	return ok
 }
 
 // Run shows the window and runs until it closes; the process ends

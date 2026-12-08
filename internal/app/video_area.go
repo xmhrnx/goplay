@@ -136,8 +136,10 @@ func (v *videoArea) content(elements.PressState) elements.Element {
 
 // centered places el in the middle of the video area.
 func centered(el elements.Element) elements.Element {
-	return elements.Box(styles.Styles{Position: properties.PositionAbsolute, Top: 0, Left: 0, Right: 0, Bottom: 0,
-		Justify: properties.JustifyCenter, Align: properties.AlignCenter, Width: -1, Height: -1}, el)
+	return elements.Box(styles.Styles{
+		Position: properties.PositionAbsolute, Top: 0, Left: 0, Right: 0, Bottom: 0,
+		Justify: properties.JustifyCenter, Align: properties.AlignCenter, Width: -1, Height: -1,
+	}, el)
 }
 
 // displayTitle is the playing file's title, or its name.

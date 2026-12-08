@@ -43,8 +43,10 @@ const scrollGap = 14
 // scrollBar is the scroll bars' look: a thin thumb, no track, set in
 // from the edge, shown while scrolling or pointed at.
 func scrollBar() properties.ScrollBar {
-	return properties.ScrollBar{Width: 5, MinThumbLength: 32, Inset: 4, AutoHide: true,
-		ThumbColor: "#ffffff40", TrackColor: "transparent"}
+	return properties.ScrollBar{
+		Width: 5, MinThumbLength: 32, Inset: 4, AutoHide: true,
+		ThumbColor: "#ffffff40", TrackColor: "transparent",
+	}
 }
 
 // listStyles are a list's styles with GoPlay's scroll bar.

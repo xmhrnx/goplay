@@ -51,15 +51,15 @@ func (d *jumpDialog) jumpTo(s string) {
 
 func parseTimeInput(s string, duration float64) (float64, bool) {
 	s = strings.TrimSpace(s)
-	if strings.HasSuffix(s, "%") {
-		f, err := strconv.ParseFloat(strings.TrimSuffix(s, "%"), 64)
+	if before, ok := strings.CutSuffix(s, "%"); ok {
+		f, err := strconv.ParseFloat(before, 64)
 		if err != nil || duration <= 0 {
 			return 0, false
 		}
 		return duration * f / 100, true
 	}
 	var total float64
-	for _, part := range strings.Split(s, ":") {
+	for part := range strings.SplitSeq(s, ":") {
 		f, err := strconv.ParseFloat(strings.TrimSpace(part), 64)
 		if err != nil || f < 0 {
 			return 0, false

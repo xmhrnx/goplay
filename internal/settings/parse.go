@@ -6,7 +6,7 @@ import "strings"
 // ignored; a bare name means "yes").
 func ParseOptions(text string) []MPVOption {
 	var out []MPVOption
-	for _, line := range strings.Split(text, "\n") {
+	for line := range strings.SplitSeq(text, "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue

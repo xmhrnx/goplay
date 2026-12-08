@@ -37,7 +37,7 @@ func main() {
 			fmt.Print(usage)
 			return
 		case strings.HasPrefix(arg, "--run="):
-			for _, c := range strings.Split(strings.TrimPrefix(arg, "--run="), ",") {
+			for c := range strings.SplitSeq(strings.TrimPrefix(arg, "--run="), ",") {
 				if c = strings.TrimSpace(c); c != "" {
 					commands = append(commands, c)
 				}

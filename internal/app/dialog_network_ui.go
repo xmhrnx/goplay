@@ -41,8 +41,10 @@ func (n *netMedia) content() elements.Element {
 		btns = append(btns, n.playAll)
 	}
 	btns = append(btns, n.closeBtn)
-	rows = append(rows, elements.Row(styles.Styles{Width: -1, Gap: 8, Align: properties.AlignCenter, Wrap: properties.WrapNoWrap,
-		Margin: properties.Inset{Top: 6}}, btns...))
+	rows = append(rows, elements.Row(styles.Styles{
+		Width: -1, Gap: 8, Align: properties.AlignCenter, Wrap: properties.WrapNoWrap,
+		Margin: properties.Inset{Top: 6},
+	}, btns...))
 	return column(10, rows...)
 }
 
@@ -86,8 +88,10 @@ func (n *netMedia) serverRow(s *cast.MediaServer) elements.Element {
 			if s.Model != "" {
 				children = append(children, elements.Text(s.Model, styles.Styles{Color: colFaint, FontSize: 12}))
 			}
-			return elements.Row(styles.Styles{Width: -1, Gap: 12, Align: properties.AlignCenter, Padding: properties.SymmetricInset(12, 10),
-				Background: bg, BorderRadius: 10, Wrap: properties.WrapNoWrap},
+			return elements.Row(styles.Styles{
+				Width: -1, Gap: 12, Align: properties.AlignCenter, Padding: properties.SymmetricInset(12, 10),
+				Background: bg, BorderRadius: 10, Wrap: properties.WrapNoWrap,
+			},
 				ic("folder", 22, colText),
 				elements.Box(styles.Styles{FlexGrow: 1, Width: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 2}, children...))
 		}).Label(s.Name).OnClick(func(elements.ClickEvent) { n.openServer(s) })
@@ -124,13 +128,17 @@ func (n *netMedia) row(i int) elements.Element {
 			if sub != "" {
 				text = append(text, elements.Text(sub, styles.Styles{Color: colFaint, FontSize: 11, MaxLines: 1}))
 			}
-			row := []elements.Element{ic(icon, 20, colMuted),
-				elements.Box(styles.Styles{FlexGrow: 1, Width: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 2}, text...)}
+			row := []elements.Element{
+				ic(icon, 20, colMuted),
+				elements.Box(styles.Styles{FlexGrow: 1, Width: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 2}, text...),
+			}
 			if e.Folder {
 				row = append(row, ic("chevron", 18, colFaint))
 			}
-			return elements.Row(styles.Styles{Width: -1, Height: 52, Gap: 12, Align: properties.AlignCenter, Padding: properties.SymmetricInset(10, 0),
-				Background: bg, BorderRadius: 8, Wrap: properties.WrapNoWrap}, row...)
+			return elements.Row(styles.Styles{
+				Width: -1, Height: 52, Gap: 12, Align: properties.AlignCenter, Padding: properties.SymmetricInset(10, 0),
+				Background: bg, BorderRadius: 8, Wrap: properties.WrapNoWrap,
+			}, row...)
 		}).Label(e.Title).OnClick(func(elements.ClickEvent) {
 			// The list may have changed since this row was built.
 			if idx := n.indexOf(e.ID); idx >= 0 {

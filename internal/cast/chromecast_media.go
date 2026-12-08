@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"time"
 )
 
@@ -21,7 +22,7 @@ func (c *Chromecast) launch(ctx context.Context) error {
 		}
 		// The launch reply is a RECEIVER_STATUS that already carries the
 		// app; wait briefly if it didn't.
-		for i := 0; i < 20; i++ {
+		for range 20 {
 			c.mu.Lock()
 			running = c.transport != ""
 			c.mu.Unlock()
@@ -79,9 +80,7 @@ func (c *Chromecast) mediaCommand(typ string, extra map[string]any) error {
 		return errors.New("cast: nothing is playing")
 	}
 	p := map[string]any{"type": typ, "mediaSessionId": id}
-	for k, v := range extra {
-		p[k] = v
-	}
+	maps.Copy(p, extra)
 	_, err := c.request(context.Background(), transport, nsMedia, p)
 	return err
 }

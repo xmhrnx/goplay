@@ -18,8 +18,10 @@ func osdView(u *ui) elements.Element {
 				Height: 4, Color: colHighlight, Background: colTrack, BorderRadius: 2,
 			})))
 	}
-	return elements.Box(styles.Styles{Position: properties.PositionAbsolute, Top: properties.Top(top), Left: 0, Right: 0,
-		Width: -1, Justify: properties.JustifyCenter},
+	return elements.Box(styles.Styles{
+		Position: properties.PositionAbsolute, Top: properties.Top(top), Left: 0, Right: 0,
+		Width: -1, Justify: properties.JustifyCenter,
+	},
 		elements.Box(styles.Styles{
 			Background: "#121214d9", BorderRadius: 12, Padding: properties.SymmetricInset(16, 10),
 			FlexDirection: properties.FlexDirectionColumn, Align: properties.AlignCenter, Gap: 8,

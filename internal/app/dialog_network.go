@@ -124,7 +124,7 @@ func (n *netMedia) scan() {
 // addresses are the media server addresses saved in Settings.
 func (n *netMedia) addresses() []string {
 	var out []string
-	for _, line := range strings.Split(n.u.a.settings.Get(settings.KeyMediaServers), "\n") {
+	for line := range strings.SplitSeq(n.u.a.settings.Get(settings.KeyMediaServers), "\n") {
 		if line = strings.TrimSpace(line); line != "" {
 			out = append(out, line)
 		}

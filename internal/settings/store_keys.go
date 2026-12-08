@@ -16,7 +16,7 @@ func (s *Store) Keys(action string) ([]string, bool) {
 		return []string{}, true
 	}
 	var out []string
-	for _, k := range strings.Split(v, ",") {
+	for k := range strings.SplitSeq(v, ",") {
 		if k = strings.TrimSpace(k); k != "" {
 			out = append(out, k)
 		}

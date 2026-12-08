@@ -29,7 +29,6 @@ func (u *ui) stereoMenu() *menu.Menu {
 		{"Top and bottom (full height)", player.LayoutTBFull},
 		{"Top and bottom, right eye first", player.LayoutTBHalfRight},
 	} {
-		l := l
 		radio(in, tr(l.label), func() bool { return s.layout == l.layout }, func() { a.setStereoLayout(l.layout) })
 	}
 	m.SubMenu(tr("3D Video Format"), in)
@@ -56,7 +55,6 @@ func (u *ui) stereoMenu() *menu.Menu {
 		{"Fisheye 180° 3D", player.ProjectionFisheye, player.VRSideBySide},
 		{"YouTube cubemap (EAC)", player.ProjectionEAC, player.VRMono},
 	} {
-		p := p
 		radio(vr, tr(p.label), func() bool { return s.projection == p.proj && s.vrStereo == p.stereo }, func() { a.setProjection(p.proj, p.stereo) })
 	}
 	m.SubMenu(tr("360° and VR"), vr)

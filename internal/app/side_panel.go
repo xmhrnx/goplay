@@ -94,6 +94,8 @@ func (p *sidePanel) content() elements.Element {
 	if footer != nil {
 		children = append(children, footer)
 	}
-	return elements.Box(styles.Styles{Width: -1, Height: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 12,
-		Padding: properties.UniformInset(14)}, children...)
+	return elements.Box(styles.Styles{
+		Width: -1, Height: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 12,
+		Padding: properties.UniformInset(14),
+	}, children...)
 }

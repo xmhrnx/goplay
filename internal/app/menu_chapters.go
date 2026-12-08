@@ -12,7 +12,6 @@ func (u *ui) chapterMenu() *menu.Menu {
 	st := &a.player.State
 	m := newMenu()
 	for i, c := range st.Chapters {
-		i := i
 		title := c.Title
 		if title == "" {
 			title = tr("Chapter {number}", "number", i+1)

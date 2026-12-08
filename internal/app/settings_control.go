@@ -46,8 +46,10 @@ func newPrefControl(a *App, d *settings.Def, opts []settings.Option) *prefContro
 				labels[i] = tr(o.Label)
 			}
 		}
-		c.sel = dropdown.New(styles.Styles{Background: colSurface2, Color: colText, BorderColor: colBorder,
-			BorderRadius: 8, Width: 250, FontSize: 13, MaxHeight: 400}, labels...).HoverColor(colSurface3).OnChange(func(i int) {
+		c.sel = dropdown.New(styles.Styles{
+			Background: colSurface2, Color: colText, BorderColor: colBorder,
+			BorderRadius: 8, Width: 250, FontSize: 13, MaxHeight: 400,
+		}, labels...).HoverColor(colSurface3).OnChange(func(i int) {
 			if i >= 0 && i < len(c.opts) {
 				a.setSetting(d.Key, c.opts[i].Value)
 			}
@@ -56,12 +58,16 @@ func newPrefControl(a *App, d *settings.Def, opts []settings.Option) *prefContro
 		c.sl = slider.New(styles.Styles{Color: colHighlight, Background: colTrack, BorderColor: colHighlight}).
 			OnChange(func(v float32) { a.setSetting(d.Key, formatRange(d, rangeValue(d, v))) })
 	case settings.Text:
-		c.txt = input.New("", fieldStyles()).Styles(styles.Styles{Width: 250, Background: colSurface2, Color: colText,
-			BorderColor: colBorder, BorderRadius: 8, FontSize: 13})
+		c.txt = input.New("", fieldStyles()).Styles(styles.Styles{
+			Width: 250, Background: colSurface2, Color: colText,
+			BorderColor: colBorder, BorderRadius: 8, FontSize: 13,
+		})
 		apply := func() { a.setSetting(d.Key, c.txt.Text()) }
 		if d.Lines > 1 {
-			c.txt.Lines(d.Lines, d.Lines).Styles(styles.Styles{Width: -1, Background: colSurface2, Color: colText,
-				BorderColor: colBorder, BorderRadius: 8, FontSize: 12})
+			c.txt.Lines(d.Lines, d.Lines).Styles(styles.Styles{
+				Width: -1, Background: colSurface2, Color: colText,
+				BorderColor: colBorder, BorderRadius: 8, FontSize: 12,
+			})
 			c.txt.SubmitOn(input.SubmitNever)
 		} else {
 			c.txt.Submit(func(string) { apply() })

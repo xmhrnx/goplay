@@ -24,13 +24,17 @@ func fieldStyles() styles.Styles {
 }
 
 func primaryButton(label string, fn func()) *button.Button {
-	return button.New(label, styles.Styles{Background: colHighlight, Color: colOnLight, FontSize: 14,
-		FontWeight: properties.FontWeightSemiBold, Padding: properties.SymmetricInset(18, 9), BorderRadius: 8}).OnClick(fn)
+	return button.New(label, styles.Styles{
+		Background: colHighlight, Color: colOnLight, FontSize: 14,
+		FontWeight: properties.FontWeightSemiBold, Padding: properties.SymmetricInset(18, 9), BorderRadius: 8,
+	}).OnClick(fn)
 }
 
 func secondaryButton(label string, fn func()) *button.Button {
-	return button.New(label, styles.Styles{Background: colSurface3, Color: colText, FontSize: 14,
-		Padding: properties.SymmetricInset(18, 9), BorderRadius: 8}).OnClick(fn)
+	return button.New(label, styles.Styles{
+		Background: colSurface3, Color: colText, FontSize: 14,
+		Padding: properties.SymmetricInset(18, 9), BorderRadius: 8,
+	}).OnClick(fn)
 }
 
 func heading(s string) elements.Element {

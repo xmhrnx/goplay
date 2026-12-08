@@ -86,8 +86,10 @@ func (d *castDialog) deviceRow(dev cast.Device) elements.Element {
 			if dev.Model() != "" {
 				sub += " · " + dev.Model()
 			}
-			return elements.Row(styles.Styles{Width: -1, Gap: 12, Align: properties.AlignCenter, Padding: properties.SymmetricInset(12, 10),
-				Background: bg, BorderRadius: 10, Wrap: properties.WrapNoWrap},
+			return elements.Row(styles.Styles{
+				Width: -1, Gap: 12, Align: properties.AlignCenter, Padding: properties.SymmetricInset(12, 10),
+				Background: bg, BorderRadius: 10, Wrap: properties.WrapNoWrap,
+			},
 				ic(icon, 22, colText),
 				elements.Box(styles.Styles{FlexGrow: 1, Width: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 2},
 					elements.Text(dev.Name(), styles.Styles{Color: colText, FontSize: 14, FontWeight: properties.FontWeightMedium}),

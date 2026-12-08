@@ -44,16 +44,16 @@ func soapCall(ctx context.Context, name, controlURL, service, action, args strin
 // namespaces. SOAP responses are small and flat enough for this.
 func tag(s, name string) string {
 	for _, open := range []string{"<" + name + ">", ":" + name + ">"} {
-		i := strings.Index(s, open)
-		if i < 0 {
+		_, after, ok := strings.Cut(s, open)
+		if !ok {
 			continue
 		}
-		rest := s[i+len(open):]
-		j := strings.Index(rest, "</")
-		if j < 0 {
+		rest := after
+		before0, _, ok0 := strings.Cut(rest, "</")
+		if !ok0 {
 			return ""
 		}
-		return html.UnescapeString(strings.TrimSpace(rest[:j]))
+		return html.UnescapeString(strings.TrimSpace(before0))
 	}
 	return ""
 }

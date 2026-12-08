@@ -95,9 +95,7 @@ func DiscoverMediaServers(ctx context.Context, addrs []string, found func(*Media
 		return true
 	}
 	for i, addr := range addrs {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			askAddress(ctx, addr, func(loc string) {
 				if add(loc) {
 					mu.Lock()
@@ -105,7 +103,7 @@ func DiscoverMediaServers(ctx context.Context, addrs []string, found func(*Media
 					mu.Unlock()
 				}
 			})
-		}()
+		})
 	}
 	ssdpSearch(ctx, ssdpAddr, serverType, func(loc string) { add(loc) })
 	wg.Wait()

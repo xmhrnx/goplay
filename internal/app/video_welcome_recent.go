@@ -55,8 +55,10 @@ func (w *welcomeScreen) recentRow(r library.Recent) elements.Element {
 			if p := r.Progress(); p > 0.02 && p < 0.98 {
 				body = append(body, progress.Progress(float32(p), styles.Styles{Width: -1, Height: 2, Color: colMuted, Background: colSurface3}))
 			}
-			return elements.Row(styles.Styles{Width: -1, Align: properties.AlignCenter, Gap: 12, Padding: properties.SymmetricInset(10, 8),
-				Background: bg, BorderRadius: 8, Wrap: properties.WrapNoWrap},
+			return elements.Row(styles.Styles{
+				Width: -1, Align: properties.AlignCenter, Gap: 12, Padding: properties.SymmetricInset(10, 8),
+				Background: bg, BorderRadius: 8, Wrap: properties.WrapNoWrap,
+			},
 				ic(icon, 18, colMuted),
 				elements.Box(styles.Styles{FlexGrow: 1, Width: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 3}, body...),
 			)

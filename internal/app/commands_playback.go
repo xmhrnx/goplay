@@ -2,6 +2,7 @@ package app
 
 import (
 	"math"
+	"slices"
 	"strconv"
 
 	"github.com/mehran9675/goplay/internal/player"
@@ -74,9 +75,9 @@ func (a *App) stepSpeed(dir int) {
 			}
 		}
 	} else {
-		for i := len(speedSteps) - 1; i >= 0; i-- {
-			if speedSteps[i] < cur-1e-6 {
-				next = speedSteps[i]
+		for _, speedStep := range slices.Backward(speedSteps) {
+			if speedStep < cur-1e-6 {
+				next = speedStep
 				break
 			}
 		}

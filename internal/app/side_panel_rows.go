@@ -56,8 +56,10 @@ func (p *sidePanel) playlistRow(i int) elements.Element {
 		if s.Hovered {
 			children = append(children, remove)
 		}
-		return elements.Row(styles.Styles{Width: -1, Height: -1, Align: properties.AlignCenter, Gap: 8, Wrap: properties.WrapNoWrap,
-			Padding: properties.SymmetricInset(8, 4), Background: bg, BorderRadius: 8}, children...)
+		return elements.Row(styles.Styles{
+			Width: -1, Height: -1, Align: properties.AlignCenter, Gap: 8, Wrap: properties.WrapNoWrap,
+			Padding: properties.SymmetricInset(8, 4), Background: bg, BorderRadius: 8,
+		}, children...)
 	}).Label(e.Name()).OnClick(func(elements.ClickEvent) { a.player.PlaylistPlay(i) })
 }
 
@@ -83,8 +85,10 @@ func (p *sidePanel) chapterRow(i int) elements.Element {
 		case s.Hovered:
 			bg = colSurface2
 		}
-		return elements.Row(styles.Styles{Width: -1, Height: -1, Align: properties.AlignCenter, Gap: 12, Wrap: properties.WrapNoWrap,
-			Padding: properties.SymmetricInset(10, 4), Background: bg, BorderRadius: 8},
+		return elements.Row(styles.Styles{
+			Width: -1, Height: -1, Align: properties.AlignCenter, Gap: 12, Wrap: properties.WrapNoWrap,
+			Padding: properties.SymmetricInset(10, 4), Background: bg, BorderRadius: 8,
+		},
 			elements.Box(styles.Styles{Width: 56}, elements.Text(player.FormatTime(c.Time), styles.Styles{Color: colMuted, FontSize: 12})),
 			elements.Box(styles.Styles{FlexGrow: 1, Width: -1}, elements.Text(title, styles.Styles{Color: colText, FontSize: 13, MaxLines: 1, TextOverflow: properties.TextOverflowEllipsis})),
 		)

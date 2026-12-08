@@ -71,12 +71,3 @@ func registerIcons() {
 func ic(name string, size int, color string) elements.Element {
 	return icon.Named(name, styles.Styles{Width: properties.Width(size), Height: properties.Height(size), Color: color})
 }
-
-// src returns a registered icon as an icon.Source, for menus.
-func src(name string) icon.Source {
-	s, ok := icon.Lookup(name)
-	if !ok {
-		s, _ = icon.Lookup("blank")
-	}
-	return s
-}

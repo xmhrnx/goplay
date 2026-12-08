@@ -80,7 +80,9 @@ func (d *paletteDialog) row(i int) elements.Element {
 		if ks := a.actions.Keys(act.ID); len(ks) > 0 {
 			children = append(children, keyChip(shortcut.Format(ks[0]), false))
 		}
-		return elements.Row(styles.Styles{Width: -1, Height: -1, Gap: 10, Align: properties.AlignCenter, Padding: properties.SymmetricInset(10, 0),
-			Background: bg, BorderRadius: 8, Wrap: properties.WrapNoWrap}, children...)
+		return elements.Row(styles.Styles{
+			Width: -1, Height: -1, Gap: 10, Align: properties.AlignCenter, Padding: properties.SymmetricInset(10, 0),
+			Background: bg, BorderRadius: 8, Wrap: properties.WrapNoWrap,
+		}, children...)
 	}).Label(tr(act.Title)).OnClick(func(elements.ClickEvent) { d.run(i) })
 }

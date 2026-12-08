@@ -66,8 +66,10 @@ func (a *App) sendVRView() {
 		vfov := s.vr.VerticalFOV(s.outW, s.outH)
 		ok := true
 		for _, c := range [][2]string{
-			{"yaw", ftoa(s.vr.Yaw)}, {"pitch", ftoa(s.vr.Pitch)},
-			{"h_fov", ftoa(s.vr.FOV)}, {"v_fov", ftoa(vfov)},
+			{"yaw", ftoa(s.vr.Yaw)},
+			{"pitch", ftoa(s.vr.Pitch)},
+			{"h_fov", ftoa(s.vr.FOV)},
+			{"v_fov", ftoa(vfov)},
 		} {
 			if a.player.FilterCommand("goplay-360", c[0], c[1]) != nil {
 				ok = false

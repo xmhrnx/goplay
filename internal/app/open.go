@@ -73,7 +73,7 @@ func (a *App) openText(text string) {
 		return
 	}
 	var items []string
-	for _, line := range strings.Split(text, "\n") {
+	for line := range strings.SplitSeq(text, "\n") {
 		if line = strings.Trim(strings.TrimSpace(line), `"`); line != "" {
 			items = append(items, line)
 		}

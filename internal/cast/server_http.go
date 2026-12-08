@@ -85,10 +85,10 @@ func (s *Server) serveSubs(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/vtt; charset=utf-8")
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	ext := strings.ToLower(filepath.Ext(sh.subtitles))
-	switch {
-	case ext == ".vtt":
+	switch ext {
+	case ".vtt":
 		http.ServeFile(w, r, sh.subtitles)
-	case ext == ".srt":
+	case ".srt":
 		f, err := os.Open(sh.subtitles)
 		if err != nil {
 			http.NotFound(w, r)

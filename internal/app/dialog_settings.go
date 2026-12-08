@@ -94,8 +94,10 @@ func (p *prefsView) content() elements.Element {
 	for _, pg := range pages {
 		nav = append(nav, p.navItem(pg))
 	}
-	sidebar := elements.Box(styles.Styles{Width: 200, Height: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 2,
-		Padding: properties.UniformInset(14), Background: "#111113"}, nav...)
+	sidebar := elements.Box(styles.Styles{
+		Width: 200, Height: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 2,
+		Padding: properties.UniformInset(14), Background: "#111113",
+	}, nav...)
 
 	body := elements.Element(p.scroll)
 	var footer []elements.Element
@@ -111,8 +113,10 @@ func (p *prefsView) content() elements.Element {
 	footer = append(footer, elements.Box(styles.Styles{FlexGrow: 1, Width: -1}), p.done)
 	main := elements.Box(styles.Styles{FlexGrow: 1, Width: -1, Height: -1, FlexDirection: properties.FlexDirectionColumn},
 		elements.Box(styles.Styles{FlexGrow: 1, Width: -1, Height: -1, Padding: properties.Inset{Top: 18, Left: 24, Right: 12}}, body),
-		elements.Row(styles.Styles{Width: -1, Gap: 8, Align: properties.AlignCenter, Wrap: properties.WrapNoWrap,
-			Padding: properties.SymmetricInset(20, 14), BorderColor: colBorder}, footer...),
+		elements.Row(styles.Styles{
+			Width: -1, Gap: 8, Align: properties.AlignCenter, Wrap: properties.WrapNoWrap,
+			Padding: properties.SymmetricInset(20, 14), BorderColor: colBorder,
+		}, footer...),
 	)
 	// As large as comfortable, but never larger than the window.
 	u := p.u

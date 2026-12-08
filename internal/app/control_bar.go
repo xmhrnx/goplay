@@ -179,8 +179,10 @@ func (b *controlBar) element(overlay bool, width int) elements.Element {
 		elements.Box(styles.Styles{MinWidth: 52}, b.timeToggle),
 	)
 
-	left := []elements.Element{b.tips[b.prev], b.tips[b.play], b.tips[b.next], spacer(8), b.tips[b.mute],
-		elements.Box(styles.Styles{Width: 92, Height: 24, Align: properties.AlignCenter}, b.vol)}
+	left := []elements.Element{
+		b.tips[b.prev], b.tips[b.play], b.tips[b.next], spacer(8), b.tips[b.mute],
+		elements.Box(styles.Styles{Width: 92, Height: 24, Align: properties.AlignCenter}, b.vol),
+	}
 	if width >= b.u.dp(effectsMinWidth) {
 		left = append(left, spacer(6), b.tips[b.normalize], b.tips[b.night])
 	}
@@ -209,4 +211,4 @@ func (b *controlBar) element(overlay bool, width int) elements.Element {
 	return elements.Box(bg, seekRow, controls)
 }
 
-//END
+// END

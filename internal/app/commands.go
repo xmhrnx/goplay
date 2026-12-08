@@ -136,7 +136,7 @@ func (a *App) registerCommands() {
 	)
 
 	// 1 to 9 jump to 10% to 90%, 0 to the start.
-	for i := 0; i <= 9; i++ {
+	for i := range 10 {
 		frac := float64(i) / 10
 		a.actions.Add(&actions.Action{
 			ID: "seek_percent_" + strconv.Itoa(i), Title: fmt.Sprintf("Jump to %d%%", i*10), Category: "Playback",
