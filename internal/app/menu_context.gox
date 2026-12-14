@@ -1,0 +1,42 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/library"
+)
+
+// playerMenu is the right-click menu: everything, grouped.
+func (u *ui) playerMenu() *menu.Menu {
+
+	return <components.Menu>
+		       <u.commands props={"play_pause", "stop"} />
+		       <components.Separator />
+		       <components.When show={library.IsDiscURL(u.a.player.State.Path) && len(u.a.player.State.Editions) > 1}>
+			       <components.Submenu label={tr("Titles")}>
+				       <u.editionMenu />
+			       </components.Submenu>
+		       </components.When>
+		       <components.Submenu label={tr("Playback")}>
+			       <u.playbackMenu />
+		       </components.Submenu>
+		       <components.Submenu label={tr("Video")}>
+			       <u.videoMenu />
+		       </components.Submenu>
+		       <components.Submenu label={tr("Audio")}>
+			       <u.audioMenu />
+		       </components.Submenu>
+		       <components.Submenu label={tr("Subtitles")}>
+			       <u.subtitleMenu />
+		       </components.Submenu>
+		       <components.Submenu label={tr("3D & 360°")}>
+			       <u.stereoMenu />
+		       </components.Submenu>
+		       <components.Separator />
+		       <components.Submenu label={tr("Open")}>
+			       <u.openMenu />
+		       </components.Submenu>
+		       <u.commands props={"playlist", "cast", "-", "fullscreen", "pip", "-", "settings", "palette"} />
+	       </components.Menu>
+}

@@ -1,0 +1,11 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+)
+
+// TimeText is a time readout with tabular digits so it doesn't jitter.
+func TimeText(s, color string) elements.Element {
+	return <text style={{Color: color, FontSize: 13, FontWeight: properties.FontWeightMedium}}>{s}</text>
+}

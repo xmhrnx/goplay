@@ -1,0 +1,17 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+// Recheck the count when a virtual list asks for a row. The backing
+// playlist or search results can change between layout passes.
+func listRow(count func() int, row func(int) elements.Element) func(int) elements.Element {
+	return func(i int) elements.Element {
+		return <visible if={i >= 0 && i < count()}>
+			       <components.ClearOfBar>{row(i)}</components.ClearOfBar>
+		       </visible>
+	}
+}

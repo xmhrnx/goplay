@@ -1,0 +1,56 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/button"
+	"github.com/xmhrnx/giode/v2/ui/components/iconbutton"
+	"github.com/xmhrnx/giode/v2/ui/components/tooltip"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func newControlBar(u *ui) *controlBar {
+	a := u.a
+	b := &controlBar{u: u, seek: &seekBar{u: u}, tips: map[*iconbutton.Button]*tooltip.Tooltip{}, tipText: map[*iconbutton.Button]func() string{}}
+	run := func(id string) func() { return func() { a.actions.Run(id) } }
+
+	b.prev = <components.GhostButton icon="previous" size={theme.IconSize} label={tr("Previous")} onClick={run("previous")} />
+	b.next = <components.GhostButton icon="next" size={theme.IconSize} label={tr("Next")} onClick={run("next")} />
+	b.play = <IconButton props={<components.Icon name={iconPlay} size={theme.PlayIconSize} color={theme.OnLight} />} style={{
+		         Background:   theme.Highlight,
+		         Width:        theme.PlaySize,
+		         Height:       theme.PlaySize,
+		         Padding:      properties.UniformInset((theme.PlaySize - theme.PlayIconSize) / 2),
+		         BorderRadius: theme.PlaySize / 2,
+	         }} label={tr("Play")} onClick={b.playClick} />
+	b.mute = <components.GhostButton icon="volume-high" size={theme.IconSize} label={tr("Mute")} onClick={a.toggleMute} />
+	b.vol = <slider style={{Color: theme.Highlight, Background: theme.Track, BorderColor: theme.Highlight}} onChange={b.volumeChange} />
+
+	b.normalize = <components.GhostButton icon="normalize" size={theme.IconSize} label={tr("Even out loudness")} onClick={func() { a.toggleSetting("normalize", "Even out loudness") }} />
+	b.night = <components.GhostButton icon="night" size={theme.IconSize} label={tr("Night mode")} onClick={func() { a.toggleSetting("night_mode", "Night mode") }} />
+
+	b.subs = <components.GhostButton icon="subtitles" size={theme.IconSize} label={tr("Subtitles")} onClick={func() { u.openMenuOver(u.subtitleMenu(), b.subsA) }} />
+	b.subsA = &anchor{}
+
+	b.audio = <components.GhostButton icon="audio" size={theme.IconSize} label={tr("Audio")} onClick={func() { u.openMenuOver(u.audioMenu(), b.audioA) }} />
+	b.audioA = &anchor{}
+
+	b.speed = <button props="1×" style={{
+		          Color: theme.Text, FontSize: 13, FontWeight: properties.FontWeightSemiBold,
+		          Height: 32, Padding: properties.SymmetricInset(10, 0), BorderRadius: 16,
+	          }} variant={button.VariantGhost} onClick={func() { u.openMenuOver(u.speedMenu(), b.speedA) }} />
+	b.speedA = &anchor{el: b.speed}
+
+	b.cast = <components.GhostButton icon="cast" size={theme.IconSize} label={tr("Cast")} onClick={run("cast")} />
+	b.castA = &anchor{}
+	b.list = <components.GhostButton icon="playlist" size={theme.IconSize} label={tr("Playlist")} onClick={run("playlist")} />
+	b.more = <components.GhostButton icon="more" size={theme.IconSize} label={tr("More")} onClick={func() { u.openMenuOver(u.moreMenu(), b.moreA) }} />
+	b.moreA = &anchor{}
+
+	b.full = <components.GhostButton icon="fullscreen" size={theme.IconSize} label={tr("Fullscreen")} onClick={run("fullscreen")} />
+
+	b.timeToggle = <durationToggle a={a} />
+	b.setupTips()
+	return b
+}

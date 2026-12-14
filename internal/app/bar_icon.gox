@@ -1,0 +1,11 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+func (i barIcon) element() elements.Element {
+	return <components.Icon name={i.name} size={i.size} color={i.color} />
+}

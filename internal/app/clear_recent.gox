@@ -1,0 +1,14 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func (w *welcomeScreen) clearRecent() elements.Element {
+	a := w.u.a
+	return <keyedPressable props={"welcome", "clear"} content={func(s elements.PressState) elements.Element {
+		       return <text style={{Color: theme.Pick(s.Hovered, theme.Text, theme.Faint), FontSize: 12}}>{tr("Clear")}</text>
+	       }} label={tr("Clear recent")} focusable={false} onClick={func(elements.ClickEvent) { a.clearHistory() }} />
+}

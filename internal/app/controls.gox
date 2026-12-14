@@ -1,0 +1,49 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+// element builds the bar for this frame, width px wide: solid beside
+// the video, a fade over it.
+func (b *controlBar) element(overlay bool, width int) elements.Element {
+	bg, posText, audio, subs := b.presentation(overlay)
+	a := b.u.a
+	return <box style={bg}>
+		       <row style={{Width: -1, Align: properties.AlignCenter, Gap: 10, Wrap: properties.WrapNoWrap}}>
+			       <box style={{MinWidth: 52, Justify: properties.JustifyEnd}}>
+				       <components.TimeText props={posText, theme.Text} />
+			       </box>
+			       <box style={{FlexGrow: 1, Width: -1}}>{elements.Raw(b.seek.Layout)}</box>
+			       <box style={{MinWidth: 52}}>{b.timeToggle}</box>
+		       </row>
+		       <row style={{Width: -1, Align: properties.AlignCenter, Gap: 2, Wrap: properties.WrapNoWrap}}>
+			       {b.tips[b.prev]}
+			       {b.tips[b.play]}
+			       {b.tips[b.next]}
+			       <components.Spacer props={8} />
+			       {b.tips[b.mute]}
+			       <box style={{Width: 92, Height: 24, Align: properties.AlignCenter}}>{b.vol}</box>
+			       <visible if={width >= b.u.dp(effectsMinWidth)}>
+				       <components.Spacer props={6} />
+				       {b.tips[b.normalize]}
+				       {b.tips[b.night]}
+			       </visible>
+			       <box style={{FlexGrow: 1, Width: -1}} />
+			       {b.speedA}
+			       <visible if={subs || !a.player.State.Idle}>{b.subsA}</visible>
+			       <visible if={audio}>{b.audioA}</visible>
+			       <visible if={a.stereoActive() || a.vrActive()}>
+				       <stereoBadge a={a} />
+			       </visible>
+			       {b.castA}
+			       {b.tips[b.list]}
+			       {b.moreA}
+			       {b.tips[b.full]}
+		       </row>
+	       </box>
+}

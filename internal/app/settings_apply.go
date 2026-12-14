@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/goplay/internal/player"
 	"github.com/mehran9675/goplay/internal/settings"
@@ -27,7 +27,7 @@ func (a *App) applySetting(key string) {
 	switch key {
 	case settings.KeyLanguage:
 		giode.SetLocale(uiLocale(v))
-		a.fonts.register(uiLocale(v))
+		a.fonts.SetLocale(uiLocale(v))
 		a.rebuildUI()
 		a.applyAudioLanguages(d)
 		return

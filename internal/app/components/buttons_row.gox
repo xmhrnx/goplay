@@ -1,0 +1,13 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+)
+
+func ButtonsRow(els ...elements.Element) elements.Element {
+	return <row style={{Width: -1, Gap: 8, Align: properties.AlignCenter, Wrap: properties.WrapNoWrap, Margin: properties.Inset{Top: 6}}}>
+		       <box style={{FlexGrow: 1, Width: -1}} />
+		       {...els}
+	       </row>
+}

@@ -1,0 +1,18 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+	"github.com/mehran9675/goplay/internal/settings"
+)
+
+func durationToggle(a *App) *elements.Pressable {
+	return <Pressable props={func(s elements.PressState) elements.Element {
+		       return <components.TimeText props={a.durationText(), theme.Pick(s.Hovered, theme.Text, theme.Muted)} />
+	       }} label={tr("Duration")} focusable={false} onClick={func(elements.ClickEvent) {
+		       a.toggleSetting(settings.KeyRemainingTime, "Remaining time")
+	       }} />
+
+}

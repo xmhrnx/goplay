@@ -1,0 +1,11 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+func unansweredServer(addr string) elements.Element {
+	return <components.Note>{tr("No media server answered at {address}. Saved addresses are in Settings › Casting.", "address", addr)}</components.Note>
+}

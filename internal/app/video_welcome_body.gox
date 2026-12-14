@@ -1,0 +1,64 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+// element is the screen; finished says so and offers to play it again.
+func (w *welcomeScreen) element(finished bool) elements.Element {
+	rows := w.recentRows(finished)
+	return <stack style={{Width: -1, Height: -1, Position: "absolute", Left: 0, Top: 0, Right: 0, Bottom: 0}}>
+		       <visible if={finished}>
+			       <box style={{Width: -1, Height: -1, Background: "#000000d9"}} />
+		       </visible>
+		       <components.Centered>
+			       <box style={{FlexDirection: properties.FlexDirectionColumn, Align: properties.AlignCenter}}>
+				       <visible if={finished}>
+					       <box style={{FlexDirection: properties.FlexDirectionColumn, Align: properties.AlignCenter, Gap: 10}}>
+						       <text style={{Color: theme.Text, FontSize: 20, FontWeight: properties.FontWeightSemiBold}}>{tr("Finished playing")}</text>
+						       <box style={{MaxWidth: 520}}>
+							       <text style={{Color: theme.Muted, FontSize: 14, MaxLines: 2, TextAlign: properties.TextAlignCenter}}>{w.finishedNote()}</text>
+						       </box>
+						       <box style={{Margin: properties.Inset{Top: 6, Bottom: 10}}}>
+							       {w.againBtn}
+						       </box>
+						       <text style={{Color: theme.Muted, FontSize: 13}}>{tr("Or open something else")}</text>
+						       <elements.Row style={{Gap: 10, Wrap: properties.WrapNoWrap}}>
+							       {w.openNextBtn}
+							       {w.urlBtn}
+							       {w.folderBtn}
+							       {w.netBtn}
+						       </elements.Row>
+					       </box>
+				       </visible>
+				       <visible if={!finished}>
+					       <box style={{FlexDirection: properties.FlexDirectionColumn, Align: properties.AlignCenter, Gap: 10}}>
+						       <components.Icon name="logo" size={56} color={theme.Highlight} />
+						       <text style={{Color: theme.Muted, FontSize: 15}}>{tr("Drop a video here, or")}</text>
+						       <elements.Row style={{Gap: 10, Wrap: properties.WrapNoWrap, Margin: properties.Inset{Top: 6}}}>
+							       {w.openBtn}
+							       {w.urlBtn}
+							       {w.folderBtn}
+							       {w.netBtn}
+						       </elements.Row>
+					       </box>
+				       </visible>
+				       <visible if={len(rows) > 0}>
+					       <box style={{Width: 460, FlexDirection: properties.FlexDirectionColumn, Gap: 2, Margin: properties.Inset{Top: 28}}}>
+						       <row style={{Width: -1, Align: properties.AlignCenter, Wrap: properties.WrapNoWrap}}>
+							       <box style={{FlexGrow: 1, Width: -1}}>
+								       <text style={{Color: theme.Muted, FontSize: 12, FontWeight: properties.FontWeightSemiBold}}>{tr("Recent")}</text>
+							       </box>
+							       <w.clearRecent />
+						       </row>
+						       {...rows}
+					       </box>
+				       </visible>
+			       </box>
+		       </components.Centered>
+	       </stack>
+}

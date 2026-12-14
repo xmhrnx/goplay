@@ -1,0 +1,18 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+func (u *ui) idleMenu() *menu.Menu {
+	return <components.Menu>
+		       <u.commands props={"open", "open_folder", "open_disc", "open_url", "network_media", "paste"} />
+		       <components.Submenu label={tr("Open Recent")}>
+			       <u.recentMenu />
+		       </components.Submenu>
+		       <components.Separator />
+		       <u.commands props={"settings", "shortcuts", "palette", "-", "about", "quit"} />
+	       </components.Menu>
+}

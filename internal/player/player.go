@@ -179,61 +179,6 @@ func (e *OptionError) Error() string {
 // Player doesn't wrap.
 func (p *Player) Handle() *mpv.Handle { return p.h }
 
-// Process handles all waiting mpv events, updating State and running
-// the callbacks. It reports whether anything changed.
-func (p *Player) Process() bool {
-	changed := false
-	for {
-		ev := p.h.Wait(0)
-		switch ev.ID {
-		case mpv.EventNone:
-			return changed
-		case mpv.EventPropertyChange:
-			// Observe IDs are the index in observed plus one.
-			if ev.Reply >= 1 && ev.Reply <= uint64(len(observed)) {
-				observed[ev.Reply-1].apply(p, &ev)
-				changed = true
-			}
-		case mpv.EventStartFile:
-			p.State.Loading = true
-			p.audioTrack = 0
-			changed = true
-		case mpv.EventFileLoaded:
-			p.State.Loading = false
-			changed = true
-			// The property updates for the new file can still be queued
-			// behind this event: read what the callback needs now.
-			p.State.Path, _ = p.h.String("path")
-			mt, _ := p.h.String("media-title")
-			p.State.Title = p.titleOf(p.State.Path, mt)
-			p.State.Duration, _ = p.h.Double("duration")
-			p.State.Tracks = nil
-			p.readList("track-list", &p.State.Tracks)
-			p.noteAudioTrack()
-			if p.OnFileLoaded != nil {
-				p.OnFileLoaded()
-			}
-		case mpv.EventEndFile:
-			changed = true
-			if ev.EndReason != mpv.EndRedirect {
-				p.State.Loading = false
-			}
-			if p.OnEndFile != nil {
-				p.OnEndFile(ev.EndReason, ev.Error)
-			}
-		case mpv.EventLogMessage:
-			if p.OnLog != nil {
-				p.OnLog(ev.LogLevel, ev.LogPrefix, ev.LogText)
-			}
-		case mpv.EventShutdown:
-			return true
-		default:
-			// The rest (seeks, reconfigs, command replies) show up in
-			// the observed properties.
-		}
-	}
-}
-
 // Destroy stops mpv. Free the render context first.
 func (p *Player) Destroy() { p.h.Destroy() }
 
@@ -276,11 +221,12 @@ func (p *Player) setFlag(name string, v bool) {
 	p.report("set "+name+"="+yesNo(v), p.h.SetFlag(name, v))
 }
 
-// readList decodes a list property into v, leaving v as it is when the
-// property has no value (nothing loaded) and reporting other failures to
-// OnLog.
-func (p *Player) readList(name string, v any) {
-	if err := p.h.JSON(name, v); !errors.Is(err, mpv.ErrUnavailable) {
+// readList reports whether a list property was decoded. An unavailable
+// property is normal when nothing is loaded.
+func (p *Player) readList(name string, v any) bool {
+	err := p.h.JSON(name, v)
+	if err != nil && !errors.Is(err, mpv.ErrUnavailable) {
 		p.report("read "+name, err)
 	}
+	return err == nil
 }

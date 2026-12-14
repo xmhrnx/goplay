@@ -1,0 +1,8 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+)
+
+func Spacer(w int) elements.Element { return <box style={{Width: properties.Width(w)}} /> }

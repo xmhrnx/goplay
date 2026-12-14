@@ -1,0 +1,19 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func seekPreview(label string) elements.Element {
+	return <box style={{
+		       Background:   theme.Surface2,
+		       BorderRadius: 6,
+		       Padding:      properties.SymmetricInset(10, 5),
+		       BoxShadow:    properties.BoxShadow{Y: 2, Blur: 8, Color: "#00000099"},
+	       }}>
+		       <text style={{Color: theme.Text, FontSize: 12}}>{label}</text>
+	       </box>
+}

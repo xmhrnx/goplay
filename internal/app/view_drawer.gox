@@ -1,0 +1,11 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/drawer"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func (u *ui) newDrawer() *drawer.Drawer {
+	return <drawer.New props={&u.panelOpen, drawer.Right, theme.PanelWidth, u.panel.content} style={{Background: theme.Surface}} animated={false} />
+}

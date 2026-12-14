@@ -1,0 +1,29 @@
+package overlay
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+// Message is the transient message at the top of the picture.
+func Message(message string, level float64) elements.Element {
+	return <box style={{
+		       Position: properties.PositionAbsolute, Top: 20, Left: 0, Right: 0,
+		       Width: -1, Justify: properties.JustifyCenter,
+	       }}>
+		       <box style={{
+			       Background: "#121214d9", BorderRadius: 12, Padding: properties.SymmetricInset(16, 10),
+			       FlexDirection: properties.FlexDirectionColumn, Align: properties.AlignCenter, Gap: 8,
+			       BoxShadow: properties.BoxShadow{Y: 4, Blur: 16, Color: "#00000080"},
+		       }}>
+			       <text style={{Color: theme.Text, FontSize: 15, FontWeight: properties.FontWeightMedium}}>{message}</text>
+			       <visible if={level >= 0}>
+				       <box style={{Width: 160}}>
+					       <progress props={float32(level)} style={{Height: 4, Color: theme.Highlight, Background: theme.Track, BorderRadius: 2}} />
+				       </box>
+			       </visible>
+		       </box>
+	       </box>
+}

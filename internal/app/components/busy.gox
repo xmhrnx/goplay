@@ -1,0 +1,15 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func Busy(text string) elements.Element {
+	return <row style={{Gap: 10, Align: properties.AlignCenter, Padding: properties.SymmetricInset(4, 6)}}>
+		       <spinner style={{Width: 18, Height: 18, Color: theme.Muted}} />
+		       <Note props={text} />
+	       </row>
+}

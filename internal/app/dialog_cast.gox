@@ -1,0 +1,15 @@
+package app
+
+import (
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+func newCastDialog(u *ui) *castDialog {
+	a := u.a
+	d := &castDialog{u: u}
+	d.rescan = <components.SecondaryButton label={tr("Search Again")} fn={a.startCastScan} />
+	d.stop = <components.SecondaryButton label={tr("Stop Casting")} fn={func() { a.stopCasting(); d.open = false }} />
+	d.closeBtn = <components.SecondaryButton label={tr("Close")} fn={func() { d.open = false }} />
+	d.dlg = <Dialog open={&d.open} content={d.content} style={dialogStyles(460)} />
+	return d
+}

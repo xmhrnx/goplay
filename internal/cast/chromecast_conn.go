@@ -33,25 +33,35 @@ func (c *Chromecast) connect(ctx context.Context) error {
 		return fmt.Errorf("cast: connect to %s: %w", c.name, err)
 	}
 	c.mu.Lock()
+	// Another caller may have connected while we were dialing.
+	if c.conn != nil {
+		c.mu.Unlock()
+		closeQuietly(conn)
+		return nil
+	}
 	c.conn = conn
 	c.w = bufio.NewWriter(conn)
 	c.waiters = map[int]chan map[string]any{}
-	c.closed = make(chan struct{})
+	closed := make(chan struct{})
+	c.closed = closed
 	c.status.Volume = -1
 	c.mu.Unlock()
 	go c.readLoop(conn)
-	go c.heartbeat()
-	return c.send(receiverID, nsConnection, map[string]any{keyType: "CONNECT"})
+	go c.heartbeat(closed)
+	if err := c.send(receiverID, nsConnection, map[string]any{keyType: "CONNECT"}); err != nil {
+		return errors.Join(err, c.drop(conn))
+	}
+	return nil
 }
 
 // heartbeat pings the device every few seconds, as the protocol asks,
 // until the connection closes.
-func (c *Chromecast) heartbeat() {
+func (c *Chromecast) heartbeat(closed <-chan struct{}) {
 	t := time.NewTicker(5 * time.Second)
 	defer t.Stop()
 	for {
 		select {
-		case <-c.closed:
+		case <-closed:
 			return
 		case <-t.C:
 			if c.send(receiverID, nsHeartbeat, map[string]any{keyType: "PING"}) != nil {
@@ -64,16 +74,16 @@ func (c *Chromecast) heartbeat() {
 // readLoop hands each message from the device to handle, until the
 // connection fails or closes.
 func (c *Chromecast) readLoop(conn net.Conn) {
+	// Reading has already failed by the time we return.
+	defer func() { _ = c.drop(conn) }()
 	r := bufio.NewReader(conn)
 	for {
 		var size uint32
-		if err := binary.Read(r, binary.BigEndian, &size); err != nil {
-			c.lost()
+		if err := binary.Read(r, binary.BigEndian, &size); err != nil || size > maxMessageSize {
 			return
 		}
 		buf := make([]byte, size)
 		if _, err := io.ReadFull(r, buf); err != nil {
-			c.lost()
 			return
 		}
 		msg, err := decodeCastMessage(buf)
@@ -88,28 +98,24 @@ func (c *Chromecast) readLoop(conn net.Conn) {
 	}
 }
 
-// lost drops a connection that has already failed.
-func (c *Chromecast) lost() {
-	// Reading failed, so closing the connection can only fail the same
-	// way; what matters is that the session state is reset.
-	_ = c.drop()
-}
-
 // drop closes the connection, if open, and forgets the media session,
 // returning the error closing it gave.
-func (c *Chromecast) drop() error {
+// A late read error on a previous connection must not close its replacement.
+func (c *Chromecast) drop(expected net.Conn) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.conn == nil {
+	if c.conn == nil || (expected != nil && c.conn != expected) {
 		return nil
 	}
 	err := c.conn.Close()
 	c.conn = nil
+	c.w = nil
 	close(c.closed)
 	for id, ch := range c.waiters {
 		close(ch)
 		delete(c.waiters, id)
 	}
+	c.waiters = nil
 	c.transport, c.session, c.mediaID = "", "", 0
 	c.status.State = StateIdle
 	return err
@@ -149,17 +155,18 @@ func (c *Chromecast) send(dest, ns string, payload map[string]any) error {
 // request sends a payload with a fresh requestId and waits for the reply.
 func (c *Chromecast) request(ctx context.Context, dest, ns string, payload map[string]any) (map[string]any, error) {
 	c.mu.Lock()
-	c.requestID++
-	id := c.requestID
-	ch := make(chan map[string]any, 1)
-	if c.waiters == nil {
+	if c.conn == nil {
 		c.mu.Unlock()
 		return nil, errors.New("cast: not connected")
 	}
+	c.requestID++
+	id := c.requestID
+	ch := make(chan map[string]any, 1)
 	c.waiters[id] = ch
 	c.mu.Unlock()
 	payload["requestId"] = id
 	if err := c.send(dest, ns, payload); err != nil {
+		c.forgetRequest(id)
 		return nil, err
 	}
 	ctx, cancel := context.WithTimeout(ctx, requestTimeout)
@@ -178,9 +185,14 @@ func (c *Chromecast) request(ctx context.Context, dest, ns string, payload map[s
 		}
 		return reply, nil
 	case <-ctx.Done():
-		c.mu.Lock()
-		delete(c.waiters, id)
-		c.mu.Unlock()
+		c.forgetRequest(id)
 		return nil, fmt.Errorf("cast: %s did not answer", c.name)
 	}
+}
+
+// forgetRequest releases the reply channel when a request fails.
+func (c *Chromecast) forgetRequest(id int) {
+	c.mu.Lock()
+	delete(c.waiters, id)
+	c.mu.Unlock()
 }

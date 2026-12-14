@@ -1,0 +1,17 @@
+package app
+
+import (
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+func newShortcutEditor(u *ui) *shortcutEditor {
+	a := u.a
+	e := &shortcutEditor{u: u}
+	e.scroll = <Scroll style={scrollStyles()}>
+		           <components.ClearOfBar>
+			           <e.content />
+		           </components.ClearOfBar>
+	           </Scroll>
+	e.resetAll = <components.SecondaryButton label={tr("Reset All Shortcuts")} fn={a.resetShortcuts} />
+	return e
+}

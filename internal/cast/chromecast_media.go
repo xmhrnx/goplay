@@ -144,5 +144,5 @@ func (c *Chromecast) Status(ctx context.Context) (Status, error) {
 // Close closes the connection to the device, leaving the media app
 // playing.
 func (c *Chromecast) Close() error {
-	return c.drop()
+	return c.drop(nil)
 }

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Gathers what `giode build` left in dist/<platform> into out/ under
 # release names that say the system and CPU:
-#   macOS    GoPlay-<version>-macos-<arch>.dmg, and the Mac App Store
+#   macOS    GoPlay-<version>-macos-<arch>.dmg, -setup.zip, and the Mac App Store
 #            package as GoPlay-<version>-macos-<arch>-appstore.pkg when built
 #   Windows  GoPlay-<version>-windows-<arch>-setup.exe, the Microsoft
 #            Store package as GoPlay-<version>-windows-<arch>.msix, and the
 #            program with its DLLs as GoPlay-<version>-windows-<arch>.zip
-#   Linux    the .deb and .rpm as built, and the program with its files as
+#   Linux    the standalone -setup.run, the .deb and .rpm as built, and the program with its files as
 #            GoPlay-<version>-linux-<arch>.tar.gz
 # The version is the release tag's ($GIODE_VERSION), or giode.toml's with
 # -dev for a build without one.
@@ -24,13 +24,14 @@ rm -rf out
 mkdir -p out
 case "$platform" in
 macos)
+	cp dist/macos/GoPlay-setup.zip "out/$name-setup.zip"
 	cp dist/macos/*.dmg "out/$name.dmg"
 	for pkg in dist/macos/appstore/*.pkg; do
 		if [ -e "$pkg" ]; then cp "$pkg" "out/$name-appstore.pkg"; fi
 	done
 	;;
 windows)
-	cp dist/windows/*-setup.exe "out/$name-setup.exe"
+	cp dist/windows/GoPlay-setup.exe "out/$name-setup.exe"
 	cp dist/windows/*.msix "out/$name.msix"
 	mkdir -p "out/$name"
 	cp dist/windows/*.exe dist/windows/*.dll "out/$name/"
@@ -38,9 +39,10 @@ windows)
 	(cd out && zip -qr "$name.zip" "$name" && rm -rf "$name")
 	;;
 linux)
+	cp dist/linux/GoPlay-setup.run "out/$name-setup.run"
 	cp dist/linux/*.deb dist/linux/*.rpm out/
 	mkdir -p "out/$name"
-	find dist/linux -mindepth 1 -maxdepth 1 ! -name '*.deb' ! -name '*.rpm' -exec cp -r {} "out/$name/" \;
+	find dist/linux -mindepth 1 -maxdepth 1 ! -name '*.deb' ! -name '*.rpm' ! -name '*-setup.run' -exec cp -r {} "out/$name/" \;
 	tar -C out -czf "out/$name.tar.gz" "$name"
 	rm -rf "out/$name"
 	;;

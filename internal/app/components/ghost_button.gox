@@ -1,0 +1,21 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/iconbutton"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+// GhostButton is a round, transparent icon button that lights up on
+// hover.
+func GhostButton(icon string, size int, label string, onClick func()) *iconbutton.Button {
+	pad := (theme.ButtonSize - size) / 2
+	return <IconButton props={<Icon name={icon} size={size} color={theme.Text} />} style={{
+		       Color:        theme.Text,
+		       Width:        theme.ButtonSize,
+		       Height:       theme.ButtonSize,
+		       Padding:      properties.UniformInset(pad),
+		       BorderRadius: theme.ButtonSize / 2,
+	       }} variant={iconbutton.VariantGhost} label={label} onClick={onClick} />
+}

@@ -32,14 +32,6 @@ func newTestPlayer(t *testing.T) (*Player, string) {
 		t.Fatal(err)
 	}
 	t.Cleanup(p.Destroy)
-	go func() {
-		for range time.Tick(20 * time.Millisecond) {
-			select {
-			case woke <- struct{}{}:
-			default:
-			}
-		}
-	}()
 	p.wake = woke
 	return p, dir
 }
@@ -48,13 +40,17 @@ func newTestPlayer(t *testing.T) (*Player, string) {
 func (p *Player) waitFor(t *testing.T, what string, cond func() bool) {
 	t.Helper()
 	deadline := time.After(10 * time.Second)
+	// Some conditions poll properties the player doesn't observe.
+	poll := time.NewTicker(20 * time.Millisecond)
+	defer poll.Stop()
 	for !cond() {
 		select {
 		case <-p.wake:
-			p.Process()
+		case <-poll.C:
 		case <-deadline:
 			t.Fatalf("timed out waiting for %s", what)
 		}
+		p.Process()
 	}
 }
 

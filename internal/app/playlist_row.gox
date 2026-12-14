@@ -1,0 +1,45 @@
+package app
+
+import (
+	"strconv"
+
+	"github.com/xmhrnx/giode/v2/ui/components/iconbutton"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+// playlistRow is one playlist entry; rows are looked up by key (index
+// and file), so their hover state survives scrolling.
+func (p *sidePanel) playlistRow(i int) elements.Element {
+	a := p.u.a
+	st := &a.player.State
+
+	e := st.Playlist[i]
+	a.fonts.ForText(e.Name())
+	current := i == st.PlaylistPos
+	remove := elements.Keyed("playlist-remove", e.Filename+"#"+strconv.Itoa(i), func() *iconbutton.Button {
+		return <components.GhostButton icon="close" size={16} label={tr("Remove")} onClick={func() { elements.AfterLayout(func() { a.player.PlaylistRemove(i) }) }} />
+	})
+	return <keyedPressable props={"playlist-row", e.Filename+"#"+strconv.Itoa(i)} content={func(s elements.PressState) elements.Element {
+		       return <row style={{
+			              Width: -1, Height: -1, Align: properties.AlignCenter, Gap: 8, Wrap: properties.WrapNoWrap,
+			              Padding: properties.SymmetricInset(8, 4), Background: theme.Row(current, s.Hovered), BorderRadius: 8,
+		              }}>
+			              <box style={{Width: 24, Justify: properties.JustifyCenter}}>
+				              <visible if={current}>
+					              <components.Icon name={iconPlay} size={14} color={theme.Highlight} />
+				              </visible>
+				              <visible if={!current}>
+					              <text style={{Color: theme.Faint, FontSize: 12}}>{strconv.Itoa(i + 1)}</text>
+				              </visible>
+			              </box>
+			              <box style={{FlexGrow: 1, Width: -1}}>
+				              <text style={{Color: theme.Pick(current || s.Hovered, theme.Text, "#d4d4da"), FontSize: 13, MaxLines: 2, TextOverflow: properties.TextOverflowEllipsis}}>{e.Name()}</text>
+			              </box>
+			              <visible if={s.Hovered}>{remove}</visible>
+		              </row>
+	       }} label={e.Name()} onClick={func(elements.ClickEvent) { a.player.PlaylistPlay(i) }} />
+}

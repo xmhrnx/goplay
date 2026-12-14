@@ -1,0 +1,12 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func Heading(s string) elements.Element {
+	return <text style={{Color: theme.Text, FontSize: 18, FontWeight: properties.FontWeightSemiBold}}>{s}</text>
+}

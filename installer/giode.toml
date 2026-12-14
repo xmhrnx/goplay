@@ -1,0 +1,14 @@
+# scripts/build-setup.sh stages this project with the player and its icon.
+[app]
+name = "GoPlay Setup"
+# Removal uses the player ID to find Giode’s file-manager actions.
+id = "com.mehran9675.goplay"
+version = "1.1.0"
+icon = "icon.png"
+package = "."
+platforms = ["linux", "windows", "macos"]
+publisher = "Mehran Zahiroddini"
+ldflags = "-X main.version={version}"
+
+[macos]
+min_os = 11

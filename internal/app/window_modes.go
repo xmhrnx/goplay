@@ -5,8 +5,9 @@ import (
 	"image"
 
 	gioapp "gioui.org/app"
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
+	"github.com/mehran9675/goplay/internal/app/theme"
 	"github.com/mehran9675/goplay/internal/settings"
 )
 
@@ -129,7 +130,7 @@ func (a *App) sizeToVideo() {
 	if s <= 0 {
 		s = 1
 	}
-	chrome := controlBarH
+	chrome := theme.ControlBarH
 	maxW, maxH := float32(maxFitW), float32(maxFitH)
 	if sc, err := a.g.Screen(); err == nil && sc.WorkArea.Width > 0 {
 		maxW, maxH = sc.WorkArea.Width*maxFit, sc.WorkArea.Height*maxFit

@@ -1,0 +1,14 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+// editionMenu lists a disc's titles, or a file's editions.
+func (u *ui) editionMenu() *menu.Menu {
+	return <components.Menu>
+		       {u.editionsItems}
+	       </components.Menu>
+}

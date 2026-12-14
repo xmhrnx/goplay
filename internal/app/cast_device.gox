@@ -1,0 +1,30 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+	"github.com/mehran9675/goplay/internal/cast"
+)
+
+func (d *castDialog) deviceRow(dev cast.Device) elements.Element {
+	a := d.u.a
+	return <keyedPressable props={"cast-device", dev.ID()} content={func(s elements.PressState) elements.Element {
+		       icon, sub := deviceDetails(dev)
+		       return <row style={{
+			              Width: -1, Gap: 12, Align: properties.AlignCenter, Padding: properties.SymmetricInset(12, 10),
+			              Background: theme.Pick(s.Hovered, theme.Surface3, theme.Surface2), BorderRadius: 10, Wrap: properties.WrapNoWrap,
+		              }}>
+			              <components.Icon name={icon} size={22} color={theme.Text} />
+			              <box style={{FlexGrow: 1, Width: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 2}}>
+				              <text style={{Color: theme.Text, FontSize: 14, FontWeight: properties.FontWeightMedium}}>{dev.Name()}</text>
+				              <text style={{Color: theme.Faint, FontSize: 12}}>{sub}</text>
+			              </box>
+		              </row>
+	       }} label={dev.Name()} onClick={func(elements.ClickEvent) {
+		       d.open = false
+		       a.castTo(dev)
+	       }} />
+}

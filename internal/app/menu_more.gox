@@ -1,0 +1,32 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+// moreMenu is the bar's overflow: the less frequent controls, and the
+// whole app for anyone who doesn't know about right-clicking.
+func (u *ui) moreMenu() *menu.Menu {
+	return <components.Menu>
+		       <components.Submenu label={tr("Open")}>
+			       <u.openMenu />
+		       </components.Submenu>
+		       <components.When show={!u.a.player.State.Idle}>
+			       <components.Submenu label={tr("Playback")}>
+				       <u.playbackMenu />
+			       </components.Submenu>
+			       <components.Submenu label={tr("Video")}>
+				       <u.videoMenu />
+			       </components.Submenu>
+			       <components.Submenu label={tr("3D & 360°")}>
+				       <u.stereoMenu />
+			       </components.Submenu>
+			       <components.Separator />
+			       <u.commands props={"screenshot", "info", "pip"} />
+		       </components.When>
+		       <components.Separator />
+		       <u.commands props={"settings", "shortcuts", "palette", "-", "log", "config_folder", "about", "-", "quit"} />
+	       </components.Menu>
+}

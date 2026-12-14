@@ -59,7 +59,7 @@ import (
 // methods must be called on the thread where that context is current.
 type RenderContext struct {
 	rc      *C.mpv_render_context
-	update  cgo.Handle
+	update  callback
 	getProc cgo.Handle
 }
 
@@ -91,18 +91,12 @@ func goplayMpvGetProc(id C.uintptr_t, name *C.char) unsafe.Pointer {
 // when a new frame should be drawn. fn must only wake the render thread,
 // which then calls Update.
 func (r *RenderContext) SetUpdateCallback(fn func()) {
-	if r.update != 0 {
-		r.update.Delete()
-	}
-	r.update = cgo.NewHandle(fn)
-	C.goplay_render_set_update(r.rc, C.uintptr_t(r.update))
+	C.goplay_render_set_update(r.rc, C.uintptr_t(r.update.set(fn)))
 }
 
 //export goplayMpvRenderUpdate
 func goplayMpvRenderUpdate(id C.uintptr_t) {
-	if fn, ok := cgo.Handle(id).Value().(func()); ok {
-		fn()
-	}
+	invoke(cgo.Handle(id))
 }
 
 // Update processes pending render state and reports whether a new video
@@ -133,10 +127,7 @@ func (r *RenderContext) Free() {
 		C.mpv_render_context_free(r.rc)
 		r.rc = nil
 	}
-	if r.update != 0 {
-		r.update.Delete()
-		r.update = 0
-	}
+	r.update.free()
 	if r.getProc != 0 {
 		r.getProc.Delete()
 		r.getProc = 0

@@ -1,0 +1,42 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func (d *castDialog) content() elements.Element {
+	return <components.Column props={10}>
+		       <components.Heading>{tr("Cast to a device")}</components.Heading>
+		       <visible if={d.u.a.casting()}>
+			       <components.Note>{tr("Playing on {device}.", "device", d.u.a.cast.device)}</components.Note>
+			       <components.ButtonsRow>
+				       {d.stop}
+				       {d.closeBtn}
+			       </components.ButtonsRow>
+		       </visible>
+		       <visible if={!d.u.a.casting()}>
+			       <components.Note>{tr("Chromecast, Google TV and Android TV, and smart TVs, consoles and receivers that support DLNA.")}</components.Note>
+			       <visible if={d.u.a.cast.connecting != ""}>
+				       <row style={{Gap: 10, Align: properties.AlignCenter}}>
+					       <spinner style={{Width: 18, Height: 18, Color: theme.Text}} />
+					       <components.Note>{tr("Connecting to {device}…", "device", d.u.a.cast.connecting)}</components.Note>
+				       </row>
+			       </visible>
+			       {...rowsFor(d.u.a.cast.devices, d.deviceRow)}
+			       <visible if={d.u.a.cast.scanning}>
+				       <components.Busy>{tr("Looking for devices on your network…")}</components.Busy>
+			       </visible>
+			       <visible if={!d.u.a.cast.scanning && len(d.u.a.cast.devices) == 0}>
+				       <components.Note>{tr("No devices found. Make sure they're on and on the same network as this computer.")}</components.Note>
+			       </visible>
+			       <components.ButtonsRow>
+				       {d.rescan}
+				       {d.closeBtn}
+			       </components.ButtonsRow>
+		       </visible>
+	       </components.Column>
+}

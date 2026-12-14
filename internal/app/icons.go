@@ -1,11 +1,6 @@
 package app
 
-import (
-	"github.com/xmhrnx/giode/ui/components/icon"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles"
-	"github.com/xmhrnx/giode/ui/styles/properties"
-)
+import "github.com/xmhrnx/giode/v2/ui/components/icon"
 
 // Names of icons that several places show.
 const (
@@ -72,9 +67,4 @@ func registerIcons() {
 	for name, path := range icons {
 		icon.Register(name, icon.Path{Data: path})
 	}
-}
-
-// ic renders a registered icon as a square of size dp in color.
-func ic(name string, size int, color string) elements.Element {
-	return icon.Named(name, styles.Styles{Width: properties.Width(size), Height: properties.Height(size), Color: color})
 }

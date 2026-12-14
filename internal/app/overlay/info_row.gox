@@ -1,0 +1,20 @@
+package overlay
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func infoRow(r [2]string) elements.Element {
+	return <elements.Row style={{Gap: 12, Wrap: properties.WrapNoWrap}}>
+		       <box style={{Width: 120}}>
+			       <text style={{Color: theme.Muted, FontSize: 12}}>{giode.Intl(r[0])}</text>
+		       </box>
+		       <box style={{MaxWidth: 300}}>
+			       <text style={{Color: theme.Text, FontSize: 12, MaxLines: 2}}>{r[1]}</text>
+		       </box>
+	       </elements.Row>
+}

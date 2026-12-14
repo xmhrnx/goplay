@@ -1,6 +1,7 @@
 package library
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -76,5 +77,49 @@ func TestHistory(t *testing.T) {
 	}
 	if n := len(h2.Items()); n != maxRecent {
 		t.Errorf("kept %d, want %d", n, maxRecent)
+	}
+}
+
+func TestConcurrentHistorySave(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "recent.json")
+	h, err := LoadHistory(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.Played(Recent{Path: "movie.mkv"})
+	const writers = 16
+	start := make(chan struct{})
+	errs := make(chan error, writers)
+	for range writers {
+		go func() {
+			<-start
+			errs <- h.Save()
+		}()
+	}
+	close(start)
+	for range writers {
+		if err := <-errs; err != nil {
+			t.Error(err)
+		}
+	}
+	saved, err := LoadHistory(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if items := saved.Items(); len(items) != 1 || items[0].Path != "movie.mkv" {
+		t.Errorf("saved history = %+v", items)
+	}
+}
+
+func TestExpandPrefersSelectedPath(t *testing.T) {
+	dir := t.TempDir()
+	selected := filepath.Join(dir, "episode2.mkv")
+	writeFile(t, selected, nil)
+	if err := os.Link(selected, filepath.Join(dir, "episode1.mkv")); err != nil {
+		t.Skipf("hard links unavailable: %v", err)
+	}
+	files, start := Expand([]string{selected}, true)
+	if len(files) != 2 || files[start] != selected {
+		t.Errorf("queue %v at %d, want %s", files, start, selected)
 	}
 }

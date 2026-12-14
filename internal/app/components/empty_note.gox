@@ -1,0 +1,14 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func EmptyNote(s string) elements.Element {
+	return <box style={{FlexGrow: 1, Width: -1, Height: -1, Justify: properties.JustifyCenter, Align: properties.AlignCenter}}>
+		       <text style={{Color: theme.Faint, FontSize: 13, TextAlign: properties.TextAlignCenter}}>{s}</text>
+	       </box>
+}

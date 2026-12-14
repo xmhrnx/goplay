@@ -1,0 +1,31 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+	"github.com/mehran9675/goplay/internal/settings"
+)
+
+func newPrefsView(u *ui) *prefsView {
+	a := u.a
+	p := &prefsView{u: u, page: settings.Sections[0], controls: map[string]*prefControl{}, keys: newShortcutEditor(u)}
+	p.initControls(a)
+	p.scroll = <Scroll style={scrollStyles()}>
+		           <components.ClearOfBar>
+			           <p.pageContent />
+		           </components.ClearOfBar>
+	           </Scroll>
+	p.done = <components.PrimaryButton label={tr("Done")} fn={func() { p.open = false }} />
+	p.reset = <components.SecondaryButton label={tr("Reset All")} fn={a.resetPreferences} />
+	p.folder = <components.SecondaryButton label={tr("Open Config Folder")} fn={a.openConfigFolder} />
+	p.mpvConf = <components.SecondaryButton label={tr("Edit mpv.conf")} fn={func() { a.editConfigFile("mpv.conf") }} />
+	p.inputConf = <components.SecondaryButton label={tr("Edit input.conf")} fn={func() { a.editConfigFile("input.conf") }} />
+	p.dlg = <Dialog open={&p.open} content={p.content} style={styles.Styles{
+		        Background: theme.Surface, BorderRadius: 16,
+		        BoxShadow: properties.BoxShadow{Y: 18, Blur: 48, Color: "#000000e6"},
+	        }} padding={properties.Inset{}} />
+	return p
+}

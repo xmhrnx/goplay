@@ -1,0 +1,21 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+// Menus are rebuilt each time they open, so they show the current
+// tracks, chapters and settings.
+
+func Menu(children ...Entry) *menu.Menu {
+	return populate(<menu.New style={{
+		                Background:   theme.Surface,
+		                Color:        theme.Text,
+		                BorderRadius: 10,
+		                Padding:      properties.UniformInset(6),
+		                BoxShadow:    properties.BoxShadow{Y: 10, Blur: 28, Color: "#000000d0"},
+	                }} itemPadding={properties.SymmetricInset(14, 8)} hoverColor={theme.Surface3} separatorColor={theme.Border} disabledColor={theme.Faint} />, children)
+}

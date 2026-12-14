@@ -1,0 +1,59 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func newWelcomeScreen(u *ui) *welcomeScreen {
+	a := u.a
+	w := &welcomeScreen{u: u}
+	primary := styles.Styles{
+		Background: theme.Highlight, Color: theme.OnLight, FontSize: 14, FontWeight: properties.FontWeightSemiBold,
+		Padding: properties.SymmetricInset(18, 11), BorderRadius: 22,
+	}
+	secondary := styles.Styles{
+		Background: theme.Surface3, Color: theme.Text, FontSize: 14, FontWeight: properties.FontWeightMedium,
+		Padding: properties.SymmetricInset(18, 11), BorderRadius: 22,
+	}
+	w.openBtn = <button
+		            props={tr("Open File")}
+		            style={primary}
+		            icon={<components.Icon name={iconFile} size={18} color={theme.OnLight} />}
+		            onClick={a.openFileDialog}
+	            />
+	w.urlBtn = <button
+		           props={tr("Open URL")}
+		           style={secondary}
+		           icon={<components.Icon name="link" size={18} color={theme.Text} />}
+		           onClick={func() { u.dialogs.url.show() }}
+	           />
+	w.folderBtn = <button
+		              props={tr("Open Folder")}
+		              style={secondary}
+		              icon={<components.Icon name="folder" size={18} color={theme.Text} />}
+		              onClick={a.openFolderDialog}
+	              />
+	w.netBtn = <button
+		           props={tr("Network")}
+		           style={secondary}
+		           icon={<components.Icon name="tv" size={18} color={theme.Text} />}
+		           onClick={func() { u.dialogs.net.show() }}
+	           />
+	w.againBtn = <button
+		             props={tr("Play Again")}
+		             style={primary}
+		             icon={<components.Icon name="replay" size={18} color={theme.OnLight} />}
+		             onClick={a.playAgain}
+	             />
+	w.openNextBtn = <button
+		                props={tr("Open File")}
+		                style={secondary}
+		                icon={<components.Icon name={iconFile} size={18} color={theme.Text} />}
+		                onClick={a.openFileDialog}
+	                />
+	return w
+}

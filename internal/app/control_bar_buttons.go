@@ -3,26 +3,11 @@ package app
 import (
 	"math"
 
-	"github.com/xmhrnx/giode/ui/components/iconbutton"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/components/iconbutton"
 
+	"github.com/mehran9675/goplay/internal/app/theme"
 	"github.com/mehran9675/goplay/internal/cast"
 )
-
-// ghostButton is a round, transparent icon button that lights up on
-// hover.
-func ghostButton(icon string, size int, label string, onClick func()) *iconbutton.Button {
-	pad := (buttonSize - size) / 2
-	return iconbutton.New(ic(icon, size, colText), styles.Styles{
-		Color:        colText,
-		Width:        buttonSize,
-		Height:       buttonSize,
-		Padding:      properties.UniformInset(pad),
-		BorderRadius: buttonSize / 2,
-	}).Variant(iconbutton.VariantGhost).Label(label).OnClick(onClick)
-}
 
 // refresh updates icons, labels and the volume slider from the state.
 func (b *controlBar) refresh() {
@@ -40,7 +25,7 @@ func (b *controlBar) refresh() {
 	case playing:
 		icon = iconPause
 	}
-	b.play.Icon(ic(icon, playIconSize, colOnLight))
+	b.setIcon(b.play, icon, theme.PlayIconSize, theme.OnLight)
 
 	vol, volMax := st.Volume, st.VolumeMax
 	if volMax <= 0 {
@@ -58,14 +43,14 @@ func (b *controlBar) refresh() {
 	case vol < 50:
 		mic = "volume-low"
 	}
-	b.mute.Icon(ic(mic, iconSize, colText))
+	b.setIcon(b.mute, mic, theme.IconSize, theme.Text)
 	// The audio effects light up while on.
 	effect := func(btn *iconbutton.Button, icon, setting string) {
-		c := colFaint
+		c := theme.Faint
 		if a.settings.Bool(setting) {
-			c = colHighlight
+			c = theme.Highlight
 		}
-		btn.Icon(ic(icon, iconSize, c))
+		b.setIcon(btn, icon, theme.IconSize, c)
 	}
 	effect(b.normalize, "normalize", "normalize")
 	effect(b.night, "night", "night_mode")
@@ -77,21 +62,34 @@ func (b *controlBar) refresh() {
 	if a.g.Fullscreen() {
 		full = "fullscreen-exit"
 	}
-	b.full.Icon(ic(full, iconSize, colText))
+	b.setIcon(b.full, full, theme.IconSize, theme.Text)
 	castIcon := "cast"
 	if a.casting() {
 		castIcon = "cast-on"
 	}
-	b.cast.Icon(ic(castIcon, iconSize, colText))
+	b.setIcon(b.cast, castIcon, theme.IconSize, theme.Text)
 	b.speed.Label(speedLabel(st.Speed))
 	for btn, t := range b.tips {
 		t.SetContent(b.tipText[btn]())
 	}
 }
 
-func spacer(w int) elements.Element { return elements.Box(styles.Styles{Width: properties.Width(w)}) }
+// Each button keeps only its current icon. Reconstructing all six
+// dynamic icons at video frame rate needlessly invalidates their state.
+type barIcon struct {
+	name  string
+	size  int
+	color string
+}
 
-// timeText is a time readout with tabular digits so it doesn't jitter.
-func timeText(s, color string) elements.Element {
-	return elements.Text(s, styles.Styles{Color: color, FontSize: 13, FontWeight: properties.FontWeightMedium})
+func (b *controlBar) setIcon(btn *iconbutton.Button, name string, size int, color string) {
+	next := barIcon{name, size, color}
+	if b.icons[btn] == next {
+		return
+	}
+	if b.icons == nil {
+		b.icons = make(map[*iconbutton.Button]barIcon, 6)
+	}
+	b.icons[btn] = next
+	btn.Icon(next.element())
 }

@@ -1,0 +1,32 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/player"
+)
+
+// videoMenu changes how the picture is shown.
+func (u *ui) videoMenu() *menu.Menu {
+	return <components.Menu>
+		       <components.When show={len(u.a.player.State.TracksOf(player.Video)) > 1}>
+			       <components.Submenu label={tr("Video Track")}>
+				       <components.Menu>
+					       <u.tracks kind={player.Video} />
+				       </components.Menu>
+			       </components.Submenu>
+		       </components.When>
+		       <components.Submenu label={tr("Picture Size")}>
+			       <components.Menu>{u.fitItems}</components.Menu>
+		       </components.Submenu>
+		       <components.Submenu label={tr("Aspect Ratio")}>
+			       <components.Menu>{u.aspectItems}</components.Menu>
+		       </components.Submenu>
+		       <u.commands props={"-", "zoom_in", "zoom_out", "zoom_reset", "rotate"} />
+		       {u.videoOptions}
+		       <u.commands props={"-", "deinterlace", "cpu_decode", "-", "screenshot", "screenshot_clean", "-", "info"} />
+		       <components.Separator />
+		       <components.Option label={tr("Video Settings…")} onClick={func() { u.dialogs.settings.show("Video") }} />
+	       </components.Menu>
+}

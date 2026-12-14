@@ -9,9 +9,10 @@ import (
 	"gioui.org/op"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/mehran9675/goplay/internal/app/theme"
 )
 
 // layout draws the whole UI.
@@ -28,7 +29,7 @@ func (u *ui) layout(gtx layout.Context) {
 	u.bottomShown = !overlay || st.Idle || bottomHovered || u.bar.busy() || (u.menu != nil && u.menu.Opened())
 	if st.Idle || u.a.casting() {
 		// mpv draws nothing then; the window shows through.
-		paint.Fill(gtx.Ops, properties.CalcColor(colBackground))
+		paint.Fill(gtx.Ops, properties.CalcColor(theme.Background))
 	}
 
 	// The video area, with everything drawn over the picture.

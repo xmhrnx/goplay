@@ -1,0 +1,15 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+// ClearOfBar keeps a scrolling page's content clear of its scroll bar.
+func ClearOfBar(el elements.Element) elements.Element {
+	return <box style={{Width: -1, Padding: properties.Inset{Right: theme.ScrollGap}}}>
+		       {el}
+	       </box>
+}

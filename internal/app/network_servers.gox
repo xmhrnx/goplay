@@ -1,0 +1,33 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+func (n *netMedia) serversContent() elements.Element {
+	return <components.Column props={10}>
+		       <components.Heading>{tr("Media on your network")}</components.Heading>
+		       <components.Note>{tr("Videos and music shared by computers, NAS drives and media servers (DLNA/UPnP) on this network.")}</components.Note>
+		       {...rowsFor(n.servers, n.serverRow)}
+		       <visible if={n.scanning}>
+			       <components.Busy>{tr("Looking for media servers…")}</components.Busy>
+		       </visible>
+		       <visible if={!n.scanning && len(n.servers) == 0}>
+			       <components.Note>{tr("No media servers found. Make sure sharing is on and they're on the same network as this computer, or add a server's address below.")}</components.Note>
+		       </visible>
+		       {...rowsFor(n.silent, unansweredServer)}
+		       <row style={{Width: -1, Gap: 8, Align: properties.AlignCenter, Wrap: properties.WrapNoWrap, Margin: properties.Inset{Top: 6}}}>
+			       <box style={{FlexGrow: 1, Width: -1}}>
+				       {n.addrInput}
+			       </box>
+			       {n.addBtn}
+		       </row>
+		       <components.ButtonsRow>
+			       {n.rescan}
+			       {n.closeBtn}
+		       </components.ButtonsRow>
+	       </components.Column>
+}

@@ -1,24 +1,22 @@
 package app
 
-import "github.com/xmhrnx/giode/ui/components/menu"
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+)
 
-// recentMenu lists the recently played files.
-func (u *ui) recentMenu() *menu.Menu {
+func (u *ui) recentItems(m *menu.Menu) {
 	a := u.a
-	m := newMenu()
-	items := a.history.Items()
+
+	items := a.history.First(12)
 	if len(items) == 0 {
 		m.DisabledItem(tr("Nothing yet"))
-		return m
+		return
 	}
-	for i, r := range items {
-		if i == 12 {
-			break
-		}
+	for _, r := range items {
 		path := r.Path
+		a.fonts.ForText(r.Name())
 		m.Item(ellipsize(r.Name(), 48), func() { a.openItems([]string{path}, false) })
 	}
 	m.Separator()
 	m.Item(tr("Clear Recent"), a.clearHistory)
-	return m
 }

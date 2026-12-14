@@ -1,0 +1,15 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/dropdown"
+	"github.com/xmhrnx/giode/v2/ui/styles"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func (c *prefControl) choiceControl(a *App) *dropdown.Select {
+	return <dropdown.New props={styles.Styles{
+		       Background: theme.Surface2, Color: theme.Text, BorderColor: theme.Border,
+		       BorderRadius: 8, Width: 250, FontSize: 13, MaxHeight: 400,
+	       }, c.labels()...} hoverColor={theme.Surface3} onChange={func(i int) { c.selectOption(a, i) }} />
+}

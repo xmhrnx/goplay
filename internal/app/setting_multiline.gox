@@ -1,0 +1,13 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func (c *prefControl) multilineControl(a *App) *input.Input {
+	d := c.def
+	apply := func() { a.setSetting(c.def.Key, c.txt.Text()) }
+	return <input.New props="" lines={d.Lines, d.Lines} style={{Width: -1, Background: theme.Surface2, Color: theme.Text, BorderColor: theme.Border, BorderRadius: 8, FontSize: 12}} submitOn={input.SubmitNever} onBlur={apply} />
+}

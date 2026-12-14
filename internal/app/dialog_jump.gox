@@ -1,0 +1,25 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+func newJumpDialog(u *ui) *jumpDialog {
+	d := &jumpDialog{u: u}
+	d.input = <input.New props="1:23:45, 83, or 50%" style={fieldStyles()} submit={d.jumpTo} />
+	goBtn := <components.PrimaryButton label={tr("Go")} fn={func() { d.jumpTo(d.input.Text()) }} />
+	cancel := <components.SecondaryButton label={tr("Cancel")} fn={func() { d.open = false }} />
+	d.dlg = <Dialog open={&d.open} style={dialogStyles(360)}>
+		        <components.Column props={12}>
+			        <components.Heading>{tr("Go to Time")}</components.Heading>
+			        {d.input}
+			        <components.ButtonsRow>
+				        {cancel}
+				        {goBtn}
+			        </components.ButtonsRow>
+		        </components.Column>
+	        </Dialog>
+	return d
+}

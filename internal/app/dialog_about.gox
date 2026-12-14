@@ -1,0 +1,34 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func newAboutDialog(u *ui) *aboutDialog {
+	a := u.a
+	d := &aboutDialog{}
+	site := <components.SecondaryButton label={tr("Website")} fn={func() { a.openWebPage("https://github.com/xmhrnx/goplay") }} />
+	closeBtn := <components.PrimaryButton label={tr("Close")} fn={func() { d.open = false }} />
+	d.dlg = <Dialog open={&d.open} content={func() elements.Element {
+		        mpvVersion, _ := a.player.Get("mpv-version")
+		        ffVersion, _ := a.player.Get("ffmpeg-version")
+		        return <components.Column props={10}>
+			               <row style={{Gap: 12, Align: properties.AlignCenter}}>
+				               <components.Icon name="logo" size={40} color={theme.Highlight} />
+				               <components.Heading props="GoPlay" />
+			               </row>
+			               <components.Note>{tr("Version {version}", "version", Version)}</components.Note>
+			               <components.Note>{tr("Plays nearly anything with {mpv} and FFmpeg {ffmpeg}.", "mpv", mpvVersion, "ffmpeg", ffVersion)}</components.Note>
+			               <components.Note>{tr("Interface built with Giode and Gio. Icons from Material Design.")}</components.Note>
+			               <components.ButtonsRow>
+				               {site}
+				               {closeBtn}
+			               </components.ButtonsRow>
+		               </components.Column>
+	        }} style={dialogStyles(440)} />
+	return d
+}

@@ -2,7 +2,6 @@ package app
 
 import (
 	"path/filepath"
-	"time"
 
 	"gioui.org/f32"
 	"gioui.org/gesture"
@@ -10,12 +9,7 @@ import (
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
 	"gioui.org/op/clip"
-
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/spinner"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 
 	"github.com/mehran9675/goplay/internal/player"
 	"github.com/mehran9675/goplay/internal/settings"
@@ -37,32 +31,7 @@ type videoArea struct {
 
 func newVideoArea(u *ui) *videoArea {
 	v := &videoArea{u: u, welcome: newWelcomeScreen(u)}
-	a := u.a
-	v.press = elements.NewPressable(v.content).Label(tr("Video")).Focusable(false).
-		Styles(styles.Styles{Width: -1, Height: -1, Cursor: properties.CursorDefault}).
-		OnClick(func(e elements.ClickEvent) {
-			st := &a.player.State
-			// OnClick sees every button; the right one opens the menu.
-			if e.Button != elements.MousePrimary || st.Idle || a.vrActive() || u.modalOpen() {
-				return
-			}
-			switch e.Clicks {
-			case 1:
-				if a.settings.Bool(settings.KeyClickToPause) {
-					a.togglePause()
-				}
-			case 2:
-				// The first click of the pair paused; undo it.
-				if a.settings.Bool(settings.KeyClickToPause) {
-					a.togglePause()
-					u.flash = ""
-				}
-				a.setFullscreen(!a.g.Fullscreen())
-			}
-		}).
-		OnSecondaryClick(func(e elements.ClickEvent) {
-			u.openMenuAt(u.contextMenu(), u.videoRect.Min.Add(e.Position))
-		})
+	v.press = v.surface()
 	return v
 }
 
@@ -85,67 +54,38 @@ func (v *videoArea) Layout(gtx layout.Context) layout.Dimensions {
 	return dims
 }
 
-// content is everything drawn over the picture.
-func (v *videoArea) content(elements.PressState) elements.Element {
-	u, a := v.u, v.u.a
-	st := &a.player.State
-	var layers []elements.Element
-
-	switch {
-	case a.casting():
-		layers = append(layers, castScreen(a))
-	case st.Idle:
-		layers = append(layers, v.welcome.element(false))
-	case a.finished():
-		layers = append(layers, v.welcome.element(true))
-	case !st.HasVideo() && !st.Loading:
-		layers = append(layers, audioOnly(st))
-	}
-	if (st.Loading || st.Buffering) && !st.Idle && !a.casting() {
-		layers = append(layers, centered(elements.Box(styles.Styles{
-			Background: "#000000a0", BorderRadius: 28, Padding: properties.UniformInset(14),
-		}, spinner.Spinner(styles.Styles{Width: 28, Height: 28, Color: colText}))))
-	}
-	if d, ok := a.g.FileDrag(); ok && d.Kind != giode.FileDragLeave {
-		layers = append(layers, dropTarget(!st.Idle))
-	}
-	if u.flash != "" {
-		if age := time.Since(u.flashAt); age < flashDuration {
-			f := float32(age) / float32(flashDuration)
-			layers = append(layers, centered(elements.Box(styles.Styles{
-				Background: "#00000080", BorderRadius: 40, Padding: properties.UniformInset(18),
-				Opacity:   properties.Opacity(max(0.01, 1-f)),
-				Transform: properties.Transform{ScaleX: 1 + f*0.3, ScaleY: 1 + f*0.3},
-			}, ic(u.flash, 40, colHighlight))))
-		} else {
-			u.flash = ""
-		}
-	}
-	if u.osdText != "" {
-		if time.Now().Before(u.osdUntil) {
-			layers = append(layers, osdView(u))
-		} else {
-			u.osdText = ""
-		}
-	}
-	if u.infoOpen && !st.Idle {
-		layers = append(layers, infoPanel(u))
-	}
-	return elements.Stack(styles.Styles{Width: -1, Height: -1}, layers...)
-}
-
-// centered places el in the middle of the video area.
-func centered(el elements.Element) elements.Element {
-	return elements.Box(styles.Styles{
-		Position: properties.PositionAbsolute, Top: 0, Left: 0, Right: 0, Bottom: 0,
-		Justify: properties.JustifyCenter, Align: properties.AlignCenter, Width: -1, Height: -1,
-	}, el)
-}
-
 // displayTitle is the playing file's title, or its name.
 func displayTitle(st *player.State) string {
 	if st.Title != "" {
 		return st.Title
 	}
 	return filepath.Base(st.Path)
+}
+
+func (v *videoArea) click(e elements.ClickEvent) {
+	u := v.u
+	a := u.a
+	st := &a.player.State
+	// OnClick sees every button; the right one opens the menu.
+	if e.Button != elements.MousePrimary || st.Idle || a.vrActive() || u.modalOpen() {
+		return
+	}
+	switch e.Clicks {
+	case 1:
+		if a.settings.Bool(settings.KeyClickToPause) {
+			a.togglePause()
+		}
+	case 2:
+		// The first click of the pair paused; undo it.
+		if a.settings.Bool(settings.KeyClickToPause) {
+			a.togglePause()
+			u.flash = ""
+		}
+		a.setFullscreen(!a.g.Fullscreen())
+	}
+}
+
+func (v *videoArea) contextClick(e elements.ClickEvent) {
+	u := v.u
+	u.openMenuAt(u.contextMenu(), u.videoRect.Min.Add(e.Position))
 }

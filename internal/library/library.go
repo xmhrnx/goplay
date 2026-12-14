@@ -57,28 +57,24 @@ func Expand(items []string, queueFolder bool) (list []string, start int) {
 
 func expand(items []string, queueFolder bool) (list []string, start int) {
 	for _, it := range items {
-		if IsURL(it) {
+		// Keep file paths intact for queue matching. Expand classifies
+		// ISO images once, after all folders have been expanded.
+		if IsURL(it) || !isDir(it) {
 			list = append(list, it)
 			continue
 		}
-		if k, _ := Disc(it); k != NoDisc {
-			list = append(list, it)
+		if k, root := Disc(it); k != NoDisc {
+			list = append(list, DiscURL(k, root))
 			continue
 		}
-		if fi, err := os.Stat(it); err == nil && fi.IsDir() {
-			if files, err := Folder(it); err == nil {
-				list = append(list, files...)
-			}
-			continue
+		if files, err := Folder(it); err == nil {
+			list = append(list, files...)
 		}
-		list = append(list, it)
 	}
 	if queueFolder && len(items) == 1 && len(list) == 1 && !IsURL(list[0]) && !isDir(list[0]) {
 		if files, err := Folder(filepath.Dir(list[0])); err == nil && len(files) > 1 {
-			for i, f := range files {
-				if sameFile(f, list[0]) {
-					return files, i
-				}
+			if i := selectedIndex(files, list[0]); i >= 0 {
+				return files, i
 			}
 		}
 	}
@@ -90,13 +86,20 @@ func isDir(path string) bool {
 	return err == nil && fi.IsDir()
 }
 
-func sameFile(a, b string) bool {
-	if a == b {
-		return true
+// Prefer the exact path among hard links. Only stat the folder's files
+// when we need to match an alias (for example, a case variant).
+func selectedIndex(files []string, selected string) int {
+	if i := slices.Index(files, filepath.Clean(selected)); i >= 0 {
+		return i
 	}
-	fa, err1 := os.Stat(a)
-	fb, err2 := os.Stat(b)
-	return err1 == nil && err2 == nil && os.SameFile(fa, fb)
+	target, err := os.Stat(selected)
+	if err != nil {
+		return -1
+	}
+	return slices.IndexFunc(files, func(path string) bool {
+		fi, err := os.Stat(path)
+		return err == nil && os.SameFile(fi, target)
+	})
 }
 
 // NaturalLess orders strings as people expect: digit runs compare by

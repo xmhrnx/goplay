@@ -3,8 +3,8 @@ package app
 import (
 	"embed"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/i18n"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/i18n"
 )
 
 // GoPlay's text is translated by its English: the English is the key

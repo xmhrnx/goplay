@@ -1,0 +1,27 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+	"github.com/mehran9675/goplay/internal/cast"
+)
+
+func (n *netMedia) serverRow(s *cast.MediaServer) elements.Element {
+	return <keyedPressable props={"net-server", s.ID} content={func(ps elements.PressState) elements.Element {
+		       return <row style={{
+			              Width: -1, Gap: 12, Align: properties.AlignCenter, Padding: properties.SymmetricInset(12, 10),
+			              Background: theme.Pick(ps.Hovered, theme.Surface3, theme.Surface2), BorderRadius: 10, Wrap: properties.WrapNoWrap,
+		              }}>
+			              <components.Icon name="folder" size={22} color={theme.Text} />
+			              <box style={{FlexGrow: 1, Width: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 2}}>
+				              <text style={{Color: theme.Text, FontSize: 14, FontWeight: properties.FontWeightMedium}}>{s.Name}</text>
+				              <visible if={s.Model != ""}>
+					              <text style={{Color: theme.Faint, FontSize: 12}}>{s.Model}</text>
+				              </visible>
+			              </box>
+		              </row>
+	       }} label={s.Name} onClick={func(elements.ClickEvent) { n.openServer(s) }} />
+}

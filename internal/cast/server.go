@@ -81,10 +81,9 @@ func NewServer(ctx context.Context, deviceAddr string) (*Server, error) {
 // Close stops the server. It returns the error that stopped the server
 // early, if one did, along with any from shutting it down.
 func (s *Server) Close() error {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
-	err := s.srv.Shutdown(ctx)
-	// Shutdown closes the listener, so Serve has returned or is about to.
+	// The session has ended. Close active streams too so their request
+	// contexts cancel FFmpeg even if the device keeps its socket open.
+	err := s.srv.Close()
 	<-s.served
 	if !errors.Is(s.serveErr, http.ErrServerClosed) {
 		err = errors.Join(fmt.Errorf("cast: media server stopped: %w", s.serveErr), err)

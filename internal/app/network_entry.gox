@@ -1,0 +1,35 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+// row is entry i of the folder: a folder to open or a file to play.
+func (n *netMedia) row(i int) elements.Element {
+
+	e := n.entries[i]
+	return <keyedPressable props={"net-entry", n.server.ID+"\x00"+e.ID} content={func(ps elements.PressState) elements.Element {
+		       icon, sub := entryDetails(e)
+		       return <row style={{
+			              Width: -1, Height: 52, Gap: 12, Align: properties.AlignCenter, Padding: properties.SymmetricInset(10, 0),
+			              Background: theme.Pick(ps.Hovered, theme.Surface2, ""), BorderRadius: 8, Wrap: properties.WrapNoWrap,
+		              }}>
+			              <components.Icon name={icon} size={20} color={theme.Muted} />
+			              <box style={{FlexGrow: 1, Width: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 2}}>
+				              <text style={{Color: theme.Text, FontSize: 13, MaxLines: 1, TextOverflow: properties.TextOverflowEllipsis}}>{e.Title}</text>
+				              <visible if={sub != ""}>
+					              <text style={{Color: theme.Faint, FontSize: 11, MaxLines: 1}}>{sub}</text>
+				              </visible>
+			              </box>
+			              <visible if={e.Folder}>
+				              <components.Icon name="chevron" size={18} color={theme.Faint} />
+			              </visible>
+		              </row>
+	       }} label={e.Title} onClick={func(elements.ClickEvent) {
+		       n.activateID(e.ID)
+	       }} />
+}

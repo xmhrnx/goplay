@@ -1,9 +1,10 @@
-# Project file for the giode CLI (github.com/xmhrnx/giode-cli).
+# Project file for the giode CLI (github.com/xmhrnx/giode/tree/main/cli).
 #
 #   giode run                   build and run on this computer
 #   giode build desktop         this computer's packages
 #   giode build dmg             macOS: the app in a disk image
-#   giode build windows-installer
+#   giode build windows && scripts/build-setup.sh windows
+#   giode build linux && scripts/build-setup.sh linux
 #   giode build deb             (and linux, rpm, appimage)
 #
 # GoPlay draws video under its UI with Giode's underlay and OpenGL, and
@@ -30,6 +31,15 @@ ldflags = "-X github.com/mehran9675/goplay/internal/app.Version={version}"
 
 [macos]
 min_os = 11
+
+[macos.dmg]
+background = "assets/dmg-background.png"
+background_2x = "assets/dmg-background@2x.png"
+window_size = [660, 400]
+app_position = [166, 195]
+applications_position = [494, 195]
+icon_size = 104
+text_size = 13
 
 [macos.usage]
 local_network = "GoPlay looks for Chromecast and DLNA devices on your network so you can cast to them."
@@ -65,11 +75,8 @@ arch = "amd64"
 cc = "cc"
 
 [windows.installer]
-per_machine = false
-desktop_shortcut = true
-# Casting: TVs and Chromecasts fetch the file from GoPlay's own HTTP server
-# (on a random port), so it needs an inbound rule on private networks. The
-# MSIX declares the same rule in its manifest.
+# Giode reads this setting for the MSIX casting manifest. Standalone
+# setup runs as the current user and leaves firewall consent to Windows.
 firewall = true
 
 # The Microsoft Store package (giode build msix). The Store signs it.

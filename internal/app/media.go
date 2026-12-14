@@ -5,7 +5,7 @@ import (
 	"errors"
 	"path/filepath"
 
-	"github.com/xmhrnx/giode/system/files"
+	"github.com/xmhrnx/giode/v2/system/files"
 
 	"github.com/mehran9675/goplay/internal/library"
 )
@@ -13,7 +13,8 @@ import (
 func isURL(s string) bool { return library.IsURL(s) }
 
 // mediaTypes and subtitleTypes are what the file pickers offer.
-func mediaTypes() []string    { return extList(library.MediaExts) }
+func mediaTypes() []string { return extList(library.MediaExts) }
+
 func subtitleTypes() []string { return extList(library.SubtitleExts) }
 
 func extList(exts map[string]bool) []string {

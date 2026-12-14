@@ -3,7 +3,7 @@ package app
 import (
 	"time"
 
-	"github.com/xmhrnx/giode/ui/components/toaster"
+	"github.com/xmhrnx/giode/v2/ui/components/toaster"
 
 	"github.com/mehran9675/goplay/internal/settings"
 )
@@ -38,5 +38,6 @@ func (u *ui) flashPlayPause(playing bool) {
 	u.flashAt = time.Now()
 }
 
-func (a *App) toast(msg string)      { a.ui.toasts.Show(toaster.Info, msg) }
-func (a *App) toastError(msg string) { a.ui.toasts.Show(toaster.Error, msg) }
+func (a *App) toast(msg string) { a.fonts.ForText(msg); a.ui.toasts.Show(toaster.Info, msg) }
+
+func (a *App) toastError(msg string) { a.fonts.ForText(msg); a.ui.toasts.Show(toaster.Error, msg) }

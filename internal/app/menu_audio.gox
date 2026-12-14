@@ -1,0 +1,25 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/player"
+)
+
+// audioMenu picks the audio track and its effects.
+func (u *ui) audioMenu() *menu.Menu {
+	return <components.Menu>
+		       <u.tracks kind={player.Audio} />
+		       <components.Separator />
+		       <u.commands props={"load_audio", "-", "audio_delay_down", "audio_delay_up"} />
+		       {u.audioDelay}
+		       <components.Separator />
+		       <components.Submenu label={tr("Equalizer")}>
+			       <components.Menu>{u.equalizerItems}</components.Menu>
+		       </components.Submenu>
+		       {u.audioOptions}
+		       <components.Separator />
+		       <components.Option label={tr("Audio Settings…")} onClick={func() { u.dialogs.settings.show("Audio") }} />
+	       </components.Menu>
+}

@@ -6,8 +6,7 @@ import (
 
 	"gioui.org/layout"
 	"gioui.org/op"
-
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // drawVideo is the window's underlay: mpv draws the current video frame

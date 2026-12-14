@@ -1,0 +1,42 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func (p *sidePanel) content() elements.Element {
+	return <box style={{Width: -1, Height: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 12, Padding: properties.UniformInset(14)}}>
+		       <row style={{Width: -1, Align: properties.AlignCenter, Gap: 8, Wrap: properties.WrapNoWrap}}>
+			       <box style={{FlexGrow: 1, Width: -1}}>{p.tabs}</box>
+			       {p.close}
+		       </row>
+		       <visible if={p.u.panelTab == panelChapters}>
+			       <visible if={len(p.u.a.player.State.Chapters) == 0}>
+				       <components.EmptyNote>{tr("This file has no chapters.")}</components.EmptyNote>
+			       </visible>
+			       <visible if={len(p.u.a.player.State.Chapters) > 0}>
+				       <box style={{FlexGrow: 1, Width: -1, Height: -1}}>{p.chapters}</box>
+			       </visible>
+		       </visible>
+		       <visible if={p.u.panelTab == panelPlaylist}>
+			       <visible if={len(p.u.a.player.State.Playlist) == 0}>
+				       <components.EmptyNote>{tr("Nothing queued. Open a folder, or add files.")}</components.EmptyNote>
+			       </visible>
+			       <visible if={len(p.u.a.player.State.Playlist) > 0}>
+				       <box style={{FlexGrow: 1, Width: -1, Height: -1}}>{p.playlist}</box>
+			       </visible>
+			       <row style={{Width: -1, Align: properties.AlignCenter, Gap: 4, Wrap: properties.WrapNoWrap}}>
+				       <box style={{FlexGrow: 1, Width: -1}}>
+					       <text style={{Color: theme.Muted, FontSize: 12}}>{tr("{count} items", "count", len(p.u.a.player.State.Playlist))}</text>
+				       </box>
+				       {p.add}
+				       {p.shuffle}
+				       {p.clear}
+			       </row>
+		       </visible>
+	       </box>
+}

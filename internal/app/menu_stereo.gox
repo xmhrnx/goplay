@@ -1,0 +1,27 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+// stereoMenu chooses how 3D and 360° video is treated.
+func (u *ui) stereoMenu() *menu.Menu {
+	return <components.Menu>
+		       {u.stereoOptions}
+		       <components.Submenu label={tr("3D Video Format")}>
+			       <components.Menu>{u.stereoFormatsItems}</components.Menu>
+		       </components.Submenu>
+		       <components.Submenu label={tr("Show 3D As")}>
+			       <components.Menu>{u.stereoViewsItems}</components.Menu>
+		       </components.Submenu>
+		       <components.Separator />
+		       <components.Submenu label={tr("360° and VR")}>
+			       <components.Menu>{u.projectionsItems}</components.Menu>
+		       </components.Submenu>
+		       <u.commands props={"vr_reset"} />
+		       <components.Separator />
+		       <components.Option label={tr("3D Settings…")} onClick={func() { u.dialogs.settings.show("3D & VR") }} />
+	       </components.Menu>
+}

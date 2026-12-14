@@ -6,8 +6,7 @@ import (
 
 	gioapp "gioui.org/app"
 	"gioui.org/io/event"
-
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/goplay/internal/settings"
 )

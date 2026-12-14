@@ -1,0 +1,13 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+)
+
+// pageContent is the current section's settings.
+func (p *prefsView) pageContent() elements.Element {
+	return <box style={{Width: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 4, Padding: properties.Inset{Right: 12, Bottom: 12}}}>
+		       {...p.pageRows()}
+	       </box>
+}

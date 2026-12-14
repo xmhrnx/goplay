@@ -1,0 +1,51 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/overlay"
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+// content is everything drawn over the picture.
+func (v *videoArea) content(elements.PressState) elements.Element {
+	return <stack style={{Width: -1, Height: -1}}>
+		       <visible if={v.u.a.casting()}>
+			       <castScreen a={v.u.a} />
+		       </visible>
+		       <visible if={v.idle()}>
+			       <v.welcome.element finished={false} />
+		       </visible>
+		       <visible if={v.finished()}>
+			       <v.welcome.element finished={true} />
+		       </visible>
+		       <visible if={v.audioOnly()}>
+			       <overlay.Audio title={displayTitle(&v.u.a.player.State)} />
+		       </visible>
+		       <visible if={v.waiting()}>
+			       <components.Centered>
+				       <box style={{Background: "#000000a0", BorderRadius: 28, Padding: properties.UniformInset(14)}}>
+					       <spinner style={{Width: 28, Height: 28, Color: theme.Text}} />
+				       </box>
+			       </components.Centered>
+		       </visible>
+		       <visible if={v.dropping()}>
+			       <overlay.DropTarget playing={!v.u.a.player.State.Idle} />
+		       </visible>
+		       <visible if={v.u.flashVisible()}>
+			       <components.Centered>
+				       <box style={v.u.flashStyle()}>
+					       <components.Icon name={v.u.flash} size={40} color={theme.Highlight} />
+				       </box>
+			       </components.Centered>
+		       </visible>
+		       <visible if={v.u.messageVisible()}>
+			       <overlay.Message message={v.u.osdText} level={v.u.osdLevel} />
+		       </visible>
+		       <visible if={v.u.infoOpen && !v.u.a.player.State.Idle}>
+			       <overlay.Info info={v.u.infoRows} />
+		       </visible>
+	       </stack>
+}

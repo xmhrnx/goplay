@@ -1,0 +1,11 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/toaster"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func newToasts() *toaster.Toaster {
+	return <toaster.New style={{Background: theme.Surface2, BorderColor: theme.Border, Color: theme.Text, FontSize: 13}} placement={toaster.TopCenter} max={3} />
+}

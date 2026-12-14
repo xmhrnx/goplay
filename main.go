@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/ncruces/zenity"
+	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/goplay/internal/app"
 )
@@ -22,6 +23,15 @@ func main() {
 		}
 	}()
 
+	// The per-user installer registers the context actions from this
+	// executable so the file manager always opens the installed player.
+	if len(os.Args) == 2 && os.Args[1] == "--register-actions" {
+		g := giode.New(giode.Config{Title: "GoPlay"})
+		if err := g.InstallContextActions(); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	var files, commands []string
 	for _, arg := range os.Args[1:] {
 		switch {

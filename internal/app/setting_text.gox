@@ -1,0 +1,12 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func (c *prefControl) textControl(a *App) *input.Input {
+	apply := func() { a.setSetting(c.def.Key, c.txt.Text()) }
+	return <input.New props="" style={{Width: 250, Background: theme.Surface2, Color: theme.Text, BorderColor: theme.Border, BorderRadius: 8, FontSize: 13}} submit={func(string) { apply() }} onBlur={apply} />
+}

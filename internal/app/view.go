@@ -6,14 +6,12 @@ import (
 
 	"gioui.org/f32"
 	"gioui.org/gesture"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/drawer"
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+	"github.com/xmhrnx/giode/v2/ui/components/toaster"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/drawer"
-	"github.com/xmhrnx/giode/ui/components/menu"
-	"github.com/xmhrnx/giode/ui/components/toaster"
-	"github.com/xmhrnx/giode/ui/styles"
-
-	"github.com/mehran9675/goplay/internal/settings"
+	"github.com/mehran9675/goplay/internal/app/theme"
 )
 
 // ui is the view state: components created once and laid out every
@@ -76,12 +74,9 @@ func newUI(a *App) *ui {
 	u.bar = newControlBar(u)
 	u.video = newVideoArea(u)
 	u.panel = newSidePanel(u)
-	u.drawer = drawer.New(&u.panelOpen, drawer.Right, panelWidth, u.panel.content, styles.Styles{
-		Background: colSurface,
-	}).Animated(false)
+	u.drawer = u.newDrawer()
 	u.dialogs = newDialogs(u)
-	u.toasts = toaster.New(styles.Styles{Background: colSurface2, BorderColor: colBorder, Color: colText, FontSize: 13}).
-		Placement(toaster.TopCenter).Max(3)
+	u.toasts = newToasts()
 	return u
 }
 
@@ -107,7 +102,7 @@ func (a *App) rebuildUI() {
 
 func (u *ui) dp(v int) int { return int(float32(v)*u.scale + 0.5) }
 
-func (u *ui) barHeightPx() int { return u.dp(controlBarH) }
+func (u *ui) barHeightPx() int { return u.dp(theme.ControlBarH) }
 
 // overlay reports whether the control bar floats over the video
 // (fullscreen, picture in picture) rather than sitting below it. A
@@ -115,93 +110,4 @@ func (u *ui) barHeightPx() int { return u.dp(controlBarH) }
 // video as in any other window.
 func (u *ui) overlay() bool {
 	return u.a.g.Fullscreen() || u.pip
-}
-
-// beginFrame records the frame's size and refreshes what depends on
-// time.
-func (u *ui) beginFrame(fb image.Point, scale float32) {
-	u.fb, u.scale = fb, scale
-	if u.overlay() {
-		u.videoRect = image.Rectangle{Max: fb}
-	} else {
-		u.videoRect = image.Rect(0, 0, fb.X, fb.Y-u.barHeightPx())
-	}
-	if u.infoOpen && !time.Now().Before(u.infoNext) {
-		u.infoRows = u.a.player.MediaInfo()
-		u.infoNext = time.Now().Add(time.Second)
-	}
-	u.a.vrTick()
-}
-
-// nextTimer is the next moment the UI changes on its own.
-func (u *ui) nextTimer() time.Time {
-	var next time.Time
-	consider := func(t time.Time) {
-		if !t.IsZero() && t.After(time.Now().Add(-time.Second)) && (next.IsZero() || t.Before(next)) {
-			next = t
-		}
-	}
-	if u.osdText != "" {
-		consider(u.osdUntil)
-	}
-	if u.flash != "" {
-		consider(u.flashAt.Add(flashDuration))
-	}
-	if u.infoOpen {
-		consider(u.infoNext)
-	}
-	if u.overlay() && !u.cursorHidden {
-		consider(u.lastMove.Add(u.hideDelay()))
-	}
-	consider(u.a.vrTimer())
-	return next
-}
-
-func (u *ui) hideDelay() time.Duration {
-	s := u.a.settings.Float(settings.KeyHideDelay)
-	if s <= 0 {
-		s = 2
-	}
-	return time.Duration(s * float64(time.Second))
-}
-
-// modalOpen reports whether a dialog takes the keyboard.
-func (u *ui) modalOpen() bool { return u.dialogs.anyOpen() }
-
-// closeTopmost closes the innermost open thing; false if none was.
-func (u *ui) closeTopmost() bool {
-	switch {
-	case u.menu != nil && u.menu.Opened():
-		u.menu.Close()
-	case u.dialogs.closeTop():
-	case u.panelOpen:
-		u.panelOpen = false
-	case u.infoOpen:
-		u.infoOpen = false
-	default:
-		return false
-	}
-	u.a.dirty = true
-	return true
-}
-
-func (u *ui) togglePanel(tab int) {
-	if u.panelOpen && u.panelTab == tab {
-		u.panelOpen = false
-		return
-	}
-	u.panelTab = tab
-	u.panelOpen = true
-	u.panel.opened()
-}
-
-func (u *ui) toggleInfo() {
-	u.infoOpen = !u.infoOpen
-	u.infoNext = time.Time{}
-}
-
-// fileLoaded resets per-file view state.
-func (u *ui) fileLoaded() {
-	u.a.Post(u.a.sizeToVideo)
-	u.panel.scrollToCurrent()
 }

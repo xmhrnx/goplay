@@ -1,10 +1,9 @@
 // Package app is goplay itself: it wires the player (mpv), the window
 // and the Giode UI together, and holds the views.
 //
-// Files: app.go (the window and frames), commands.go (every command),
+// Files: app.go (the window), commands.go (every command),
 // media.go (opening files and URLs), stereo.go (3D and 360°), casting.go
-// (Chromecast and DLNA), theme.go and icons.go (look), and view_*.go
-// (the UI).
+// (Chromecast and DLNA), theme.go and icons.go (look), and .gox views.
 //
 // The window is a giode.App: mpv draws each video frame in its
 // underlay, straight into the window's OpenGL framebuffer, and the UI is
@@ -17,20 +16,18 @@
 package app
 
 import (
-	"errors"
-	"fmt"
 	"image"
-	"os"
-	"path/filepath"
 	"runtime"
 	"runtime/debug"
 	"sync"
 	"sync/atomic"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 
 	"github.com/mehran9675/goplay/internal/actions"
+	"github.com/mehran9675/goplay/internal/app/theme"
+	"github.com/mehran9675/goplay/internal/app/typography"
 	"github.com/mehran9675/goplay/internal/library"
 	"github.com/mehran9675/goplay/internal/mpv"
 	"github.com/mehran9675/goplay/internal/player"
@@ -42,7 +39,7 @@ type App struct {
 	g        *giode.App
 	player   *player.Player
 	settings *settings.Store
-	fonts    *uiFonts
+	fonts    *typography.Collection
 	history  *library.History
 	actions  *actions.Registry
 	ui       *ui
@@ -127,12 +124,12 @@ func New(files, commands []string, icon []byte) (*App, error) {
 		Center:    true,
 		NativeFrame: giode.NativeFrame{
 			Appearance: giode.FrameAppearanceDark,
-			TitleBar:   colSurface,
-			TitleText:  colText,
-			Border:     colBorder,
+			TitleBar:   theme.Surface,
+			TitleText:  theme.Text,
+			Border:     theme.Border,
 			Corners:    giode.FrameCornersRound,
 		},
-		Background: colBackground,
+		Background: theme.Background,
 		Icon:       icon,
 		Renderer:   giode.RendererOpenGL,
 		Underlay:   a.drawVideo,
@@ -165,8 +162,7 @@ func New(files, commands []string, icon []byte) (*App, error) {
 	}
 
 	setupTheme()
-	a.fonts = loadUIFonts()
-	a.fonts.register(uiLocale(a.settings.Get(settings.KeyLanguage)))
+	a.fonts = typography.New(uiLocale(a.settings.Get(settings.KeyLanguage)))
 	a.registerCommands()
 	a.applyKeyBindings()
 	a.ui = newUI(a)
@@ -182,60 +178,6 @@ func New(files, commands []string, icon []byte) (*App, error) {
 		a.starting = append(a.starting, func() { a.runCommands(commands) })
 	}
 	return a, nil
-}
-
-func (a *App) loadPrefs() {
-	path, histPath := "", ""
-	if a.configDir != "" {
-		path = filepath.Join(a.configDir, "settings.json")
-		histPath = filepath.Join(a.configDir, "recent.json")
-	}
-	s, err := settings.Load(path)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "GoPlay: settings:", err)
-	}
-	a.settings = s
-	h, err := library.LoadHistory(histPath)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "GoPlay: recent files:", err)
-	}
-	a.history = h
-}
-
-// startPlayer creates mpv with the user's settings. Its render context
-// is made on the render thread, on the first frame (drawVideo).
-func (a *App) startPlayer() error {
-	var opts []player.Option
-	for _, o := range a.settings.MPVOptions() {
-		opts = append(opts, player.Option{Name: o.Name, Value: o.Value})
-	}
-	opts = append(opts, player.Option{Name: "alang", Value: a.audioLanguages()})
-	if a.settings.Bool(settings.KeyRememberVolume) && a.settings.Get(settings.KeyVolume) != "" {
-		opts = append(opts, player.Option{Name: "volume", Value: a.settings.Get(settings.KeyVolume)})
-	}
-	p, err := player.New(player.Config{
-		Options:    opts,
-		ConfigDir:  a.configDir,
-		LoadConfig: a.settings.Bool(settings.KeyMPVConf),
-		LogLevel:   a.settings.Get(settings.KeyLogLevel),
-		Wakeup: func() {
-			if !a.mpvPending.Swap(true) {
-				a.g.Post(a.processPlayer)
-			}
-		},
-	})
-	var optErr *player.OptionError
-	switch {
-	case p == nil:
-		return fmt.Errorf("mpv: %w", err)
-	case err != nil && errors.As(err, &optErr):
-		a.starting = append(a.starting, func() { a.toastError(optErr.Error()) })
-	}
-	a.player = p
-	p.OnLog = a.appendLog
-	p.OnFileLoaded = a.fileLoaded
-	p.OnEndFile = a.fileEnded
-	return nil
 }
 
 // Run shows the window and runs until it closes; the process ends

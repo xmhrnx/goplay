@@ -1,0 +1,30 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/button"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+// castScreen replaces the picture while the video plays on a TV.
+func castScreen(a *App) elements.Element {
+	stop := elements.Keyed("cast", "stop", func() *button.Button {
+		return <button props={tr("Stop Casting")} style={{
+			       Background: theme.Surface3, Color: theme.Text, FontSize: 14, Padding: properties.SymmetricInset(18, 10), BorderRadius: 20,
+		       }} onClick={a.stopCasting} />
+	})
+	return <components.Centered>
+		       <box style={{FlexDirection: properties.FlexDirectionColumn, Align: properties.AlignCenter, Gap: 12}}>
+			       <components.Icon name="cast-on" size={64} color={theme.Text} />
+			       <text style={{Color: theme.Muted, FontSize: 14}}>{a.castStateLabel()}</text>
+			       <text style={{Color: theme.Text, FontSize: 22, FontWeight: properties.FontWeightSemiBold}}>{a.cast.device}</text>
+			       <text style={{Color: theme.Muted, FontSize: 13, MaxLines: 1}}>{displayTitle(&a.player.State)}</text>
+			       <box style={{Margin: properties.Inset{Top: 8}}}>
+				       {stop}
+			       </box>
+		       </box>
+	       </components.Centered>
+}

@@ -1,8 +1,6 @@
 package library
 
 import (
-	"bytes"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -114,27 +112,6 @@ func entry(dir, name string) string {
 }
 
 func hasEntry(dir, name string) bool { return entry(dir, name) != "" }
-
-// imageKind tells a DVD image from a Blu-ray one by the folder names in
-// its file system, which lies at the start of the image. Without
-// either, the size decides: a DVD holds at most 8.5 GB.
-func imageKind(path string, size int64) DiscKind {
-	f, err := os.Open(path)
-	if err != nil {
-		return NoDisc
-	}
-	defer f.Close() //nolint:errcheck // opened read-only: closing can't lose data
-	buf, _ := io.ReadAll(io.LimitReader(f, 32<<20))
-	switch {
-	case bytes.Contains(buf, []byte("BDMV")):
-		return BluRay
-	case bytes.Contains(buf, []byte("VIDEO_TS")):
-		return DVD
-	case size > 8_600_000_000:
-		return BluRay
-	}
-	return DVD
-}
 
 // ParseDiscTitle reads an edition name mpv gave a Blu-ray title.
 func ParseDiscTitle(s string) (DiscTitle, bool) {

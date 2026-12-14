@@ -1,0 +1,12 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+)
+
+func Column(gap int, els ...elements.Element) elements.Element {
+	return <box style={{Width: -1, FlexDirection: properties.FlexDirectionColumn, Gap: properties.Gap(gap)}}>
+		       {...els}
+	       </box>
+}

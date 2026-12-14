@@ -1,0 +1,16 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+// content lists every command with its shortcuts.
+func (e *shortcutEditor) content() elements.Element {
+	return <box style={{Width: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 2, Padding: properties.Inset{Right: 12, Bottom: 12}}}>
+		       <components.Note>{tr("Click a shortcut to change it, then press the new keys. Backspace removes it; Escape cancels.")}</components.Note>
+		       {...e.shortcutRows()}
+	       </box>
+}

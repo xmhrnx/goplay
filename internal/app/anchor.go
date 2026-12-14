@@ -6,9 +6,8 @@ import (
 
 	"gioui.org/f32"
 	"gioui.org/layout"
-
-	"github.com/xmhrnx/giode/ui/components/menu"
-	"github.com/xmhrnx/giode/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+	"github.com/xmhrnx/giode/v2/ui/elements"
 )
 
 // anchor records where an element was laid out, to open popovers from

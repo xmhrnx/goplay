@@ -1,0 +1,37 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+func (n *netMedia) folderContent() elements.Element {
+	return <components.Column props={10}>
+		       <components.Heading>{n.path[len(n.path)-1].title}</components.Heading>
+		       <visible if={len(n.path) > 1}>
+			       <components.Note>{n.breadcrumb()}</components.Note>
+		       </visible>
+		       <visible if={n.loading}>
+			       <components.Busy>{tr("Opening…")}</components.Busy>
+		       </visible>
+		       <visible if={!n.loading && n.err != ""}>
+			       <components.Note>{n.err}</components.Note>
+		       </visible>
+		       <visible if={!n.loading && n.err == ""}>
+			       <visible if={len(n.entries) == 0}>
+				       <components.Note>{tr("There's no video or music in this folder.")}</components.Note>
+			       </visible>
+			       <visible if={len(n.entries) > 0}>
+				       <box style={{Width: -1, Height: properties.Height(min(len(n.entries), 8) * 52)}}>{n.list}</box>
+			       </visible>
+		       </visible>
+		       <row style={{Width: -1, Gap: 8, Align: properties.AlignCenter, Wrap: properties.WrapNoWrap, Margin: properties.Inset{Top: 6}}}>
+			       {n.back}
+			       <box style={{FlexGrow: 1, Width: -1}} />
+			       <visible if={!n.loading && n.files() > 0}>{n.playAll}</visible>
+			       {n.closeBtn}
+		       </row>
+	       </components.Column>
+}

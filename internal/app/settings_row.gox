@@ -1,0 +1,32 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+// row lays the setting out; v is its stored value.
+func (c *prefControl) row(v string) elements.Element {
+	help := c.helpText()
+	return <box style={c.rowStyle()}>
+		       <box style={{FlexGrow: 1, Width: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 3}}>
+			       <text style={{Color: theme.Text, FontSize: 14}}>{tr(c.def.Label)}</text>
+			       <visible if={help != ""}>
+				       <text style={{Color: theme.Faint, FontSize: 12}}>{help}</text>
+			       </visible>
+		       </box>
+		       <visible if={c.sw != nil}>{c.sw}</visible>
+		       <visible if={c.sel != nil}>{c.sel}</visible>
+		       <visible if={c.sl != nil}>
+			       <row style={{Gap: 10, Align: properties.AlignCenter, Wrap: properties.WrapNoWrap}}>
+				       <box style={{Width: 180, Height: 24, Align: properties.AlignCenter}}>{c.sl}</box>
+				       <box style={{Width: 60, Justify: properties.JustifyEnd}}>
+					       <text style={{Color: theme.Muted, FontSize: 13}}>{c.rangeLabel(v)}</text>
+				       </box>
+			       </row>
+		       </visible>
+		       <visible if={c.txt != nil}>{c.txt}</visible>
+	       </box>
+}

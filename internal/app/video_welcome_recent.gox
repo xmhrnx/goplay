@@ -1,0 +1,33 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+	"github.com/mehran9675/goplay/internal/library"
+)
+
+// recentRow is one recently played file: name, where it's from, and how
+// far it got.
+func (w *welcomeScreen) recentRow(r library.Recent) elements.Element {
+	a := w.u.a
+	a.fonts.ForText(r.Name(), r.Path)
+	return <keyedPressable props={"recent", r.Path} content={func(s elements.PressState) elements.Element {
+		       icon, meta := recentDetails(r)
+		       return <row style={{
+			              Width: -1, Align: properties.AlignCenter, Gap: 12, Padding: properties.SymmetricInset(10, 8),
+			              Background: theme.Pick(s.Hovered, theme.Surface2, ""), BorderRadius: 8, Wrap: properties.WrapNoWrap,
+		              }}>
+			              <components.Icon name={icon} size={18} color={theme.Muted} />
+			              <box style={{FlexGrow: 1, Width: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 3}}>
+				              <text style={{Color: theme.Text, FontSize: 13, MaxLines: 1, TextOverflow: properties.TextOverflowEllipsis}}>{r.Name()}</text>
+				              <text style={{Color: theme.Faint, FontSize: 11, MaxLines: 1, TextOverflow: properties.TextOverflowEllipsis}}>{meta}</text>
+				              <visible if={r.Progress() > 0.02 && r.Progress() < 0.98}>
+					              <progress props={float32(r.Progress())} style={{Width: -1, Height: 2, Color: theme.Muted, Background: theme.Surface3}} />
+				              </visible>
+			              </box>
+		              </row>
+	       }} label={r.Name()} onClick={func(elements.ClickEvent) { a.openItems([]string{r.Path}, false) }} />
+}

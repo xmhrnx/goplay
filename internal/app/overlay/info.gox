@@ -1,0 +1,21 @@
+package overlay
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+// Info is the media information panel.
+func Info(info [][2]string) elements.Element {
+	return <box style={{
+		       Position: properties.PositionAbsolute, Top: 16, Left: 16,
+		       Background: "#121214e6", BorderRadius: 12, Padding: properties.UniformInset(14),
+		       FlexDirection: properties.FlexDirectionColumn, Gap: 6,
+	       }}>
+		       <text style={{Color: theme.Text, FontSize: 13, FontWeight: properties.FontWeightSemiBold}}>{giode.Intl("Media information")}</text>
+		       {...infoRows(info)}
+	       </box>
+}

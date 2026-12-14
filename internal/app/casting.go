@@ -3,12 +3,9 @@ package app
 import (
 	"context"
 	"sync"
-	"time"
 
 	"github.com/mehran9675/goplay/internal/cast"
 	"github.com/mehran9675/goplay/internal/library"
-	"github.com/mehran9675/goplay/internal/player"
-	"github.com/mehran9675/goplay/internal/settings"
 )
 
 // castState is device discovery and the active cast.
@@ -26,46 +23,6 @@ type castState struct {
 }
 
 func (a *App) casting() bool { return a.cast.session != nil }
-
-// startCastScan looks for devices for a while; results arrive through
-// Post.
-func (a *App) startCastScan() {
-	c := &a.cast
-	c.scanMu.Lock()
-	if c.scanCancel != nil {
-		c.scanCancel()
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	c.scanCancel = cancel
-	c.scanMu.Unlock()
-	c.scanning = true
-	for _, d := range c.devices {
-		if err := d.Close(); err != nil {
-			a.appendLog("warn", "cast", d.Name()+": "+err.Error())
-		}
-	}
-	c.devices = nil
-	go func() {
-		cast.Discover(ctx, func(d cast.Device) {
-			a.Post(func() {
-				c.devices = append(c.devices, d)
-				cast.SortDevices(c.devices)
-			})
-		})
-		a.Post(func() { c.scanning = false })
-	}()
-}
-
-func (a *App) stopCastScan() {
-	c := &a.cast
-	c.scanMu.Lock()
-	if c.scanCancel != nil {
-		c.scanCancel()
-		c.scanCancel = nil
-	}
-	c.scanMu.Unlock()
-	c.scanning = false
-}
 
 // castTo starts playing the current file on d, from where it is now.
 func (a *App) castTo(d cast.Device) {
@@ -107,53 +64,6 @@ func (a *App) castTo(d cast.Device) {
 			a.afterPlayerChange()
 		})
 	}()
-}
-
-// castItem describes what's playing for a cast device.
-func (a *App) castItem() cast.Item {
-	st := &a.player.State
-	item := cast.Item{
-		Path:         st.Path,
-		Title:        st.Title,
-		Start:        st.Position,
-		Duration:     st.Duration,
-		AllowConvert: a.settings.Bool(settings.KeyCastConvert),
-	}
-	if v, ok := st.SelectedTrack(player.Video); ok {
-		item.VideoCodec = v.Codec
-	}
-	if au, ok := st.SelectedTrack(player.Audio); ok {
-		item.AudioCodec = au.Codec
-	}
-	if a.settings.Bool(settings.KeyCastSubtitles) {
-		addCastSubtitles(&item, st)
-	}
-	return item
-}
-
-// addCastSubtitles adds the selected subtitle track, if any, to item.
-func addCastSubtitles(item *cast.Item, st *player.State) {
-	s, ok := st.SelectedTrack(player.Subtitle)
-	if !ok {
-		return
-	}
-	item.SubtitleLang = s.Lang
-	if s.External {
-		item.Subtitles = s.ExternalFilename
-		return
-	}
-	item.Subtitles = "embedded"
-	// The index among the file's own subtitle streams.
-	n := 0
-	for _, t := range st.TracksOf(player.Subtitle) {
-		if t.ID == s.ID {
-			break
-		}
-		if !t.External {
-			n++
-		}
-	}
-	item.SubtitleIndex = n
 }
 
 // castCurrent sends a newly opened file to the device being cast to.
@@ -204,43 +114,4 @@ func (a *App) stopCasting() {
 	}
 	a.toast(tr("Stopped casting to {device}", "device", name))
 	a.afterPlayerChange()
-}
-
-func (a *App) castTogglePause() {
-	s := a.cast.session
-	if a.cast.status.State == cast.StatePlaying || a.cast.status.State == cast.StateBuffering {
-		a.cast.status.State = cast.StatePaused
-		a.castCommand(s.Pause)
-	} else {
-		a.cast.status.State = cast.StatePlaying
-		a.castCommand(s.Play)
-	}
-}
-
-func (a *App) castSeek(t float64) {
-	t = max(0, t)
-	if d := a.cast.status.Duration; d > 0 {
-		t = min(t, d)
-	}
-	a.cast.status.Position = t
-	s := a.cast.session
-	a.castCommand(func() error { return s.Seek(t) })
-}
-
-func (a *App) castVolume(v float64) {
-	a.cast.status.Volume = v
-	s := a.cast.session
-	a.castCommand(func() error { return s.SetVolume(v) })
-}
-
-// castCommand sends a command to the cast device off the UI goroutine,
-// since it waits on the network, and tells the user if the device
-// didn't take it.
-func (a *App) castCommand(send func() error) {
-	name := a.cast.device
-	go func() {
-		if err := send(); err != nil {
-			a.Post(func() { a.toastError(tr("Couldn't control {device}: {error}", "device", name, "error", err)) })
-		}
-	}()
 }

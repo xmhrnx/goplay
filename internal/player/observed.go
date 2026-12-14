@@ -1,7 +1,6 @@
 package player
 
 import (
-	"encoding/json"
 	"math"
 	"strconv"
 
@@ -58,13 +57,7 @@ var observed = []struct {
 	}},
 	{"current-edition", mpv.FormatInt64, func(p *Player, ev *mpv.Event) { p.State.Edition = intOr(ev, 0) }},
 	{"playlist", mpv.FormatNone, func(p *Player, _ *mpv.Event) {
-		p.State.Playlist = nil
-		p.readList("playlist", &p.State.Playlist)
-		for i, e := range p.State.Playlist {
-			if e.Title == "" {
-				p.State.Playlist[i].Title = p.titles[e.Filename]
-			}
-		}
+		p.readPlaylist()
 	}},
 	{"playlist-pos", mpv.FormatInt64, func(p *Player, ev *mpv.Event) { p.State.PlaylistPos = intOr(ev, -1) }},
 	{"dwidth", mpv.FormatInt64, func(p *Player, ev *mpv.Event) { p.State.VideoW = intOr(ev, 0) }},
@@ -105,8 +98,7 @@ func (p *Player) readCacheRanges() {
 		} `json:"seekable-ranges"`
 	}
 	p.State.CacheRanges = p.State.CacheRanges[:0]
-	s, ok := p.h.String("demuxer-cache-state")
-	if !ok || json.Unmarshal([]byte(s), &st) != nil {
+	if p.h.JSON("demuxer-cache-state", &st) != nil {
 		return
 	}
 	for _, r := range st.Ranges {

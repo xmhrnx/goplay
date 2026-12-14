@@ -1,0 +1,17 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+)
+
+func (v *videoArea) surface() *elements.Pressable {
+	return <Pressable
+		       props={v.content}
+		       label={tr("Video")}
+		       focusable={false}
+		       styles={{Width: -1, Height: -1, Cursor: properties.CursorDefault}}
+		       onClick={v.click}
+		       onSecondaryClick={v.contextClick}
+	       />
+}

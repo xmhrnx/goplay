@@ -1,44 +1,11 @@
 package app
 
 import (
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles"
-	"github.com/xmhrnx/giode/ui/styles/properties"
-)
+	"github.com/xmhrnx/giode/v2/ui/styles"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 
-// The look: near-black surfaces, white for what matters, no color but
-// for status. The video is the color.
-const (
-	colBackground = "#09090b"
-	colSurface    = "#151518"
-	colSurface2   = "#1d1d21"
-	colSurface3   = "#26262b"
-	colBorder     = "#2c2c32"
-	colText       = "#ececef"
-	colMuted      = "#9a9aa3"
-	colFaint      = "#6b6b74"
-	colHighlight  = "#ffffff"
-	colOnLight    = "#0b0b0d"
-	colDanger     = "#f05252"
-	colScrim      = "#000000"
-	colTrack      = "#ffffff33"
-	colSwitchOn   = "#30d158"
+	"github.com/mehran9675/goplay/internal/app/theme"
 )
-
-// Sizes in dp.
-const (
-	controlBarH  = 92
-	panelWidth   = 360
-	buttonSize   = 40
-	iconSize     = 22
-	playSize     = 46
-	playIconSize = 26
-	radius       = 10
-)
-
-// scrollGap is the room in dp between scrolling content and its scroll
-// bar.
-const scrollGap = 14
 
 // scrollBar is the scroll bars' look: a thin thumb, no track, set in
 // from the edge, shown while scrolling or pointed at.
@@ -51,32 +18,25 @@ func scrollBar() properties.ScrollBar {
 
 // listStyles are a list's styles with GoPlay's scroll bar.
 func listStyles() styles.Styles {
-	return styles.Styles{BorderColor: colBorder, ScrollBar: scrollBar()}
-}
-
-// gapped keeps a list's rows clear of its scroll bar.
-func gapped(row func(i int) elements.Element) func(i int) elements.Element {
-	return func(i int) elements.Element {
-		return elements.Box(styles.Styles{Width: -1, Padding: properties.Inset{Right: scrollGap}}, row(i))
-	}
+	return styles.Styles{BorderColor: theme.Border, ScrollBar: scrollBar()}
 }
 
 // setupTheme installs the palette Giode components draw with.
 func setupTheme() {
 	properties.SetMode(properties.ModeDark)
 	properties.SetPalette(properties.ModeDark, properties.Palette{
-		Primary:    colHighlight,
-		Secondary:  colMuted,
-		Background: colBackground,
-		Surface:    colSurface,
-		Text:       colText,
-		Border:     colBorder,
-		OnPrimary:  colOnLight,
-		Muted:      colMuted,
-		Accent:     colHighlight,
+		Primary:    theme.Highlight,
+		Secondary:  theme.Muted,
+		Background: theme.Background,
+		Surface:    theme.Surface,
+		Text:       theme.Text,
+		Border:     theme.Border,
+		OnPrimary:  theme.OnLight,
+		Muted:      theme.Muted,
+		Accent:     theme.Highlight,
 		Success:    "#3ecf8e",
 		Warning:    "#f5a524",
-		Danger:     colDanger,
+		Danger:     theme.Danger,
 		Info:       "#c9c9d1",
 	})
 	registerIcons()
@@ -85,9 +45,4 @@ func setupTheme() {
 // scrollStyles fill a scrolling page and use goplay's scroll bar.
 func scrollStyles() styles.Styles {
 	return styles.Styles{Width: -1, Height: -1, ScrollBar: scrollBar()}
-}
-
-// clearOfBar keeps a scrolling page's content clear of its scroll bar.
-func clearOfBar(el elements.Element) elements.Element {
-	return elements.Box(styles.Styles{Width: -1, Padding: properties.Inset{Right: scrollGap}}, el)
 }

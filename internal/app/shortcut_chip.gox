@@ -1,0 +1,21 @@
+package app
+
+import (
+	"strconv"
+
+	"github.com/xmhrnx/giode/v2/ui/elements"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+// chip is a clickable shortcut; i is its index, or -1 for "add".
+func (e *shortcutEditor) chip(id string, i int, text string) elements.Element {
+	capturing := e.capture == id && e.captureIdx == i
+	text = theme.Pick(capturing, tr("Press keys…"), text)
+	return <keyedPressable props={"shortcut-chip", id+"#"+strconv.Itoa(i)} content={func(s elements.PressState) elements.Element {
+		       return <components.KeyChip props={text, capturing || s.Hovered} />
+	       }} label={tr("Change shortcut")} focusable={false} onClick={func(elements.ClickEvent) {
+		       e.capture, e.captureIdx = id, i
+	       }} />
+}

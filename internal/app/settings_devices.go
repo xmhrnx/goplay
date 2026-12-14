@@ -1,8 +1,6 @@
 package app
 
-import (
-	"github.com/mehran9675/goplay/internal/settings"
-)
+import "github.com/mehran9675/goplay/internal/settings"
 
 // audioDevices lists mpv's outputs for the device setting.
 func (a *App) audioDevices() []settings.Option {

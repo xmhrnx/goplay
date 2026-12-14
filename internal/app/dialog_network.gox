@@ -1,0 +1,21 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+func newNetMedia(u *ui) *netMedia {
+	n := &netMedia{u: u}
+	listCount := func() int { return len(n.entries) }
+	n.list = <VirtualList count={listCount} itemHeight={52} item={listRow(listCount, n.row)} style={listStyles()} onActivate={n.activate} clickFocusesRow={false} />
+	n.back = <components.SecondaryButton label={tr("Back")} fn={n.up} />
+	n.rescan = <components.SecondaryButton label={tr("Search Again")} fn={n.scan} />
+	n.playAll = <components.PrimaryButton label={tr("Play All")} fn={func() { n.play(0) }} />
+	n.closeBtn = <components.SecondaryButton label={tr("Close")} fn={func() { n.open = false }} />
+	n.addrInput = <input.New props={tr("A server's address, like 192.168.1.20 or 192.168.1.20:8096")} style={fieldStyles()} keyboard={input.KeyboardURL} submit={n.addAddress} />
+	n.addBtn = <components.SecondaryButton label={tr("Add")} fn={func() { n.addAddress(n.addrInput.Text()) }} />
+	n.dlg = <Dialog open={&n.open} content={n.content} style={dialogStyles(600)} />
+	return n
+}

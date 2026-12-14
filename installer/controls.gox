@@ -1,0 +1,15 @@
+package main
+
+import "image"
+
+// Keep images and interactive controls alive between frames.
+func (s *setup) prepare(bg image.Image) {
+	s.background = <image image={bg} style={{Width: -1, Height: -1, Fit: "cover"}} />
+	s.cancel = <secondary label="Cancel" action={s.close} />
+	s.finish = <secondary label="Close" action={s.close} />
+	s.launch = <primary label="Open GoPlay" action={s.open} />
+	s.retry = <primary label="Try again" action={s.start} />
+	s.primary = <primary label={s.actionLabel()} action={s.start} />
+	s.minimize = <windowButton label="Minimize" glyph="−" action={s.app.Minimize} />
+	s.dismiss = <windowButton label="Close" glyph="×" action={s.close} />
+}

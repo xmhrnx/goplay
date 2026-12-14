@@ -2,7 +2,28 @@ package player
 
 import "strconv"
 
-// Playlist.
+// readPlaylist keeps media server names only while their URLs are queued.
+// Rebuilding the map also releases its storage after a large folder closes.
+func (p *Player) readPlaylist() {
+	var entries []PlaylistEntry
+	if !p.readList("playlist", &entries) {
+		return
+	}
+	p.State.Playlist = entries
+	if len(p.titles) == 0 {
+		return
+	}
+	active := make(map[string]string)
+	for i, e := range entries {
+		if title := p.titles[e.Filename]; title != "" {
+			active[e.Filename] = title
+			if e.Title == "" {
+				entries[i].Title = title
+			}
+		}
+	}
+	p.titles = active
+}
 
 // PlaylistNext plays the next playlist entry.
 func (p *Player) PlaylistNext() { p.command("playlist-next") }

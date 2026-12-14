@@ -1,0 +1,11 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func Note(s string) elements.Element {
+	return <text style={{Color: theme.Muted, FontSize: 13}}>{s}</text>
+}

@@ -1,0 +1,25 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+	"github.com/xmhrnx/giode/v2/ui/styles"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func newSidePanel(u *ui) *sidePanel {
+	a := u.a
+	p := &sidePanel{u: u}
+	p.tabs = <segmented.New props={tr("Playlist"), tr("Chapters")} onChange={func(i int) { u.panelTab = i }} styles={styles.Styles{Width: -1, Background: theme.Surface2, BorderColor: theme.Surface3, Color: theme.Text, FontSize: 13}} />
+	st := &a.player.State
+	playlistCount := func() int { return len(st.Playlist) }
+	p.playlist = <VirtualList count={playlistCount} itemHeight={52} item={listRow(playlistCount, p.playlistRow)} style={listStyles()} onActivate={func(i int) { a.player.PlaylistPlay(i) }} clickFocusesRow={false} />
+	chaptersCount := func() int { return len(st.Chapters) }
+	p.chapters = <VirtualList count={chaptersCount} itemHeight={44} item={listRow(chaptersCount, p.chapterRow)} style={listStyles()} onActivate={func(i int) { a.player.SetChapter(i) }} clickFocusesRow={false} />
+	p.close = <components.GhostButton icon="close" size={18} label={tr("Close")} onClick={func() { u.panelOpen = false }} />
+	p.add = <components.GhostButton icon="add" size={20} label={tr("Add files")} onClick={a.addFilesDialog} />
+	p.shuffle = <components.GhostButton icon="shuffle" size={20} label={tr("Shuffle")} onClick={func() { a.actions.Run("shuffle") }} />
+	p.clear = <components.GhostButton icon="delete" size={20} label={tr("Clear the rest")} onClick={func() { a.player.PlaylistClear() }} />
+	return p
+}

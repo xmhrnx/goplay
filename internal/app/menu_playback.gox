@@ -1,0 +1,30 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+// playbackMenu has speed, titles, chapters and moving through the
+// file and the playlist.
+func (u *ui) playbackMenu() *menu.Menu {
+	return <components.Menu>
+		       <components.Submenu label={tr("Speed")}>
+			       <u.speedMenu />
+		       </components.Submenu>
+		       <components.When show={len(u.a.player.State.Editions) > 1}>
+			       <components.Submenu label={u.editionLabel()}>
+				       <u.editionMenu />
+			       </components.Submenu>
+		       </components.When>
+		       <components.When show={len(u.a.player.State.Chapters) > 0}>
+			       <components.Submenu label={tr("Chapters")}>
+				       <u.chapterMenu />
+			       </components.Submenu>
+		       </components.When>
+		       <u.commands props={"-", "previous", "next", "chapter_previous", "chapter_next", "-",
+			       "jump_to", "restart", "frame_back", "frame_forward", "-",
+			       "ab_loop", "loop_file", "loop_playlist", "shuffle"} />
+	       </components.Menu>
+}

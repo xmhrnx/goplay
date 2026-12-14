@@ -1,22 +1,25 @@
 package app
 
 import (
-	"github.com/xmhrnx/giode/ui/components/menu"
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
 
 	"github.com/mehran9675/goplay/internal/player"
 )
 
-// chapterMenu lists the chapters with their start times.
-func (u *ui) chapterMenu() *menu.Menu {
+func (u *ui) chaptersItems(m *menu.Menu) {
 	a := u.a
 	st := &a.player.State
-	m := newMenu()
+
 	for i, c := range st.Chapters {
-		title := c.Title
-		if title == "" {
-			title = tr("Chapter {number}", "number", i+1)
-		}
+		title := chapterTitle(c.Title, i)
+		a.fonts.ForText(title)
 		radio(m, player.FormatTime(c.Time)+"   "+ellipsize(title, 40), func() bool { return i == st.Chapter }, func() { a.player.SetChapter(i) })
 	}
-	return m
+}
+
+func chapterTitle(title string, i int) string {
+	if title == "" {
+		return tr("Chapter {number}", "number", i+1)
+	}
+	return title
 }

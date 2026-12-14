@@ -5,7 +5,7 @@ import (
 	"os"
 
 	"gioui.org/io/key"
-	"github.com/xmhrnx/giode/system/power"
+	"github.com/xmhrnx/giode/v2/system/power"
 
 	"github.com/mehran9675/goplay/internal/actions"
 	"github.com/mehran9675/goplay/internal/settings"

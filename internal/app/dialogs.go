@@ -2,11 +2,10 @@ package app
 
 import (
 	"gioui.org/layout"
-
-	"github.com/xmhrnx/giode/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
 )
 
-// dialogs are the modal windows, each in its own dialog_*.go file.
+// dialogs are the modal windows, each in its own dialog_*.gox file.
 type dialogs struct {
 	url      *urlDialog
 	jump     *jumpDialog
@@ -32,8 +31,10 @@ type window interface {
 }
 
 func (m *modal) layout(gtx layout.Context) { m.dlg.Layout(gtx) }
-func (m *modal) isOpen() bool              { return m.open }
-func (m *modal) close()                    { m.open = false }
+
+func (m *modal) isOpen() bool { return m.open }
+
+func (m *modal) close() { m.open = false }
 
 func newDialogs(u *ui) *dialogs {
 	return &dialogs{

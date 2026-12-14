@@ -1,0 +1,27 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+func newURLDialog(u *ui) *urlDialog {
+	a := u.a
+	d := &urlDialog{u: u}
+	d.input = <input.New props="https://…" style={fieldStyles()} keyboard={input.KeyboardURL} submit={func(s string) { d.open = false; a.openURL(s) }} />
+	openBtn := <components.PrimaryButton label={tr("Open")} fn={func() { d.open = false; a.openURL(d.input.Text()) }} />
+	cancel := <components.SecondaryButton label={tr("Cancel")} fn={func() { d.open = false }} />
+	d.dlg = <Dialog open={&d.open} style={dialogStyles(520)}>
+		        <components.Column props={12}>
+			        <components.Heading>{tr("Open URL")}</components.Heading>
+			        <components.Note>{tr("A video or stream link, or a page from YouTube, Vimeo, Twitch and thousands of other sites.")}</components.Note>
+			        {d.input}
+			        <components.ButtonsRow>
+				        {cancel}
+				        {openBtn}
+			        </components.ButtonsRow>
+		        </components.Column>
+	        </Dialog>
+	return d
+}

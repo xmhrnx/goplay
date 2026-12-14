@@ -1,0 +1,9 @@
+package app
+
+import "github.com/xmhrnx/giode/v2/ui/elements"
+
+// Keep the pointer and keyboard state for a row while rebinding its
+// content and action to this frame's data.
+func keyedPressable(scope, key string) *elements.Pressable {
+	return elements.Keyed(scope, key, func() *elements.Pressable { return <Pressable props={nil} /> })
+}

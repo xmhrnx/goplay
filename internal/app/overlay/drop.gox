@@ -1,0 +1,28 @@
+package overlay
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+// DropTarget shows that files dragged over the window can be dropped.
+func DropTarget(playing bool) elements.Element {
+	return <box style={{
+		       Position: properties.PositionAbsolute, Top: 0, Left: 0, Right: 0, Bottom: 0,
+		       Padding: properties.UniformInset(12),
+	       }}>
+		       <box style={{
+			       Width: -1, Height: -1, Justify: properties.JustifyCenter, Align: properties.AlignCenter,
+			       Background: "#000000a6", BorderRadius: 16, BorderWidth: 2, BorderColor: theme.Highlight,
+		       }}>
+			       <box style={{FlexDirection: properties.FlexDirectionColumn, Align: properties.AlignCenter, Gap: 12}}>
+				       <components.Icon name="add" size={40} color={theme.Highlight} />
+				       <text style={{Color: theme.Text, FontSize: 16, FontWeight: properties.FontWeightMedium}}>{giode.Intl(theme.Pick(playing, "Drop to play, or to add subtitles", "Drop to play"))}</text>
+			       </box>
+		       </box>
+	       </box>
+}

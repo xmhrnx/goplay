@@ -1,0 +1,33 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+func newPaletteDialog(u *ui) *paletteDialog {
+	a := u.a
+	d := &paletteDialog{u: u}
+	d.input = <input.New props={tr("Type a command…")} style={fieldStyles()} submit={func(string) { d.run(0) }} />
+	listCount := func() int { return len(d.matches) }
+	d.list = <VirtualList count={listCount} itemHeight={40} item={listRow(listCount, d.row)} style={listStyles()} onActivate={d.run} clickFocusesRow={false} />
+	d.dlg = <Dialog open={&d.open} content={func() elements.Element {
+		        d.matches = a.actions.Search(d.input.Text())
+
+		        return <components.Column props={10}>
+			               {d.input}
+			               <visible if={len(d.matches) == 0}>
+				               <components.Note>{tr("No matching command.")}</components.Note>
+			               </visible>
+			               <visible if={len(d.matches) > 0}>
+				               <box style={{Width: -1, Height: properties.Height(min(len(d.matches), 9) * 40)}}>
+					               {d.list}
+				               </box>
+			               </visible>
+		               </components.Column>
+	        }} style={dialogStyles(560)} />
+	return d
+}

@@ -111,9 +111,7 @@ static void goplay_argv_free(char** argv, int n) {
 import "C"
 
 import (
-	"encoding/json"
 	"errors"
-	"fmt"
 	"runtime/cgo"
 	"unsafe"
 )
@@ -187,7 +185,7 @@ type Event struct {
 // Handle is an mpv core.
 type Handle struct {
 	h      *C.mpv_handle
-	wakeup cgo.Handle
+	wakeup callback
 }
 
 // Create allocates an mpv core. Configure it with SetOption, then call
@@ -224,18 +222,12 @@ func (m *Handle) RequestLog(level string) error {
 // whenever events are waiting. fn must not call back into mpv; it should
 // only wake the thread that reads events.
 func (m *Handle) SetWakeupCallback(fn func()) {
-	if m.wakeup != 0 {
-		m.wakeup.Delete()
-	}
-	m.wakeup = cgo.NewHandle(fn)
-	C.goplay_set_wakeup(m.h, C.uintptr_t(m.wakeup))
+	C.goplay_set_wakeup(m.h, C.uintptr_t(m.wakeup.set(fn)))
 }
 
 //export goplayMpvWakeup
 func goplayMpvWakeup(id C.uintptr_t) {
-	if fn, ok := cgo.Handle(id).Value().(func()); ok {
-		fn()
-	}
+	invoke(cgo.Handle(id))
 }
 
 // Command runs a command synchronously, e.g. Command("seek", "10").
@@ -259,106 +251,6 @@ func cArgv(args []string) **C.char {
 		C.goplay_argv_set(argv, C.int(i), C.CString(a))
 	}
 	return argv
-}
-
-// SetString sets a property from its string form.
-func (m *Handle) SetString(name, value string) error {
-	cname, cvalue := C.CString(name), C.CString(value)
-	defer C.free(unsafe.Pointer(cname))
-	defer C.free(unsafe.Pointer(cvalue))
-	return check(C.mpv_set_property_string(m.h, cname, cvalue))
-}
-
-// SetDouble sets a numeric property.
-func (m *Handle) SetDouble(name string, v float64) error {
-	cname := C.CString(name)
-	defer C.free(unsafe.Pointer(cname))
-	cv := C.double(v)
-	return check(C.mpv_set_property(m.h, cname, C.MPV_FORMAT_DOUBLE, unsafe.Pointer(&cv)))
-}
-
-// SetFlag sets a yes/no property.
-func (m *Handle) SetFlag(name string, v bool) error {
-	cname := C.CString(name)
-	defer C.free(unsafe.Pointer(cname))
-	cv := C.int(0)
-	if v {
-		cv = 1
-	}
-	return check(C.mpv_set_property(m.h, cname, C.MPV_FORMAT_FLAG, unsafe.Pointer(&cv)))
-}
-
-// String reads a property as a string; ok is false if it is unavailable.
-// Lists and maps read this way come back as JSON.
-func (m *Handle) String(name string) (string, bool) {
-	cname := C.CString(name)
-	defer C.free(unsafe.Pointer(cname))
-	cv := C.mpv_get_property_string(m.h, cname)
-	if cv == nil {
-		return "", false
-	}
-	defer C.mpv_free(unsafe.Pointer(cv))
-	return C.GoString(cv), true
-}
-
-// Double reads a numeric property; ok is false if it is unavailable.
-func (m *Handle) Double(name string) (float64, bool) {
-	cname := C.CString(name)
-	defer C.free(unsafe.Pointer(cname))
-	var cv C.double
-	if C.mpv_get_property(m.h, cname, C.MPV_FORMAT_DOUBLE, unsafe.Pointer(&cv)) < 0 {
-		return 0, false
-	}
-	return float64(cv), true
-}
-
-// Int reads an integer property; ok is false if it is unavailable.
-func (m *Handle) Int(name string) (int64, bool) {
-	cname := C.CString(name)
-	defer C.free(unsafe.Pointer(cname))
-	var cv C.int64_t
-	if C.mpv_get_property(m.h, cname, C.MPV_FORMAT_INT64, unsafe.Pointer(&cv)) < 0 {
-		return 0, false
-	}
-	return int64(cv), true
-}
-
-// Flag reads a yes/no property; ok is false if it is unavailable.
-func (m *Handle) Flag(name string) (bool, bool) {
-	cname := C.CString(name)
-	defer C.free(unsafe.Pointer(cname))
-	var cv C.int
-	if C.mpv_get_property(m.h, cname, C.MPV_FORMAT_FLAG, unsafe.Pointer(&cv)) < 0 {
-		return false, false
-	}
-	return cv != 0, true
-}
-
-// ErrUnavailable is returned (wrapped) by JSON when the property has no
-// value, such as a file's lists while nothing is loaded.
-var ErrUnavailable = errors.New("property unavailable")
-
-// JSON decodes a list or map property (track-list, chapter-list, ...)
-// into v. It returns an error wrapping ErrUnavailable when the property
-// has no value, and the decoding error when its JSON doesn't fit v.
-func (m *Handle) JSON(name string, v any) error {
-	s, ok := m.String(name)
-	if !ok {
-		return fmt.Errorf("mpv: %s: %w", name, ErrUnavailable)
-	}
-	if err := json.Unmarshal([]byte(s), v); err != nil {
-		return fmt.Errorf("mpv: %s: %w", name, err)
-	}
-	return nil
-}
-
-// Observe asks for EventPropertyChange events for name, delivered in
-// format (FormatNone reports only that it changed). id is returned in
-// the event's Reply.
-func (m *Handle) Observe(id uint64, name string, format Format) error {
-	cname := C.CString(name)
-	defer C.free(unsafe.Pointer(cname))
-	return check(C.mpv_observe_property(m.h, C.uint64_t(id), cname, C.mpv_format(format)))
 }
 
 // Wait returns the next event, waiting up to timeout seconds (0 polls).
@@ -411,10 +303,7 @@ func (m *Handle) Destroy() {
 		C.mpv_terminate_destroy(m.h)
 		m.h = nil
 	}
-	if m.wakeup != 0 {
-		m.wakeup.Delete()
-		m.wakeup = 0
-	}
+	m.wakeup.free()
 }
 
 // Error is an mpv error code.

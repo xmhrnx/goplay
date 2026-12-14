@@ -1,0 +1,19 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+// openMenu holds the ways to open media and what's open.
+func (u *ui) openMenu() *menu.Menu {
+	return <components.Menu>
+		       <u.commands props={"open", "open_folder", "open_disc", "open_url", "network_media", "paste", "-", "add_files", "load_subtitle", "load_audio"} />
+		       <components.Separator />
+		       <components.Submenu label={tr("Recent")}>
+			       <u.recentMenu />
+		       </components.Submenu>
+		       <u.commands props={"-", "reveal", "copy_path", "close_media"} />
+	       </components.Menu>
+}

@@ -13,9 +13,9 @@ store steps follow `giode ci`'s, with the same secret names.
 
 | Where | What the release gets | Needs |
 | --- | --- | --- |
-| GitHub, Linux | `.deb`, `.rpm` and `.tar.gz`, x64 and ARM64 | nothing |
+| GitHub, Linux | `-setup.run`, `.deb`, `.rpm` and `.tar.gz`, x64 and ARM64 | nothing |
 | GitHub, Windows | `-setup.exe` installers and portable `.zip`s, x64 and ARM64 | nothing; a code signing certificate would stop SmartScreen warnings (not set up) |
-| GitHub, macOS | `GoPlay-<version>-macos-arm64.dmg` (Apple silicon) | a Developer ID certificate, or macOS refuses to open it; the notary secrets to notarize it |
+| GitHub, macOS | `.dmg` and `-setup.zip` (Apple silicon) | a Developer ID certificate, or macOS refuses to open it; the notary secrets to notarize it |
 | Mac App Store | `GoPlay-<version>-macos-arm64-appstore.pkg`, to upload with Transporter | an Apple Developer account, the store certificates and profile |
 | Microsoft Store | `GoPlay-<version>-windows-amd64.msix` and `-arm64.msix`, to upload in Partner Center | a Partner Center account and the reserved name |
 
@@ -32,7 +32,7 @@ Not in a store:
 Set these in GitHub under Settings → Secrets and variables → Actions. Each
 `*_BASE64` secret is the file encoded with `base64 -i file | pbcopy` on macOS,
 or `base64 -w0 file` on Linux. Without a secret, that step is skipped and the
-rest of the release still builds (an unsigned `.dmg`, no `.pkg`).
+rest of the release still builds (unsigned DMG and setup app, no `.pkg`).
 
 | Secret | What it is |
 | --- | --- |

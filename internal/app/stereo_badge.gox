@@ -1,0 +1,19 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+// stereoBadge marks 3D or 360° mode in the bar; clicking opens its menu.
+func stereoBadge(a *App) elements.Element {
+	return <keyedPressable props={"bar", "stereo-badge"} content={func(s elements.PressState) elements.Element {
+		       return <box style={{Background: theme.Pick(s.Hovered, theme.Border, theme.Surface3), BorderRadius: 6, Padding: properties.SymmetricInset(8, 4), Margin: properties.SymmetricInset(4, 0)}}>
+			              <text style={{Color: theme.Text, FontSize: 12, FontWeight: properties.FontWeightSemiBold}}>{theme.Pick(a.vrActive(), "360°", "3D")}</text>
+		              </box>
+	       }} label="3D and 360° options" focusable={false} onClick={func(elements.ClickEvent) {
+		       a.ui.openMenuAt(a.ui.stereoMenu(), a.ui.lastPointer.Round())
+	       }} />
+}

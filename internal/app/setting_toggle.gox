@@ -1,0 +1,12 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/toggle"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func (c *prefControl) toggleControl(a *App) *toggle.Switch {
+	d := c.def
+	return <Switch props="" style={{Background: theme.SwitchOn, BorderColor: theme.Surface3}} onChange={func(on bool) { a.setSetting(d.Key, toggleValue(on)) }} />
+}

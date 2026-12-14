@@ -15,9 +15,10 @@ import (
 // History is the recently played list, saved as JSON. It is safe for
 // concurrent use.
 type History struct {
-	mu    sync.Mutex
-	path  string
-	items []Recent
+	saveMu sync.Mutex // serializes writes without blocking readers during disk I/O
+	mu     sync.Mutex
+	path   string
+	items  []Recent
 }
 
 // maxRecent is how many entries the list keeps.
@@ -37,10 +38,13 @@ func LoadHistory(path string) (*History, error) {
 }
 
 // Items returns the list, most recent first.
-func (h *History) Items() []Recent {
+func (h *History) Items() []Recent { return h.First(maxRecent) }
+
+// First copies only the entries a view can display.
+func (h *History) First(limit int) []Recent {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	return slices.Clone(h.items)
+	return slices.Clone(h.items[:min(len(h.items), max(0, limit))])
 }
 
 // Played moves path to the top of the list, updating its details.
@@ -91,6 +95,8 @@ func (h *History) Save() error {
 	if h.path == "" {
 		return nil
 	}
+	h.saveMu.Lock()
+	defer h.saveMu.Unlock()
 	h.mu.Lock()
 	data, err := json.MarshalIndent(h.items, "", "  ")
 	h.mu.Unlock()

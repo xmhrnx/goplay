@@ -1,0 +1,26 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+	"github.com/mehran9675/goplay/internal/player"
+)
+
+// subtitleMenu picks the subtitles, a second line, and their timing.
+func (u *ui) subtitleMenu() *menu.Menu {
+	return <components.Menu>
+		       <u.tracks kind={player.Subtitle} />
+		       <components.When show={len(u.a.player.State.TracksOf(player.Subtitle)) > 1}>
+			       <components.Separator />
+			       <components.Submenu label={tr("Second Subtitle")}>
+				       <components.Menu>{u.secondTracks}</components.Menu>
+			       </components.Submenu>
+		       </components.When>
+		       <components.Separator />
+		       <u.commands props={"load_subtitle", "-", "sub_delay_down", "sub_delay_up", "sub_smaller", "sub_bigger"} />
+		       {u.subtitlesDelay}
+		       <components.Separator />
+		       <components.Option label={tr("Subtitle Settings…")} onClick={func() { u.dialogs.settings.show("Subtitles") }} />
+	       </components.Menu>
+}

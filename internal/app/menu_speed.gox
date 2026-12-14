@@ -1,0 +1,14 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+
+	"github.com/mehran9675/goplay/internal/app/components"
+)
+
+// speedMenu lists the playback speeds.
+func (u *ui) speedMenu() *menu.Menu {
+	return <components.Menu>
+		       {u.speedItems}
+	       </components.Menu>
+}

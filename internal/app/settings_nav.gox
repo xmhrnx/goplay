@@ -1,0 +1,19 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func (p *prefsView) navItem(page string) elements.Element {
+	return <keyedPressable props={"settings-nav", page} content={func(s elements.PressState) elements.Element {
+		       return <box style={{Width: -1, Background: theme.Row(p.page == page, s.Hovered), BorderRadius: 8, Padding: properties.SymmetricInset(10, 8)}}>
+			              <text style={{Color: theme.Pick(p.page == page || s.Hovered, theme.Text, theme.Muted), FontSize: 13, FontWeight: properties.FontWeightMedium}}>{tr(page)}</text>
+		              </box>
+	       }} label={tr(page)} onClick={func(elements.ClickEvent) {
+		       p.page = page
+		       p.keys.capture = ""
+	       }} />
+}

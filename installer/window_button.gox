@@ -1,0 +1,14 @@
+package main
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/elements"
+)
+
+func windowButton(label, glyph string, action func()) giode.Element {
+	return <Pressable props={func(state elements.PressState) elements.Element {
+		       return <box style={{Width: 32, Height: 32, Justify: "center", Align: "center", BorderRadius: 16, Background: windowColor(state)}}>
+			              <text style={{FontSize: 18, Color: "#f2f6ff"}}>{glyph}</text>
+		              </box>
+	       }} label={label} onClick={func(elements.ClickEvent) { action() }} />
+}

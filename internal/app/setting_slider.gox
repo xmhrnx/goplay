@@ -1,0 +1,12 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/slider"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func (c *prefControl) sliderControl(a *App) *slider.Slider {
+	d := c.def
+	return <slider style={{Color: theme.Highlight, Background: theme.Track, BorderColor: theme.Highlight}} onChange={func(v float32) { a.setSetting(d.Key, formatRange(d, rangeValue(d, v))) }} />
+}

@@ -1,12 +1,8 @@
 package app
 
 import (
-	"github.com/xmhrnx/giode/ui/components/button"
-	"github.com/xmhrnx/giode/ui/components/dialog"
-	"github.com/xmhrnx/giode/ui/components/scroll"
-	"github.com/xmhrnx/giode/ui/elements"
-	"github.com/xmhrnx/giode/ui/styles"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2/ui/components/button"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
 	"github.com/mehran9675/goplay/internal/settings"
 )
@@ -25,32 +21,6 @@ type prefsView struct {
 	keys     *shortcutEditor
 
 	done, reset, folder, mpvConf, inputConf *button.Button
-}
-
-func newPrefsView(u *ui) *prefsView {
-	a := u.a
-	p := &prefsView{u: u, page: settings.Sections[0], controls: map[string]*prefControl{}, keys: newShortcutEditor(u)}
-	for i := range settings.Defs {
-		d := &settings.Defs[i]
-		p.controls[d.Key] = newPrefControl(a, d, d.Options)
-	}
-	p.scroll = scroll.New(func() elements.Element { return clearOfBar(p.pageContent()) }, scrollStyles())
-	p.done = primaryButton(tr("Done"), func() { p.open = false })
-	p.reset = secondaryButton(tr("Reset All"), func() {
-		a.settings.Reset()
-		for i := range settings.Defs {
-			a.applySetting(settings.Defs[i].Key)
-		}
-		a.toast(tr("Settings reset to their defaults"))
-	})
-	p.folder = secondaryButton(tr("Open Config Folder"), a.openConfigFolder)
-	p.mpvConf = secondaryButton(tr("Edit mpv.conf"), func() { a.editConfigFile("mpv.conf") })
-	p.inputConf = secondaryButton(tr("Edit input.conf"), func() { a.editConfigFile("input.conf") })
-	p.dlg = dialog.New(&p.open, p.content, styles.Styles{
-		Background: colSurface, BorderRadius: 16,
-		BoxShadow: properties.BoxShadow{Y: 18, Blur: 48, Color: "#000000e6"},
-	}).Padding(properties.Inset{})
-	return p
 }
 
 // show opens the dialog at page, or where it was left for "".
@@ -87,71 +57,17 @@ func (p *prefsView) sync() {
 	}
 }
 
-func (p *prefsView) content() elements.Element {
-	p.sync()
-	pages := append(append([]string{}, settings.Sections...), shortcutsPage)
-	nav := []elements.Element{elements.Box(styles.Styles{Padding: properties.Inset{Left: 10, Bottom: 10}}, heading(tr("Settings")))}
-	for _, pg := range pages {
-		nav = append(nav, p.navItem(pg))
-	}
-	sidebar := elements.Box(styles.Styles{
-		Width: 200, Height: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 2,
-		Padding: properties.UniformInset(14), Background: "#111113",
-	}, nav...)
-
-	body := elements.Element(p.scroll)
-	var footer []elements.Element
-	switch p.page {
-	case shortcutsPage:
-		body = p.keys.scroll
-		footer = append(footer, p.keys.resetAll)
-	case "Advanced":
-		footer = append(footer, p.folder, p.mpvConf, p.inputConf)
-	default:
-		footer = append(footer, p.reset)
-	}
-	footer = append(footer, elements.Box(styles.Styles{FlexGrow: 1, Width: -1}), p.done)
-	main := elements.Box(styles.Styles{FlexGrow: 1, Width: -1, Height: -1, FlexDirection: properties.FlexDirectionColumn},
-		elements.Box(styles.Styles{FlexGrow: 1, Width: -1, Height: -1, Padding: properties.Inset{Top: 18, Left: 24, Right: 12}}, body),
-		elements.Row(styles.Styles{
-			Width: -1, Gap: 8, Align: properties.AlignCenter, Wrap: properties.WrapNoWrap,
-			Padding: properties.SymmetricInset(20, 14), BorderColor: colBorder,
-		}, footer...),
-	)
-	// As large as comfortable, but never larger than the window.
-	u := p.u
-	w := min(860, int(float32(u.fb.X)/u.scale)-48)
-	h := min(620, int(float32(u.fb.Y)/u.scale)-48)
-	return elements.Row(styles.Styles{Width: properties.Width(max(w, 320)), Height: properties.Height(max(h, 300)), Wrap: properties.WrapNoWrap}, sidebar, main)
-}
-
-func (p *prefsView) navItem(page string) elements.Element {
-	return elements.Keyed("settings-nav", page, func() *elements.Pressable {
-		return elements.NewPressable(func(s elements.PressState) elements.Element {
-			bg, fg := "", colMuted
-			switch {
-			case p.page == page:
-				bg, fg = colSurface3, colText
-			case s.Hovered:
-				bg, fg = colSurface2, colText
-			}
-			return elements.Box(styles.Styles{Width: -1, Background: bg, BorderRadius: 8, Padding: properties.SymmetricInset(10, 8)},
-				elements.Text(tr(page), styles.Styles{Color: fg, FontSize: 13, FontWeight: properties.FontWeightMedium}))
-		}).Label(tr(page)).OnClick(func(elements.ClickEvent) {
-			p.page = page
-			p.keys.capture = ""
-		})
-	})
-}
-
-// pageContent is the current section's settings.
-func (p *prefsView) pageContent() elements.Element {
-	var rows []elements.Element
+func (p *prefsView) initControls(a *App) {
 	for i := range settings.Defs {
 		d := &settings.Defs[i]
-		if d.Section == p.page {
-			rows = append(rows, p.controls[d.Key].row(p.u.a.settings.Get(d.Key)))
-		}
+		p.controls[d.Key] = newPrefControl(a, d, d.Options)
 	}
-	return elements.Box(styles.Styles{Width: -1, FlexDirection: properties.FlexDirectionColumn, Gap: 4, Padding: properties.Inset{Right: 12, Bottom: 12}}, rows...)
+}
+
+func (a *App) resetPreferences() {
+	a.settings.Reset()
+	for i := range settings.Defs {
+		a.applySetting(settings.Defs[i].Key)
+	}
+	a.toast(tr("Settings reset to their defaults"))
 }

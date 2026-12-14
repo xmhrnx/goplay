@@ -1,0 +1,12 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/components/iconbutton"
+	"github.com/xmhrnx/giode/v2/ui/components/tooltip"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func barTip(btn *iconbutton.Button, text string) *tooltip.Tooltip {
+	return <Tooltip props={btn, text} style={{Background: theme.Surface2, Color: theme.Text, FontSize: 12}} />
+}

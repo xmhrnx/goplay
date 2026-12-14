@@ -1,0 +1,23 @@
+package app
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/actions"
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+func (e *shortcutEditor) row(act *actions.Action) elements.Element {
+	return <row style={{Width: -1, Gap: 6, Align: properties.AlignCenter, Wrap: properties.WrapNoWrap, Padding: properties.SymmetricInset(0, 5)}}>
+		       <box style={{FlexGrow: 1, Width: -1}}>
+			       <text style={{Color: theme.Text, FontSize: 13}}>{tr(act.Title)}</text>
+		       </box>
+		       {...e.chips(act)}
+		       <visible if={e.u.a.actions.Customized(act.ID)}>
+			       <keyedPressable props={"shortcut-reset", act.ID} content={func(s elements.PressState) elements.Element {
+				       return <text style={{Color: theme.Pick(s.Hovered, theme.Text, theme.Faint), FontSize: 12}}>{tr("Reset")}</text>
+			       }} label={tr("Reset {command}", "command", tr(act.Title))} onClick={func(elements.ClickEvent) { e.reset(act.ID) }} />
+		       </visible>
+	       </row>
+}

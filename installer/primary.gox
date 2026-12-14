@@ -1,0 +1,11 @@
+package main
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+)
+
+func primary(label string, action func()) giode.Element {
+	return <button label={label} style={{Background: "#a7e4ff", Color: "#111527", FontSize: 15, FontWeight: properties.FontWeightSemiBold,
+		       Padding: properties.SymmetricInset(24, 13), BorderRadius: 24}} onClick={action} />
+}

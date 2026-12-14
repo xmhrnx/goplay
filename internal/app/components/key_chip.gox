@@ -1,0 +1,15 @@
+package components
+
+import (
+	"github.com/xmhrnx/giode/v2/ui/elements"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+
+	"github.com/mehran9675/goplay/internal/app/theme"
+)
+
+// KeyChip shows a shortcut like a keycap.
+func KeyChip(text string, highlight bool) elements.Element {
+	return <box style={{Background: theme.Pick(highlight, theme.Highlight, theme.Surface3), BorderRadius: 5, Padding: properties.SymmetricInset(7, 3)}}>
+		       <text style={{Color: theme.Pick(highlight, theme.OnLight, theme.Text), FontSize: 12, FontWeight: properties.FontWeightMedium}}>{text}</text>
+	       </box>
+}

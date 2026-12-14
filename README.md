@@ -93,18 +93,35 @@ Advanced › Open Config Folder).
 
 ## Building
 
-You need Go 1.26+, a C compiler, pkg-config, libmpv's development files and
-the [giode CLI](https://github.com/xmhrnx/giode-cli), which builds and
+You need Go 1.26.6+, a C compiler, pkg-config, libmpv's development files and
+the [giode CLI](https://github.com/xmhrnx/giode/tree/main/cli), which builds and
 packages GoPlay from `giode.toml`:
 
 ```sh
-go install github.com/xmhrnx/giode-cli/cmd/giode@latest
+go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.23-alpha.1
 giode run [file]       # build and run on this computer
 giode build desktop    # this computer's packages, in dist/
 ```
 
-`giode build dmg`, `giode build windows-installer` and `giode build deb rpm`
-make one kind of package.
+Build the standalone installers with Bash and `zip` on the target OS.
+The script packages the native build with a custom Giode setup and removal
+tool. Both tools run as the current user. Windows uses MSYS2.
+
+```sh
+giode build windows && scripts/build-setup.sh windows
+giode build linux && scripts/build-setup.sh linux
+giode build dmg && scripts/build-setup.sh macos  # Finder DMG and setup app
+giode build deb rpm       # Linux distribution packages
+```
+
+On Linux, install libmpv first, then run `chmod +x GoPlay-*-setup.run` and
+launch the downloaded file. Setup installs to `~/.local/opt/goplay`.
+Run `~/.local/opt/goplay/uninstall` to remove it. On Windows, use
+**Settings → Apps → Installed apps**. Re-run setup to update. The flags
+`--install` and `--uninstall` skip the confirmation screen. On macOS, drag
+GoPlay to Applications in the mounted disk image, or unzip `-setup.zip`
+and run GoPlay Setup to install in `~/Applications`. Move the app to the
+Trash to remove it.
 
 ### macOS
 
@@ -151,9 +168,9 @@ packages to it (`.github/workflows/build.yml`):
 
 | | installer | portable |
 |---|---|---|
-| macOS | `.dmg` with GoPlay.app (libmpv inside) | |
+| macOS | `.dmg` and `-setup.zip` with libmpv included | |
 | Windows | `-setup.exe`, for the current user | `.zip`, libmpv and ANGLE next to `GoPlay.exe` |
-| Linux | `.deb` and `.rpm`, using the system's libmpv | `.tar.gz` |
+| Linux | `-setup.run`, `.deb` and `.rpm`, using the system's libmpv | `.tar.gz` |
 
 Each release also gets the Microsoft Store's `.msix` packages and, with the
 Apple secrets set, a signed and notarized `.dmg` and the Mac App Store's
@@ -175,6 +192,10 @@ internal/player/        the mpv core GoPlay drives: state, commands, filters,
                         3D and 360° projection, track names
 internal/app/           the player itself: the window and its frames, commands,
                         opening media, 3D/VR, casting, and the views
+internal/app/components/ reusable Gox controls
+internal/app/overlay/    messages and panels drawn over the video
+internal/app/theme/      palette and dimensions
+internal/app/typography/ platform fonts and on-demand script fallbacks
 internal/actions/       the command registry: titles, shortcuts, the palette
 internal/settings/      the settings table, its mpv mapping and the JSON store
 internal/library/       recent files, folder scanning, natural sorting
@@ -188,7 +209,8 @@ Giode interface over it. Video stays on the GPU. On Windows the context is
 OpenGL ES through ANGLE, so hardware-decoded D3D11 frames are shared without
 copies; on macOS it's OpenGL, and on Linux OpenGL ES through EGL. The underlay
 needs Giode's patched Gio, which `giode build` and `giode run` build against;
-a plain `go build` compiles, but the window won't open.
+plain Go commands skip the `.gox` views. Use `giode fmt -w .` to format views
+and `giode test -vet=all ./...` to compile and vet them with the Go packages.
 
 **Efficiency.** Nothing runs unless something changed. A frame is drawn
 when mpv has a new picture (its render callback), its events change what's
@@ -201,9 +223,22 @@ FFmpeg and the graphics driver.
 
 ## Testing
 
+Keep each view component in its own `.gox` file. Put event handlers and
+styles on opening tags. Use `<visible>` for conditional layout and keep
+state transitions in the matching Go files. The Giode CLI compiles
+these files in a temporary overlay. Commit the source views and run
+`giode fmt -check .` before submitting changes.
+
+On Linux with software OpenGL, if playback advances but the picture stays
+black, try `profile=fast` in a temporary GoPlay `mpv.conf`. This reduces
+the rendering work and changes scaling quality. For headless tests without
+an audio device, add `ao=null` to that temporary configuration.
+
+Generate the test fixtures and run the full suite with the following commands.
+
 ```sh
 scripts/test-media.sh /tmp/media      # small test videos, made with FFmpeg
-GOPLAY_TEST_MEDIA=/tmp/media/chapters.mkv GOPLAY_TEST_MEDIA_DIR=/tmp/media go test ./...
+GOPLAY_TEST_MEDIA=/tmp/media/chapters.mkv GOPLAY_TEST_MEDIA_DIR=/tmp/media giode test -vet=all ./...
 ```
 
 Without those variables, the tests that need real media and libmpv are
