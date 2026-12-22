@@ -49,6 +49,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.REF }}
+      - name: Embed release tag for automatic updates
+        shell: bash
+        env:
+          UPDATE_TAG: ${{ env.TAG }}
+        run: printf '%s\n' "$UPDATE_TAG" > internal/selfupdate/release.txt
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -174,6 +179,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.REF }}
+      - name: Embed release tag for automatic updates
+        shell: bash
+        env:
+          UPDATE_TAG: ${{ env.TAG }}
+        run: printf '%s\n' "$UPDATE_TAG" > internal/selfupdate/release.txt
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -234,6 +244,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.REF }}
+      - name: Embed release tag for automatic updates
+        shell: bash
+        env:
+          UPDATE_TAG: ${{ env.TAG }}
+        run: printf '%s\n' "$UPDATE_TAG" > internal/selfupdate/release.txt
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod

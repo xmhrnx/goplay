@@ -4,6 +4,7 @@ package main
 import (
 	_ "embed"
 	"fmt"
+	"github.com/mehran9675/goplay/internal/selfupdate"
 	"log"
 	"os"
 	"runtime/debug"
@@ -65,6 +66,7 @@ parsed:
 	if err != nil {
 		fatal(err)
 	}
+	defer selfupdate.Config().Start().Stop()
 	if err := a.Run(); err != nil {
 		fatal(err)
 	}
