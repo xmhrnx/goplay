@@ -16,6 +16,7 @@
 package app
 
 import (
+	"github.com/mehran9675/goplay/internal/selfupdate"
 	"image"
 	"runtime"
 	"runtime/debug"
@@ -183,5 +184,5 @@ func New(files, commands []string, icon []byte) (*App, error) {
 // Run shows the window and runs until it closes; the process ends
 // with it.
 func (a *App) Run() error {
-	return a.g.Run(func() giode.Element { return elements.Raw(a.frame) })
+	return selfupdate.Updates.Run(a.g, func() giode.Element { return elements.Raw(a.frame) })
 }
