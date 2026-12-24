@@ -31,6 +31,8 @@ func (p *Player) MediaInfo() [][2]string {
 	}
 	add("Pixel format", get("video-params/pixelformat"))
 	add("Color", strings.Trim(get("video-params/colormatrix")+" "+get("video-params/primaries")+" "+get("video-params/gamma"), " "))
+	peak, _ := p.h.Double("video-params/sig-peak")
+	add("HDR", hdrFormat(get("video-params/gamma"), get("video-params/colormatrix"), peak))
 	if fps, ok := p.h.Double("container-fps"); ok {
 		add("Frame rate", fmt.Sprintf("%.3f fps", fps))
 	}
@@ -60,4 +62,27 @@ func (p *Player) MediaInfo() [][2]string {
 	}
 	add("Video filters", get("vf"))
 	return out
+}
+
+// sdrWhite is the brightness, in nits, that mpv's signal peak of 1 stands for.
+const sdrWhite = 203
+
+// hdrFormat describes an HDR picture from mpv's transfer curve, color
+// matrix and signal peak: "HDR10 (PQ), 1000 nits". It's "" for SDR.
+func hdrFormat(gamma, matrix string, peak float64) string {
+	var name string
+	switch {
+	case matrix == "dolbyvision":
+		name = "Dolby Vision"
+	case gamma == "pq":
+		name = "HDR10 (PQ)"
+	case gamma == "hlg":
+		name = "HLG"
+	default:
+		return ""
+	}
+	if peak > 0 {
+		name += fmt.Sprintf(", %.0f nits", peak*sdrWhite)
+	}
+	return name
 }

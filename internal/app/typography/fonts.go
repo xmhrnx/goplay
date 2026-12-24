@@ -7,7 +7,6 @@ import (
 
 	"gioui.org/font"
 	"gioui.org/font/gofont"
-	"gioui.org/font/opentype"
 	"github.com/xmhrnx/giode/v2/ui/fonts"
 
 	notofonts "github.com/mehran9675/goplay/fonts"
@@ -26,16 +25,26 @@ const uiFamily = "GoPlay UI"
 const nastaliq = "NotoNastaliqUrdu-Regular"
 
 // Collection is owned by the UI thread. Most sessions only need the
-// platform and Go fonts. Parsing every Noto face retains tens of MiB.
+// platform and Go fonts. Parsing every Noto face retains tens of MiB, so
+// each is parsed when text first needs it.
 type Collection struct {
-	ui, scripts []font.FontFace
-	lang        string
-	loaded      bool
+	ui    []font.FontFace
+	names []font.FontFace // see languageNames
+	lang  string
+	// files are the embedded fonts, in fallback order; loaded has the
+	// parsed ones.
+	files  []string
+	loaded map[string][]font.FontFace
 }
 
 // New installs the fonts needed for the initial locale.
 func New(locale string) *Collection {
-	f := &Collection{ui: platformFonts()}
+	f := &Collection{
+		ui:     platformFonts(),
+		names:  languageNames(),
+		files:  allFiles(),
+		loaded: map[string][]font.FontFace{},
+	}
 	f.SetLocale(locale)
 	return f
 }
@@ -44,11 +53,9 @@ func New(locale string) *Collection {
 func (f *Collection) SetLocale(locale string) {
 	lang, _, _ := strings.Cut(strings.ReplaceAll(locale, "_", "-"), "-")
 	f.lang = strings.ToLower(lang)
-	switch f.lang {
-	case "ar", "bn", "fa", "gu", "he", "hi", "hy", "ja", "ka", "kn", "ko", "ml", "mr", "pa", "ta", "te", "th", "ur", "zh":
-		if !f.loaded {
-			f.LoadScripts()
-			return
+	for i := range scripts {
+		if slices.Contains(scripts[i].langs, f.lang) {
+			f.need(scripts[i].files)
 		}
 	}
 	f.register()
@@ -56,78 +63,46 @@ func (f *Collection) SetLocale(locale string) {
 
 // ForText handles titles and paths independently of the UI language.
 func (f *Collection) ForText(values ...string) {
-	if f.loaded {
-		return
-	}
+	changed := false
 	for _, s := range values {
 		for _, r := range s {
-			// The Go fonts cover Latin, Greek and Cyrillic. Ignore punctuation,
-			// currency and symbols such as the playback controls' minus sign.
-			if r >= 0x0530 && r < 0x1e00 || r >= 0x2e80 && r <= 0xffef {
-				f.LoadScripts()
-				return
+			if files := filesFor(r); files != nil && f.need(files) {
+				changed = true
 			}
 		}
 	}
+	if changed {
+		f.register()
+	}
 }
 
-// LoadScripts prepares views that can contain arbitrary user input or
-// every language name. Keep the parsed faces across language changes.
-func (f *Collection) LoadScripts() {
-	if f.loaded {
-		return
+// need parses the fonts not loaded yet, and reports whether there were
+// any.
+func (f *Collection) need(files []string) bool {
+	parsed := false
+	for _, name := range files {
+		if _, ok := f.loaded[name]; !ok {
+			f.loaded[name] = parseFont(notofonts.FS, name)
+			parsed = true
+		}
 	}
-	f.scripts = scriptFonts()
-	f.loaded = true
-	f.register()
+	return parsed
 }
 
 func (f *Collection) register() {
-	scripts := slices.Clone(f.scripts)
-	if f.lang != "ur" {
-		slices.SortStableFunc(scripts, func(a, b font.FontFace) int {
-			return boolInt(a.Font.Typeface == nastaliq) - boolInt(b.Font.Typeface == nastaliq)
-		})
+	var fallbacks, last []font.FontFace
+	for _, name := range f.files {
+		if name == nastaliq && f.lang != "ur" {
+			last = f.loaded[name]
+			continue
+		}
+		fallbacks = append(fallbacks, f.loaded[name]...)
 	}
-	fallback := gofont.Regular()
+	base := gofont.Regular()
 	if len(f.ui) == 0 {
-		fallback = gofont.Collection()
+		base = gofont.Collection()
 	}
-	faces := slices.Concat(f.ui, fallback, scripts)
 	fonts.SetDefaultFont(uiFamily)
-	fonts.Register(faces)
-}
-
-func boolInt(b bool) int {
-	if b {
-		return 1
-	}
-	return 0
-}
-
-// scriptFonts loads the embedded Noto fonts, which text falls back to
-// for scripts the UI font lacks (Bengali, Thai, CJK, ...).
-func scriptFonts() []font.FontFace {
-	files, err := notofonts.FS.ReadDir(".")
-	if err != nil {
-		return nil
-	}
-	var faces []font.FontFace
-	for _, file := range files {
-		data, err := notofonts.FS.ReadFile(file.Name())
-		if err != nil {
-			continue
-		}
-		fs, err := opentype.ParseCollection(data)
-		if err != nil {
-			continue
-		}
-		for _, f := range fs {
-			// Each needs a family of its own: Gio keys faces by their
-			// description, so one sharing the UI font's would replace it.
-			f.Font.Typeface = font.Typeface(strings.TrimSuffix(file.Name(), ".ttf"))
-			faces = append(faces, f)
-		}
-	}
-	return faces
+	// The names go last, so a full font that's loaded draws all of a text.
+	fonts.Register(slices.Concat(f.ui, base, fallbacks, last, f.names))
 }

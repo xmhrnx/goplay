@@ -10,6 +10,7 @@ import (
 )
 
 func (n *netMedia) serverRow(s *cast.MediaServer) elements.Element {
+	n.u.a.fonts.ForText(s.Name, s.Model)
 	return <keyedPressable props={"net-server", s.ID} content={func(ps elements.PressState) elements.Element {
 		       return <row style={{
 			              Width: -1, Gap: 12, Align: properties.AlignCenter, Padding: properties.SymmetricInset(12, 10),

@@ -20,6 +20,7 @@ func (a *App) audioDevices() []settings.Option {
 		if label == "" {
 			label = d.Name
 		}
+		a.fonts.ForText(label)
 		out = append(out, settings.Option{Label: label, Value: d.Name})
 	}
 	return out

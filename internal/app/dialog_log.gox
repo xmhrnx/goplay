@@ -17,6 +17,7 @@ func newLogDialog(u *ui) *logDialog {
 	closeLog := <components.SecondaryButton label={tr("Close")} fn={func() { d.open = false }} />
 	listCount := func() int { return len(d.lines) }
 	d.list = <VirtualList count={listCount} itemHeight={20} item={listRow(listCount, func(i int) elements.Element {
+		         a.fonts.ForText(d.lines[i])
 		         return <text style={{Color: theme.Muted, FontSize: 11, MaxLines: 1, TextOverflow: properties.TextOverflowEllipsis}}>{d.lines[i]}</text>
 	         })} style={listStyles()} />
 	d.dlg = <Dialog open={&d.open} content={func() elements.Element {

@@ -11,11 +11,7 @@ import (
 // time.
 func (u *ui) beginFrame(fb image.Point, scale float32) {
 	u.fb, u.scale = fb, scale
-	// Inputs, the language picker and device lists can show any script.
-	d := u.dialogs
-	if d.settings.open || d.url.open || d.net.open || d.cast.open || d.log.open || d.palette.open {
-		u.a.fonts.LoadScripts()
-	}
+	u.a.fonts.ForText(u.dialogs.typed()...)
 	st := &u.a.player.State
 	u.a.fonts.ForText(st.Title, st.Path, u.osdText)
 

@@ -10,8 +10,8 @@ import (
 
 // row is entry i of the folder: a folder to open or a file to play.
 func (n *netMedia) row(i int) elements.Element {
-
 	e := n.entries[i]
+	n.u.a.fonts.ForText(e.Title, e.Artist, e.Album)
 	return <keyedPressable props={"net-entry", n.server.ID+"\x00"+e.ID} content={func(ps elements.PressState) elements.Element {
 		       icon, sub := entryDetails(e)
 		       return <row style={{

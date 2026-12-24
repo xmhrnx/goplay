@@ -14,6 +14,9 @@ import (
 	"fmt"
 	"math"
 	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/mehran9675/goplay/internal/mpv"
@@ -101,6 +104,22 @@ var baseOptions = []Option{
 	{"load-context-menu", "no"},
 }
 
+// maxDecoderThreads limits decoding on the CPU. FFmpeg decodes a frame
+// per thread, each holding its own pictures: at 4K 10-bit that's about
+// 35 MB a thread, and mpv starts one per core, up to 16 (1,030 MB in
+// all, against 670 MB with 6). Six cores decode 4K HEVC at about 100
+// frames a second. Set vd-lavc-threads in mpv.conf for more.
+const maxDecoderThreads = 6
+
+// decoderOptions limit the decoder threads on a computer with cpus
+// cores. mpv's own choice stands where it's no more than the limit.
+func decoderOptions(cpus int) []Option {
+	if cpus <= maxDecoderThreads {
+		return nil
+	}
+	return []Option{{"vd-lavc-threads", strconv.Itoa(maxDecoderThreads)}}
+}
+
 // New creates and starts the mpv core.
 func New(cfg Config) (*Player, error) {
 	h, err := mpv.Create()
@@ -114,7 +133,7 @@ func New(cfg Config) (*Player, error) {
 	p.State.Chapter = -1
 	p.State.PlaylistPos = -1
 
-	base := append(append([]Option(nil), baseOptions...), platformOptions...)
+	base := slices.Concat(baseOptions, platformOptions, decoderOptions(runtime.NumCPU()))
 	if pics := picturesDir(); pics != "" {
 		base = append(base, Option{"screenshot-dir", pics})
 	}

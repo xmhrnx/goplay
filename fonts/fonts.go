@@ -15,3 +15,9 @@ import "embed"
 //
 //go:embed *.ttf
 var FS embed.FS
+
+// Names holds the same fonts cut down to the languages' names in their
+// own scripts, for the list in Settings (scripts/language-fonts.py).
+//
+//go:embed names/*.ttf
+var Names embed.FS

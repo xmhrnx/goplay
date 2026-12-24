@@ -54,8 +54,11 @@ Website: [xmhrnx.github.io/goplay](https://xmhrnx.github.io/goplay/).
 - Subtitle size, position, color, outline, background box, delay and text
   encoding; preferred audio and subtitle languages.
 - Fit, fill or stretch; aspect ratio, zoom, rotation, mirroring;
-  deinterlacing, debanding, smooth motion, HDR tone mapping, color
-  adjustments, display color profile.
+  deinterlacing, debanding, smooth motion, color adjustments, display
+  color profile.
+- HDR10 and HLG video, tone mapped to the display's
+  brightness, by the file's values or each scene's own. The window itself is
+  standard range, so HDR isn't passed through to an HDR display.
 - Equalizer presets, loudness normalization, night mode (dynamic range
   compression), audio delay, output device, exclusive mode, surround
   passthrough.
@@ -220,6 +223,11 @@ paused or idle player uses no CPU, and during playback frames are drawn at
 the video's rate. Playing a 1080p H.264 file on Windows uses about 2.7% of one
 CPU core and 127 MB of private memory (70 MB idle), nearly all of it mpv,
 FFmpeg and the graphics driver.
+
+Decoding 4K on the CPU takes the most memory, about 35 MB per decoder thread
+in 10-bit, so GoPlay uses at most 6 threads; `vd-lavc-threads` in `mpv.conf`
+changes that. The fallback fonts for other scripts are parsed one by one, when
+text needs them.
 
 ## Testing
 

@@ -79,3 +79,27 @@ func (d *dialogs) closeTop() bool {
 	}
 	return false
 }
+
+// typed is the text in the open dialogs' fields, which can be in any
+// script.
+func (d *dialogs) typed() []string {
+	var out []string
+	if d.url.open {
+		out = append(out, d.url.input.Text())
+	}
+	if d.palette.open {
+		out = append(out, d.palette.input.Text())
+	}
+	if d.net.open {
+		out = append(out, d.net.addrInput.Text())
+		out = append(out, d.net.silent...)
+	}
+	if d.settings.open {
+		for _, c := range d.settings.controls {
+			if c.txt != nil {
+				out = append(out, c.txt.Text())
+			}
+		}
+	}
+	return out
+}

@@ -134,6 +134,24 @@ var Defs = []Def{
 			{"Clip", "clip"},
 		},
 	},
+	{
+		Key: "hdr_peak", Section: "Video", Label: "Display brightness for HDR", Kind: Choice, Default: "auto", MPV: "target-peak",
+		Help: "HDR highlights are fitted to this. On a bright display, a higher value keeps more detail in them.",
+		Options: []Option{
+			{"Automatic", "auto"},
+			{"100 nits", "100"},
+			{"203 nits", "203"},
+			{"300 nits", "300"},
+			{"400 nits", "400"},
+			{"600 nits", "600"},
+			{"1000 nits", "1000"},
+		},
+	},
+	{
+		Key: "hdr_dynamic", Section: "Video", Label: "Dynamic HDR tone mapping", Kind: Choice, Default: "auto", MPV: "hdr-compute-peak",
+		Help:    "Measures each scene's brightness rather than relying on the file's.",
+		Options: []Option{{"Automatic", "auto"}, {"On", Yes}, {"Off", No}},
+	},
 	{Key: "icc", Section: "Video", Label: "Use the display's color profile", Kind: Toggle, Default: No, MPV: "icc-profile-auto"},
 	{
 		Key: "dither", Section: "Video", Label: "Dither", Kind: Toggle, Default: No,
