@@ -163,7 +163,6 @@ func New(files, commands []string, icon []byte) (*App, error) {
 				}
 			}
 		},
-		OnReady:             a.keepSystemTitleBar,
 		OnWindowStateChange: a.windowStateChanged,
 		OnShutdown:          a.shutdown,
 	})

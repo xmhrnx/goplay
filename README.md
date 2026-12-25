@@ -103,7 +103,7 @@ the [giode CLI](https://github.com/xmhrnx/giode/tree/main/cli), which builds and
 packages GoPlay from `giode.toml`:
 
 ```sh
-go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.37-alpha.1
+go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.38-alpha.1
 giode run [file]       # build and run on this computer
 giode build desktop    # this computer's packages, in dist/
 ```

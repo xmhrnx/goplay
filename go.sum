@@ -54,8 +54,8 @@ github.com/xmhrnx/giode/autoupdate v0.0.0-20261224221919-4a6220df63a5 h1:aJPll9g
 github.com/xmhrnx/giode/autoupdate v0.0.0-20261224221919-4a6220df63a5/go.mod h1:46yxfz8iuWjEBjSQmcAesZ0daehd9GUojoNSdgZrI+o=
 github.com/xmhrnx/giode/autoupdate/controls v0.0.0-20261224222026-39c5c9ea667e h1:UUy9gZJORWaLrfCgw1P1LBzGR92WTb/WW03sMVIDhNk=
 github.com/xmhrnx/giode/autoupdate/controls v0.0.0-20261224222026-39c5c9ea667e/go.mod h1:/U73IvLRB6qekHnyRUBfrI9Ik+QBvuIb3YCUbPOxP+0=
-github.com/xmhrnx/giode/v2 v2.0.37-alpha.1 h1:kMoS2CQJHt88rNTEvBmXUCL11OXLSj7gWY0Eakff9JY=
-github.com/xmhrnx/giode/v2 v2.0.37-alpha.1/go.mod h1:tU1a+bM7vbOfxcJq9x/ajtIhBwDJ5h+mo6Ie2cD9eIQ=
+github.com/xmhrnx/giode/v2 v2.0.38-alpha.1 h1:Flsy1lVmpRXgYKr49ej9AZkDvxSCwUhVnBwwgbHBFgA=
+github.com/xmhrnx/giode/v2 v2.0.38-alpha.1/go.mod h1:tU1a+bM7vbOfxcJq9x/ajtIhBwDJ5h+mo6Ie2cD9eIQ=
 github.com/yuin/goldmark v1.7.17 h1:p36OVWwRb246iHxA/U4p8OPEpOTESm4n+g+8t0EE5uA=
 github.com/yuin/goldmark v1.7.17/go.mod h1:ip/1k0VRfGynBgxOz0yCqHrbZXhcjxyuS66Brc7iBKg=
 go.uber.org/goleak v1.3.0 h1:2K3zAYmnTNqV73imy9J1T3WC+gmCePx2hEGkimedGto=

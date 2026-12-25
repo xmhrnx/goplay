@@ -7,7 +7,7 @@ require (
 	github.com/ncruces/zenity v0.10.15
 	github.com/xmhrnx/giode/autoupdate v0.0.0-20261224221919-4a6220df63a5
 	github.com/xmhrnx/giode/autoupdate/controls v0.0.0-20261224222026-39c5c9ea667e
-	github.com/xmhrnx/giode/v2 v2.0.37-alpha.1
+	github.com/xmhrnx/giode/v2 v2.0.38-alpha.1
 	golang.org/x/net v0.64.0
 	golang.org/x/sys v0.50.0
 )
