@@ -34,7 +34,7 @@ func install(dir string, archive payload, report func(float32)) error {
 	_, err = os.Lstat(dir)
 	update := err == nil
 	if update {
-		if err = managed(dir); err != nil {
+		if err = replaceable(dir); err != nil {
 			return err
 		}
 		if err = checkClosed(dir); err != nil {

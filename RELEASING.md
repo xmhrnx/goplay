@@ -17,7 +17,7 @@ store steps follow `giode ci`'s, with the same secret names.
 | GitHub, Windows | `-setup.exe` installers and portable `.zip`s, x64 and ARM64 | nothing; a code signing certificate would stop SmartScreen warnings (not set up) |
 | GitHub, macOS | `.dmg` and `-setup.zip` (Apple silicon) | a Developer ID certificate, or macOS refuses to open it; the notary secrets to notarize it |
 | Mac App Store | `GoPlay-<version>-macos-arm64-appstore.pkg`, to upload with Transporter | an Apple Developer account, the store certificates and profile |
-| Microsoft Store | `GoPlay-<version>-windows-amd64.msix` and `-arm64.msix`, to upload in Partner Center | a Partner Center account and the reserved name |
+| Microsoft Store | `GoPlay-<version>-windows-amd64-appstore.msix` and `-arm64-appstore.msix`, to upload in Partner Center | a Partner Center account and the reserved name |
 
 Not in a store:
 
@@ -43,6 +43,8 @@ rest of the release still builds (unsigned DMG and setup app, no `.pkg`).
 | `MACOS_PROFILE_BASE64` | The Mac App Store provisioning profile (`.provisionprofile`) |
 
 The Microsoft Store signs the `.msix` itself, so Windows needs no secret.
+The release's copy is unsigned: Windows can't install it, it's for Partner
+Center alone.
 
 ## Mac App Store
 
@@ -108,7 +110,7 @@ them to it.
    - **Package/Properties/PublisherDisplayName** → `publisher_display_name`
      under `[windows.msix]` (`Mehran Zahiroddini`).
 4. Commit and publish a release. Upload both
-   `GoPlay-<version>-windows-amd64.msix` and `-arm64.msix` in one submission.
+   `GoPlay-<version>-windows-amd64-appstore.msix` and `-arm64-appstore.msix` in one submission.
 5. When the submission asks why GoPlay uses the `runFullTrust` capability:
    GoPlay is a desktop video player that loads libmpv and its codecs, opens
    any file the user chooses, and runs a local HTTP server so TVs on the home

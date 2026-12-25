@@ -53,6 +53,29 @@ func managed(dir string) error {
 	return nil
 }
 
+// replaceable checks that setup can put a new version in dir's place: over
+// its own installation, one by the setup used until 1.0.9, which kept no
+// inventory, or what an uninstall left. Without an inventory only the kinds
+// of files GoPlay installs may be there.
+func replaceable(dir string) error {
+	if _, err := os.Lstat(filepath.Join(dir, manifest)); !errors.Is(err, os.ErrNotExist) {
+		return managed(dir)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	for _, e := range entries {
+		name := strings.ToLower(e.Name())
+		known := name == strings.ToLower(player) || name == strings.ToLower(remover) || name == "installer-options.json" ||
+			slices.Contains([]string{".exe", ".dll", ".ico"}, filepath.Ext(name))
+		if !known || !e.Type().IsRegular() {
+			return fmt.Errorf("%s holds %q, which isn't GoPlay's. Move it out of the folder and try again", dir, e.Name())
+		}
+	}
+	return nil
+}
+
 func extract(dir string, data payload, report func(float32)) error {
 	archive, err := zip.NewReader(data, data.size)
 	if err != nil {

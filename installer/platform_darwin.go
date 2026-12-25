@@ -61,6 +61,8 @@ func managed(dir string) error {
 }
 
 // Finder handles registration and macOS can replace a running bundle.
+func replaceable(dir string) error { return managed(dir) }
+
 func checkClosed(string) error { return nil }
 func register(string) error    { return nil }
 func unregister(string) error  { return nil }

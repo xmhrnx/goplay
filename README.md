@@ -197,7 +197,8 @@ packages to it (`.github/workflows/build.yml`):
 | Windows | `-setup.exe`, for the current user | `.zip`, libmpv and ANGLE next to `GoPlay.exe` |
 | Linux | `-setup.run`, `.deb` and `.rpm`, using the system's libmpv | `.tar.gz` |
 
-Each release also gets the Microsoft Store's `.msix` packages and, with the
+Each release also gets the Microsoft Store's `-appstore.msix` packages
+(unsigned, for uploading there: Windows can't install them) and, with the
 Apple secrets set, a signed and notarized `.dmg` and the Mac App Store's
 `.pkg`. [RELEASING.md](RELEASING.md) covers the secrets and the stores.
 

@@ -4,7 +4,7 @@
 #   macOS    GoPlay-<version>-macos-<arch>.dmg, -setup.zip, and the Mac App Store
 #            package as GoPlay-<version>-macos-<arch>-appstore.pkg when built
 #   Windows  GoPlay-<version>-windows-<arch>-setup.exe, the Microsoft
-#            Store package as GoPlay-<version>-windows-<arch>.msix, and the
+#            Store package, unsigned, as GoPlay-<version>-windows-<arch>-appstore.msix, and the
 #            program with its DLLs as GoPlay-<version>-windows-<arch>.zip
 #   Linux    the standalone -setup.run, the .deb and .rpm as built, and the program with its files as
 #            GoPlay-<version>-linux-<arch>.tar.gz
@@ -32,7 +32,7 @@ macos)
 	;;
 windows)
 	cp dist/windows/GoPlay-setup.exe "out/$name-setup.exe"
-	cp dist/windows/*.msix "out/$name.msix"
+	cp dist/windows/*.msix "out/$name-appstore.msix"
 	mkdir -p "out/$name"
 	cp dist/windows/*.exe dist/windows/*.dll "out/$name/"
 	rm -f "out/$name/"*-setup.exe

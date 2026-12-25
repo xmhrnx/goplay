@@ -64,3 +64,43 @@ func TestProtectOtherFiles(t *testing.T) {
 		t.Fatal("unexpected file change", err)
 	}
 }
+
+// Until 1.0.9 another setup installed to the same folder, without an
+// inventory, and an uninstall cut short leaves the remover behind.
+func TestReplaceOlderSetup(t *testing.T) {
+	data := testArchive(t, map[string]string{player: "player", remover: "remove"})
+	for name, c := range map[string]struct {
+		files []string
+		ok    bool
+	}{
+		"older setup":  {[]string{"GoPlay.exe", "Uninstall.exe", "libmpv-2.dll", "installer-options.json"}, true},
+		"remains":      {[]string{remover}, true},
+		"empty":        {nil, true},
+		"foreign file": {[]string{"GoPlay.exe", "Uninstall.exe", "notes.txt"}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			for _, f := range c.files {
+				if err := os.WriteFile(filepath.Join(dir, f), []byte("old"), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			err := replaceable(dir)
+			if (err == nil) != c.ok {
+				t.Fatalf("replaceable: %v", err)
+			}
+			if uninstall(dir) == nil {
+				t.Error("removed a folder without an inventory")
+			}
+			if c.ok {
+				return
+			}
+			if install(dir, data, func(float32) {}) == nil {
+				t.Error("replaced a foreign file")
+			}
+			if _, err := os.Stat(filepath.Join(dir, "notes.txt")); err != nil {
+				t.Error(err)
+			}
+		})
+	}
+}

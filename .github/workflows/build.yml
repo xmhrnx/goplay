@@ -311,10 +311,14 @@ jobs:
         run: |
           $dir = Join-Path $env:LOCALAPPDATA 'Programs/GoPlay'
           if (Test-Path $dir) { throw "GoPlay is already installed" }
+          # Over what the setup until 1.0.9 left: no inventory of its files.
+          New-Item -ItemType Directory $dir | Out-Null
+          foreach ($old in 'GoPlay.exe', 'Uninstall.exe', 'libmpv-2.dll') { Set-Content "$dir/$old" 'old' }
           $exe = (Resolve-Path dist/windows/GoPlay-setup.exe).Path
           foreach ($action in '--install', '--uninstall') {
             $process = Start-Process $exe -ArgumentList $action -PassThru -Wait
             if ($process.ExitCode -ne 0) { throw "Setup failed during $action" }
+            if ($action -eq '--install' -and (Get-Item "$dir/GoPlay.exe").Length -lt 1MB) { throw "The old version is still there" }
             if ((Test-Path "$dir/GoPlay.exe") -ne ($action -eq '--install')) {
               throw "Unexpected installation state after $action"
             }

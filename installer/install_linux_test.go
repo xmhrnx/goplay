@@ -24,6 +24,10 @@ func TestLifecycle(t *testing.T) {
 	}
 	const first = "#!/bin/sh\necho 1\n"
 	const second = "#!/bin/sh\necho 2\n"
+	// What an uninstall cut short leaves is no obstacle.
+	if err := errors.Join(os.MkdirAll(dir, 0700), os.WriteFile(filepath.Join(dir, remover), nil, 0700)); err != nil {
+		t.Fatal(err)
+	}
 	for _, app := range []string{first, second} {
 		if err := run(app); err != nil {
 			t.Fatal(err)

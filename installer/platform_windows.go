@@ -145,6 +145,9 @@ func removeInstalledFiles(dir string) error {
 // shortcuts or removing any files, including the installation inventory.
 func checkClosed(dir string) error {
 	f, err := os.OpenFile(filepath.Join(dir, player), os.O_WRONLY, 0)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
 	if err != nil {
 		return fmt.Errorf("close GoPlay and try again: %w", err)
 	}
