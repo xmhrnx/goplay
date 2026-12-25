@@ -136,6 +136,14 @@ xcode-select --install
 brew install go mpv pkg-config
 ```
 
+mpv needs libarchive, which Homebrew installs outside the folders
+`pkg-config` looks in. Tell it where, in the terminal that builds GoPlay or in
+`~/.zshrc`:
+
+```sh
+export PKG_CONFIG_PATH="$(for f in libarchive $(brew deps libarchive); do printf '%s:' "$(brew --prefix)/opt/$f/lib/pkgconfig"; done)$PKG_CONFIG_PATH"
+```
+
 ### Linux
 
 ```sh
