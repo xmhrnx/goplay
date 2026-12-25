@@ -56,3 +56,14 @@ func TestSurfaceOutput(t *testing.T) {
 		}
 	}
 }
+
+func TestPeakMoved(t *testing.T) {
+	for _, c := range []struct {
+		from, to float64
+		want     bool
+	}{{500, 500, false}, {500, 540, false}, {500, 460, false}, {500, 600, true}, {500, 300, true}} {
+		if got := peakMoved(c.from, c.to); got != c.want {
+			t.Errorf("%v to %v: %v", c.from, c.to, got)
+		}
+	}
+}

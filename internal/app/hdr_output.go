@@ -50,6 +50,10 @@ type hdrOutput struct {
 	failed bool
 	// waits counts the calls of limitWait: only the last one's holds.
 	waits int
+	// peak is what mpv was last told, and moves counts the display's
+	// changes since: only the last one's wait to settle holds.
+	peak  float64
+	moves int
 }
 
 // How long playback waits: for a file's first picture, for the other
@@ -60,6 +64,10 @@ const (
 	maxSurfaceWait = time.Second
 	maxPictureWait = 1500 * time.Millisecond
 )
+
+// settleTime is how long a display's brightness has to stay the same for
+// mpv to be told.
+const settleTime = 500 * time.Millisecond
 
 // switchFrames is how many frames a surface asked for gets to appear in,
 // before the window is taken to keep the one it has: the frame being
@@ -194,14 +202,48 @@ func (a *App) updateSurface() {
 // display. switched ends a change asked for, whether or not it came.
 func (a *App) surfaceDrawn(s surface, switched bool) {
 	h := &a.hdr
+	was := h.surface
 	h.surface = s
-	a.applyOutput()
+	if s.hdr && was.hdr && !switched {
+		a.settleOutput()
+	} else {
+		a.applyOutput()
+	}
 	if switched {
 		a.player.RestoreVideo()
 		a.limitWait(maxPictureWait)
 	}
 	a.updateHDR()
 	a.dirty = true
+}
+
+// settleOutput follows a display's brightness once it has stopped moving.
+// mpv sets up its renderer anew for another peak, shaders and textures: at
+// every step of a brightness key that makes the video stutter. Until then
+// highlights are only cut off, or a little darker than they could be.
+func (a *App) settleOutput() {
+	h := &a.hdr
+	h.moves++
+	n := h.moves
+	time.AfterFunc(settleTime, func() {
+		a.Post(func() {
+			if h.moves == n && h.surface.hdr && peakMoved(h.peak, a.outputPeak()) {
+				a.applyOutput()
+			}
+		})
+	})
+}
+
+// peakMoved reports whether the peak changed enough to be seen.
+func peakMoved(from, to float64) bool { return math.Abs(from-to) > 0.1*max(from, to) }
+
+// outputPeak is the highest brightness for mpv to draw on an HDR surface.
+func (a *App) outputPeak() float64 {
+	if v := a.settings.Float(settings.KeyHDRPeak); v > 0 {
+		return v
+	}
+	_, peak := a.hdr.surface.output(runtime.GOOS)
+	return peak
 }
 
 // applyOutput makes mpv's picture suit the surface.
@@ -212,11 +254,8 @@ func (a *App) applyOutput() {
 		a.hdrReady.Store(false)
 		return
 	}
-	_, peak := s.output(runtime.GOOS)
-	if v := a.settings.Float(settings.KeyHDRPeak); v > 0 {
-		peak = v
-	}
-	a.player.SetHDROutput(peak)
+	a.hdr.peak = a.outputPeak()
+	a.player.SetHDROutput(a.hdr.peak)
 	a.hdrReady.Store(true)
 }
 
