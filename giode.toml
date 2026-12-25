@@ -109,15 +109,71 @@ system = true
 deb_depends = ["libmpv2 | libmpv1"]
 rpm_requires = ["mpv-libs"]
 
+# On macOS a file has one type, by whichever app or system names it: an MP4 is
+# public.mpeg-4, an MKV io.iina.mkv where IINA is installed. The first two
+# claim all that macOS counts as a movie or sound, under any name. The rest
+# have no uti, for the CLI to declare them as such: macOS may not know them.
 [[file_types]]
 name = "Video"
-extensions = ["mkv", "mk3d", "webm", "mp4", "m4v", "mov", "avi", "ts", "m2ts", "mts", "flv", "wmv", "mpg", "mpeg", "ogv", "vob", "3gp"]
-mime_types = ["video/x-matroska", "video/webm", "video/mp4", "video/quicktime", "video/x-msvideo", "video/mp2t", "video/x-flv", "video/x-ms-wmv", "video/mpeg", "video/ogg", "video/3gpp"]
+uti = "public.movie"
+extensions = ["mp4", "m4v", "mov", "avi", "ts", "m2ts", "mts", "mpg", "mpeg", "3gp"]
+mime_types = ["video/mp4", "video/quicktime", "video/x-msvideo", "video/mp2t", "video/mpeg", "video/3gpp"]
 
 [[file_types]]
 name = "Audio"
-extensions = ["mp3", "flac", "ogg", "opus", "m4a", "aac", "wav", "wma"]
-mime_types = ["audio/mpeg", "audio/flac", "audio/ogg", "audio/opus", "audio/mp4", "audio/aac", "audio/x-wav", "audio/x-ms-wma"]
+uti = "public.audio"
+extensions = ["mp3", "m4a", "aac", "wav"]
+mime_types = ["audio/mpeg", "audio/mp4", "audio/aac", "audio/x-wav"]
+
+[[file_types]]
+name = "Matroska video"
+extensions = ["mkv", "mk3d"]
+mime_types = ["video/x-matroska"]
+
+[[file_types]]
+name = "WebM video"
+extensions = ["webm"]
+mime_types = ["video/webm"]
+
+[[file_types]]
+name = "Flash video"
+extensions = ["flv"]
+mime_types = ["video/x-flv"]
+
+[[file_types]]
+name = "Windows Media video"
+extensions = ["wmv"]
+mime_types = ["video/x-ms-wmv"]
+
+[[file_types]]
+name = "Ogg video"
+extensions = ["ogv"]
+mime_types = ["video/ogg"]
+
+[[file_types]]
+name = "DVD video"
+extensions = ["vob"]
+mime_types = ["video/x-ms-vob"]
+
+[[file_types]]
+name = "FLAC audio"
+extensions = ["flac"]
+mime_types = ["audio/flac"]
+
+[[file_types]]
+name = "Ogg audio"
+extensions = ["ogg"]
+mime_types = ["audio/ogg"]
+
+[[file_types]]
+name = "Opus audio"
+extensions = ["opus"]
+mime_types = ["audio/opus"]
+
+[[file_types]]
+name = "Windows Media audio"
+extensions = ["wma"]
+mime_types = ["audio/x-ms-wma"]
 
 [[context_actions]]
 id = "play"

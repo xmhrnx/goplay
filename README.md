@@ -151,6 +151,10 @@ otherwise, and Homebrew's libmpv is for this Mac's processor alone.
 giode build -arch arm64 macos
 ```
 
+Move the app to Applications for Finder to offer it. To have files open in it
+on a double click, select one, choose **File → Get Info**, pick GoPlay under
+**Open with** and click **Change All**, once for each kind of file.
+
 ### Linux
 
 ```sh
