@@ -32,12 +32,19 @@ func (a *App) drawVideo(t giode.GPUTarget) {
 		a.rend = rend
 		a.Post(a.runStarting)
 	}
+	a.followSurface(t)
 	a.rend.Update()
 	if !a.showVideo.Load() || t.Size.X <= 0 || t.Size.Y <= 0 {
 		return
 	}
-	// GL's origin is the bottom left, the window's the top left.
-	if err := a.rend.Render(int(t.Framebuffer), t.Size.X, t.Size.Y, true); err != nil {
+	render := a.renderHDR
+	if !t.HDR {
+		render = func(t giode.GPUTarget) error {
+			// GL's origin is the bottom left, the window's the top left.
+			return a.rend.Render(int(t.Framebuffer), 0, t.Size.X, t.Size.Y, true)
+		}
+	}
+	if err := render(t); err != nil {
 		a.appendLog("error", "render", err.Error())
 	}
 }
@@ -46,6 +53,10 @@ func (a *App) drawVideo(t giode.GPUTarget) {
 // the window's GL context goes away. If the context comes back,
 // drawVideo makes a new one.
 func (a *App) releaseVideo() {
+	if a.converter != nil {
+		a.converter.Free()
+		a.converter = nil
+	}
 	if a.rend != nil {
 		a.rend.Free()
 		a.rend = nil

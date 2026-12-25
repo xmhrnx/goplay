@@ -68,6 +68,7 @@ var observed = []struct {
 	{"loop-playlist", mpv.FormatString, func(p *Player, ev *mpv.Event) { p.State.LoopPlaylist = isLooping(ev.String) }},
 	{"sub-delay", mpv.FormatDouble, func(p *Player, ev *mpv.Event) { p.State.SubDelay = ev.Double }},
 	{"audio-delay", mpv.FormatDouble, func(p *Player, ev *mpv.Event) { p.State.AudioDelay = ev.Double }},
+	{"video-params/gamma", mpv.FormatString, func(p *Player, ev *mpv.Event) { p.State.Gamma = ev.String }},
 	{"hwdec-current", mpv.FormatString, func(p *Player, ev *mpv.Event) { p.State.Hwdec = ev.String }},
 }
 

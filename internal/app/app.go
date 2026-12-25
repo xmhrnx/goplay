@@ -29,6 +29,7 @@ import (
 	"github.com/mehran9675/goplay/internal/actions"
 	"github.com/mehran9675/goplay/internal/app/theme"
 	"github.com/mehran9675/goplay/internal/app/typography"
+	"github.com/mehran9675/goplay/internal/hdr"
 	"github.com/mehran9675/goplay/internal/library"
 	"github.com/mehran9675/goplay/internal/mpv"
 	"github.com/mehran9675/goplay/internal/player"
@@ -50,9 +51,18 @@ type App struct {
 	// The render context lives on the render thread (see drawVideo).
 	rend       *mpv.RenderContext
 	rendFailed bool
+	// converter and drawn are the render thread's too (hdr_output.go).
+	converter *hdr.Converter
+	drawn     surface
 	// showVideo tells the render thread whether to draw mpv's picture:
 	// not while idle or casting, when the UI paints its own background.
 	showVideo atomic.Bool
+
+	hdr hdrOutput
+	// hdrReady is set while mpv's output is for an HDR surface; switching
+	// counts down the frames a new surface has to appear in.
+	hdrReady  atomic.Bool
+	switching atomic.Int32
 
 	// mpvPending is set while a Post to process mpv's events is queued.
 	mpvPending atomic.Bool

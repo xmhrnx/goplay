@@ -21,7 +21,7 @@ func (u *ui) beginFrame(fb image.Point, scale float32) {
 		u.videoRect = image.Rect(0, 0, fb.X, fb.Y-u.barHeightPx())
 	}
 	if u.infoOpen && !time.Now().Before(u.infoNext) {
-		u.infoRows = u.a.player.MediaInfo()
+		u.infoRows = append(u.a.player.MediaInfo(), u.a.hdrInfo()...)
 		for _, row := range u.infoRows {
 			u.a.fonts.ForText(row[1])
 		}

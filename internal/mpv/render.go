@@ -33,8 +33,8 @@ static void goplay_render_set_update(mpv_render_context* rc, uintptr_t id) {
 	mpv_render_context_set_update_callback(rc, goplay_update_cb, (void*)id);
 }
 
-static int goplay_render(mpv_render_context* rc, int fbo, int w, int h, int flip) {
-	mpv_opengl_fbo target = {fbo, w, h, 0};
+static int goplay_render(mpv_render_context* rc, int fbo, int format, int w, int h, int flip) {
+	mpv_opengl_fbo target = {fbo, w, h, format};
 	// Draw at once rather than waiting for the frame's display time:
 	// the window redraws for the UI too (resizing, animations), and
 	// waiting there would hold it to the video's frame rate.
@@ -107,13 +107,14 @@ func (r *RenderContext) Update() bool {
 
 // Render draws the current frame into framebuffer fbo (0 for the
 // window), w by h pixels. flip renders upside down, as the default
-// framebuffer's bottom-left origin needs.
-func (r *RenderContext) Render(fbo, w, h int, flip bool) error {
+// framebuffer's bottom-left origin needs. format is the framebuffer's
+// OpenGL internal format, 0 if unknown.
+func (r *RenderContext) Render(fbo, format, w, h int, flip bool) error {
 	f := C.int(0)
 	if flip {
 		f = 1
 	}
-	return check(C.goplay_render(r.rc, C.int(fbo), C.int(w), C.int(h), f))
+	return check(C.goplay_render(r.rc, C.int(fbo), C.int(format), C.int(w), C.int(h), f))
 }
 
 // ReportSwap tells mpv a frame was presented, for its frame timing.

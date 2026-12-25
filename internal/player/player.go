@@ -68,6 +68,10 @@ type Player struct {
 	audioDevice string
 	devices     string
 	audioTrack  int
+	// sdrOutput are the outputOptions to go back to after SetHDROutput,
+	// nil when it isn't in effect.
+	sdrOutput map[string]string
+	held      heldVideo
 	// titles names items opened by address, which mpv would show as
 	// the address (see Name).
 	titles map[string]string

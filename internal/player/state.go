@@ -91,6 +91,9 @@ type State struct {
 	SubDelay     float64
 	AudioDelay   float64
 	Hwdec        string
+	// Gamma is the picture's transfer curve ("bt.1886", "pq", ...), "" until
+	// it's known.
+	Gamma string
 }
 
 // Track kinds, as mpv names them in track-list.

@@ -123,6 +123,10 @@ var Defs = []Def{
 		},
 	},
 	{
+		Key: KeyHDROutput, Section: "Video", Label: "HDR output", Kind: Toggle, Default: Yes,
+		Help: "Shows HDR video in HDR on a display that has it on. Takes more memory.",
+	},
+	{
 		Key: "tone_mapping", Section: "Video", Label: "HDR tone mapping", Kind: Choice, Default: "auto", MPV: "tone-mapping",
 		Help: "How HDR video is shown on a regular display.",
 		Options: []Option{
@@ -135,7 +139,7 @@ var Defs = []Def{
 		},
 	},
 	{
-		Key: "hdr_peak", Section: "Video", Label: "Display brightness for HDR", Kind: Choice, Default: "auto", MPV: "target-peak",
+		Key: KeyHDRPeak, Section: "Video", Label: "Display brightness for HDR", Kind: Choice, Default: "auto", MPV: "target-peak",
 		Help: "HDR highlights are fitted to this. On a bright display, a higher value keeps more detail in them.",
 		Options: []Option{
 			{"Automatic", "auto"},

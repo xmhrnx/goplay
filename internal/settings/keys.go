@@ -19,6 +19,8 @@ const (
 	KeyAudioMatchUI    = "audio_match_ui"
 	KeyAudioDevice     = "audio_device"
 	KeyHwdec           = "hwdec"
+	KeyHDROutput       = "hdr_output"
+	KeyHDRPeak         = "hdr_peak"
 	KeyAuto3D          = "auto_3d"
 	KeyStereoView      = "stereo_view"
 	KeyVRFOV           = "vr_fov"

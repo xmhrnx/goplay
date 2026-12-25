@@ -43,6 +43,15 @@ func (a *App) applySetting(key string) {
 			a.toastError(tr("{setting}: mpv didn't accept {option}", "setting", tr(d.Label), "option", "hwdec="+v))
 		}
 		return
+	case settings.KeyHDROutput:
+		a.updateHDR()
+		return
+	case settings.KeyHDRPeak:
+		if a.hdr.surface.hdr {
+			// Back to the usual output, for it to take the new value too.
+			a.player.SetSDROutput()
+			defer a.applyOutput()
+		}
 	case settings.KeyStereoView:
 		if a.stereo.layout != player.Layout2D {
 			a.stereo.view = player.StereoView(v)

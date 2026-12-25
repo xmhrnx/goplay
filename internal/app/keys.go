@@ -89,6 +89,7 @@ func (a *App) windowTitle() string {
 // while playing, the window title, remembering progress.
 func (a *App) afterPlayerChange() {
 	st := &a.player.State
+	a.updateHDR()
 	playing := !st.Idle && !st.Paused && !a.casting()
 	if awake := playing && st.HasVideo(); awake != a.screenOn {
 		a.screenOn = awake

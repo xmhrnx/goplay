@@ -11,13 +11,13 @@ import (
 func (v *videoArea) idle() bool { return !v.u.a.casting() && v.u.a.player.State.Idle }
 
 func (v *videoArea) finished() bool {
-	return !v.u.a.casting() && !v.u.a.player.State.Idle && v.u.a.finished()
+	return !v.u.a.casting() && !v.u.a.player.State.Idle && !v.u.a.player.Held() && v.u.a.finished()
 }
 
 func (v *videoArea) audioOnly() bool {
 	a := v.u.a
 	st := &a.player.State
-	return !a.casting() && !st.Idle && !st.Loading && !st.HasVideo() && !a.finished()
+	return !a.casting() && !st.Idle && !st.Loading && !st.HasVideo() && !a.player.Held() && !a.finished()
 }
 
 func (v *videoArea) waiting() bool {

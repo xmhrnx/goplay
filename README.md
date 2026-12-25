@@ -56,9 +56,11 @@ Website: [xmhrnx.github.io/goplay](https://xmhrnx.github.io/goplay/).
 - Fit, fill or stretch; aspect ratio, zoom, rotation, mirroring;
   deinterlacing, debanding, smooth motion, color adjustments, display
   color profile.
-- HDR10 and HLG video, tone mapped to the display's
-  brightness, by the file's values or each scene's own. The window itself is
-  standard range, so HDR isn't passed through to an HDR display.
+- HDR10 and HLG video in HDR, on a display that has it on: on Windows,
+  macOS, and Wayland compositors with the color management protocol (not
+  X11). The window switches to an HDR surface while such a video plays.
+  Everywhere else it's tone mapped to the display's brightness, by the
+  file's values or each scene's own.
 - Equalizer presets, loudness normalization, night mode (dynamic range
   compression), audio delay, output device, exclusive mode, surround
   passthrough.
@@ -101,7 +103,7 @@ the [giode CLI](https://github.com/xmhrnx/giode/tree/main/cli), which builds and
 packages GoPlay from `giode.toml`:
 
 ```sh
-go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.23-alpha.1
+go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.37-alpha.1
 giode run [file]       # build and run on this computer
 giode build desktop    # this computer's packages, in dist/
 ```
@@ -191,6 +193,7 @@ Nemo, GNOME Files and Caja entries on Linux, added when GoPlay first runs.
 main.go                 command line, window icon
 internal/mpv/           cgo binding: client API (commands, observed properties,
                         events, wakeups) and the OpenGL render API
+internal/hdr/           converts mpv's HDR picture for the window's HDR surface
 internal/player/        the mpv core GoPlay drives: state, commands, filters,
                         3D and 360° projection, track names
 internal/app/           the player itself: the window and its frames, commands,
