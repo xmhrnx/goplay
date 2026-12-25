@@ -14,7 +14,8 @@ import (
 // on the render thread with the window's OpenGL context current, where
 // the render context is made and used.
 func (a *App) drawVideo(t giode.GPUTarget) {
-	if a.rend == nil {
+	created := a.rend == nil
+	if created {
 		if a.rendFailed {
 			return
 		}
@@ -30,9 +31,12 @@ func (a *App) drawVideo(t giode.GPUTarget) {
 		}
 		rend.SetUpdateCallback(a.g.Invalidate)
 		a.rend = rend
-		a.Post(a.runStarting)
 	}
 	a.followSurface(t)
+	if created {
+		// After the surface: a file starting needs to know the display.
+		a.Post(a.runStarting)
+	}
 	a.rend.Update()
 	if !a.showVideo.Load() || t.Size.X <= 0 || t.Size.Y <= 0 {
 		return

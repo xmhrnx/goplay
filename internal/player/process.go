@@ -20,6 +20,17 @@ func (p *Player) Process() bool {
 		case mpv.EventStartFile:
 			p.State.Loading = true
 			p.audioTrack = 0
+			p.State.Path, _ = p.h.String("path")
+			p.wait.ready = false
+			p.State.Gamma = ""
+			changed = true
+			if p.OnStartFile != nil {
+				p.OnStartFile()
+			}
+		case mpv.EventPlaybackRestart:
+			// The picture's properties can still be queued behind this.
+			p.State.Gamma, _ = p.h.String("video-params/gamma")
+			p.wait.ready = true
 			changed = true
 		case mpv.EventFileLoaded:
 			p.State.Loading = false
@@ -33,6 +44,7 @@ func (p *Player) Process() bool {
 			p.State.Tracks = nil
 			p.readList("track-list", &p.State.Tracks)
 			p.noteAudioTrack()
+			p.limitTextures()
 			if p.OnFileLoaded != nil {
 				p.OnFileLoaded()
 			}
@@ -41,6 +53,7 @@ func (p *Player) Process() bool {
 			if ev.EndReason != mpv.EndRedirect {
 				p.State.Loading = false
 			}
+			p.Continue()
 			if p.OnEndFile != nil {
 				p.OnEndFile(ev.EndReason, ev.Error)
 			}

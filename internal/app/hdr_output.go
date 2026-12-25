@@ -4,10 +4,13 @@ import (
 	"fmt"
 	"image"
 	"math"
+	"runtime"
+	"time"
 
 	"github.com/xmhrnx/giode/v2"
 
 	"github.com/mehran9675/goplay/internal/hdr"
+	"github.com/mehran9675/goplay/internal/library"
 	"github.com/mehran9675/goplay/internal/player"
 	"github.com/mehran9675/goplay/internal/settings"
 )
@@ -23,6 +26,10 @@ import (
 //	updateHDR      wants the other surface: hold the video, ask for it
 //	drawVideo      sees the surface it got, on the render thread
 //	surfaceDrawn   sets mpv's output for it, and restores the video
+//
+// A video starting to play and then going away for this would stutter, so
+// where HDR can be shown a file waits for its first picture, which tells
+// whether it's HDR: startFile has it wait, startReady lets it go.
 
 // surface is what drawVideo learns about the window's surface.
 type surface struct {
@@ -41,28 +48,48 @@ type hdrOutput struct {
 	// failed is set when the driver can't convert the picture: HDR isn't
 	// tried again.
 	failed bool
+	// waits counts the calls of limitWait: only the last one's holds.
+	waits int
 }
+
+// How long playback waits: for a file's first picture, for the other
+// surface, and for the picture on it. It then goes on as it is, for sound
+// to play in a window that isn't drawn.
+const (
+	maxStartWait   = 3 * time.Second
+	maxSurfaceWait = time.Second
+	maxPictureWait = 1500 * time.Millisecond
+)
 
 // switchFrames is how many frames a surface asked for gets to appear in,
 // before the window is taken to keep the one it has: the frame being
 // drawn meanwhile, and one in which the system's answer is awaited.
 const switchFrames = 4
 
-// bt2408White is SDR white in cd/m² in HDR video.
-const bt2408White = 203
+// bt2408White is SDR white in cd/m² in HDR video, by BT.2408. macOS shows
+// a PQ video's 100 cd/m² as SDR white: to put 203 there would make the
+// picture, its shadows above all, half as bright as in other players.
+const (
+	bt2408White = 203
+	macOSWhite  = 100
+)
 
 // showsHDR reports whether the display is brighter than SDR white now.
 func (s surface) showsHDR() bool { return s.white > 0 && s.peak > s.white*1.05 }
 
 // output is how to fill an HDR surface: the brightness its 1.0 stands
 // for in the video, and the video's highest that the display reaches.
-func (s surface) output() (white, peak float64) {
+func (s surface) output(goos string) (white, peak float64) {
 	if s.space == giode.GPUColorSCRGB {
 		// In cd/m²: the video's brightness is shown as it is.
 		return 80, float64(s.peak)
 	}
 	// 1.0 is SDR white, however bright that is: the video's goes there.
-	return bt2408White, bt2408White * float64(s.peak) / float64(s.white)
+	white = bt2408White
+	if goos == "darwin" {
+		white = macOSWhite
+	}
+	return white, white * float64(s.peak) / float64(s.white)
 }
 
 // differs reports a change worth telling mpv of. macOS moves the peak
@@ -97,20 +124,66 @@ func wantHDR(st *player.State, s surface, on bool) bool {
 	return isHDR && (on || s.showsHDR())
 }
 
+// hdrPossible reports whether HDR video may get an HDR surface.
+func (a *App) hdrPossible() bool {
+	return a.settings.Bool(settings.KeyHDROutput) && !a.hdr.failed && !a.casting()
+}
+
+// startFile has a file about to play wait for its first picture, if the
+// surface could have to change for it.
+func (a *App) startFile() {
+	h := &a.hdr
+	if s := h.surface; !h.asked && (!a.hdrPossible() || s.white > 0 && !s.showsHDR()) {
+		return // it stays as it is; Wayland may yet have to tell
+	}
+	if library.IsAudio(a.player.State.Path) {
+		return // a pause would be heard between tracks
+	}
+	a.player.Wait()
+	a.limitWait(maxStartWait)
+}
+
+// limitWait ends playback's wait after d, unless it's called again.
+func (a *App) limitWait(d time.Duration) {
+	h := &a.hdr
+	h.waits++
+	n := h.waits
+	time.AfterFunc(d, func() {
+		a.Post(func() {
+			if _, sound := a.player.State.SelectedTrack(player.Audio); h.waits == n && (sound || !a.player.Held()) {
+				a.player.Continue()
+			}
+		})
+	})
+}
+
+// startReady lets a waiting file play once its picture is there, on the
+// surface it's for.
+func (a *App) startReady() {
+	if on, ready := a.player.Waiting(); on && ready && !a.player.Held() {
+		a.player.Continue()
+	}
+}
+
 // updateHDR asks for the surface that suits what's playing.
 func (a *App) updateHDR() {
+	a.updateSurface()
+	a.startReady()
+}
+
+func (a *App) updateSurface() {
 	h := &a.hdr
 	if a.player.Held() || !a.ready {
 		return // surfaceDrawn looks again
 	}
-	want := a.settings.Bool(settings.KeyHDROutput) && !h.failed && !a.casting() &&
-		wantHDR(&a.player.State, h.surface, h.asked)
+	want := a.hdrPossible() && wantHDR(&a.player.State, h.surface, h.asked)
 	if want == h.asked {
 		return
 	}
 	h.asked = want
 	if want != h.surface.hdr {
 		a.player.HoldVideo()
+		a.limitWait(maxSurfaceWait)
 		a.switching.Store(switchFrames)
 	}
 	a.g.SetHDR(want)
@@ -125,6 +198,7 @@ func (a *App) surfaceDrawn(s surface, switched bool) {
 	a.applyOutput()
 	if switched {
 		a.player.RestoreVideo()
+		a.limitWait(maxPictureWait)
 	}
 	a.updateHDR()
 	a.dirty = true
@@ -138,7 +212,7 @@ func (a *App) applyOutput() {
 		a.hdrReady.Store(false)
 		return
 	}
-	_, peak := s.output()
+	_, peak := s.output(runtime.GOOS)
 	if v := a.settings.Float(settings.KeyHDRPeak); v > 0 {
 		peak = v
 	}
@@ -163,7 +237,7 @@ func (a *App) hdrInfo() [][2]string {
 	}
 	v := tr("Off, tone mapped")
 	if s := a.hdr.surface; s.hdr {
-		_, peak := s.output()
+		_, peak := s.output(runtime.GOOS)
 		v = fmt.Sprintf("%.0f nits", peak)
 	}
 	return [][2]string{{"HDR output", v}}
@@ -216,7 +290,7 @@ func (a *App) renderHDR(t giode.GPUTarget) error {
 	if err := a.rend.Render(fbo, hdr.TextureFormat, t.Size.X, t.Size.Y, true); err != nil {
 		return err
 	}
-	white, _ := a.drawn.output()
+	white, _ := a.drawn.output(runtime.GOOS)
 	a.converter.Draw(int(t.Framebuffer), white)
 	return nil
 }

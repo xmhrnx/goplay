@@ -61,6 +61,7 @@ func (a *App) startPlayer() error {
 	a.player = p
 	p.OnLog = a.appendLog
 	p.OnFileLoaded = a.fileLoaded
+	p.OnStartFile = a.startFile
 	p.OnEndFile = a.fileEnded
 	return nil
 }

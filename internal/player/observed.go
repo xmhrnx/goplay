@@ -30,7 +30,11 @@ var observed = []struct {
 	}},
 	{"duration", mpv.FormatDouble, func(p *Player, ev *mpv.Event) { p.State.Duration = ev.Double }},
 	{"time-pos", mpv.FormatDouble, func(p *Player, ev *mpv.Event) { p.State.Position = ev.Double }},
-	{"pause", mpv.FormatFlag, func(p *Player, ev *mpv.Event) { p.State.Paused = ev.Flag }},
+	{"pause", mpv.FormatFlag, func(p *Player, ev *mpv.Event) {
+		if !p.wait.on {
+			p.State.Paused = ev.Flag
+		}
+	}},
 	{"paused-for-cache", mpv.FormatFlag, func(p *Player, ev *mpv.Event) { p.State.Buffering = ev.Flag }},
 	{"eof-reached", mpv.FormatFlag, func(p *Player, ev *mpv.Event) { p.State.EOF = ev.Flag }},
 	{"seekable", mpv.FormatFlag, func(p *Player, ev *mpv.Event) { p.State.Seekable = ev.Flag }},

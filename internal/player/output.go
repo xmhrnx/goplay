@@ -48,15 +48,18 @@ func (p *Player) SetSDROutput() {
 type heldVideo struct {
 	// option is the one to give track back to; "" when nothing is held.
 	option, track string
-	// path is the file it belongs to, "" for any.
+	// path is the file it belongs to, "" for any, and pos where it was.
 	path string
-	// playing is set when playback was paused for it.
-	playing bool
+	pos  float64
+	// ended is set at the end of the file. mpv says so too while a file
+	// without sound has its video held.
+	ended bool
 }
 
 // HoldVideo turns video off, for its render context to be freed: mpv
 // gives up on a video track that's playing then, and on a file with
-// nothing else. RestoreVideo turns it on again.
+// nothing else. RestoreVideo turns it on again. Playback waits (see
+// Wait) from here until the picture is back, or Continue.
 func (p *Player) HoldVideo() {
 	if p.Held() {
 		return
@@ -67,15 +70,14 @@ func (p *Player) HoldVideo() {
 	h.path, _ = p.h.String("path")
 	if h.path == "" {
 		h.option = "vid" // nothing is open that a local option could belong to
+	} else {
+		p.Wait()
+		h.pos, _ = p.h.Double("time-pos")
+		h.ended, _ = p.h.Flag("eof-reached")
 	}
 	h.track, _ = p.h.String("vid")
 	if h.track == "" {
 		h.track = auto
-	}
-	if _, ok := p.State.SelectedTrack(Audio); !ok && h.path != "" && !p.State.Paused {
-		// Without a track mpv thinks it's at the end, and could stop there.
-		h.playing = true
-		p.setFlag("pause", true)
 	}
 	p.setString(h.option, "no")
 }
@@ -89,9 +91,12 @@ func (p *Player) RestoreVideo() {
 	p.held = heldVideo{}
 	if path, _ := p.h.String("path"); h.path == "" || path == h.path {
 		p.setString(h.option, h.track)
-	}
-	if h.playing {
-		p.setFlag("pause", false)
+		if p.wait.on && p.State.Seekable && !h.ended {
+			// For audio and video to start together: alone, video starts
+			// late and drops frames until it has caught up.
+			p.wait.ready = false
+			p.Seek(max(0, h.pos), true) // sound can begin a little before 0
+		}
 	}
 	// Known now, rather than when the queued changes are processed.
 	p.State.Tracks = nil
@@ -101,3 +106,55 @@ func (p *Player) RestoreVideo() {
 
 // Held reports whether HoldVideo turned video off.
 func (p *Player) Held() bool { return p.held.option != "" }
+
+// waiting is playback paused by Wait. State and the pause functions deal
+// in what the user asked for meanwhile.
+type waiting struct {
+	on, paused bool
+	// ready is set once the first picture and sound are decoded.
+	ready bool
+}
+
+// Wait keeps playback from running until Continue, without it showing as
+// paused.
+func (p *Player) Wait() {
+	if p.wait.on {
+		return
+	}
+	paused, _ := p.h.Flag("pause")
+	p.wait.on, p.wait.paused = true, paused
+	p.State.Paused = paused
+	p.setFlag("pause", true)
+}
+
+// Waiting reports whether playback is kept by Wait, and whether it could
+// start: the picture is decoded, and State.Gamma known if there is one.
+func (p *Player) Waiting() (on, ready bool) { return p.wait.on, p.wait.ready }
+
+// Continue undoes Wait.
+func (p *Player) Continue() {
+	if !p.wait.on {
+		return
+	}
+	p.wait.on = false
+	p.setFlag("pause", p.wait.paused)
+}
+
+// largeVideo is the height from which mpv's better chroma scaler isn't
+// worth its memory.
+const largeVideo = 1440
+
+// limitTextures has mpv scale a large video's colors with the graphics
+// card's own filter. The default one draws them to textures of the
+// video's size first, over 100 MB at 4K, for a difference that can't be
+// seen in pixels that small. A cscale in mpv.conf stands.
+func (p *Player) limitTextures() {
+	t, ok := p.State.SelectedTrack(Video)
+	if !ok || t.Height < largeVideo {
+		return
+	}
+	set, _ := p.h.String("options/cscale")
+	if def, _ := p.h.String("option-info/cscale/default-value"); set == def {
+		p.setString("file-local-options/cscale", "bilinear")
+	}
+}

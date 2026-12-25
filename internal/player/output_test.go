@@ -44,6 +44,53 @@ func TestHoldVideo(t *testing.T) {
 	}
 }
 
+// Playback kept by Wait shows as what the user asked for, and becomes it.
+func TestWait(t *testing.T) {
+	p, dir := newTestPlayer(t)
+	p.SetPause(false)
+	p.OnStartFile = p.Wait
+	if err := p.h.Command("loadfile", filepath.Join(dir, "chapters.mkv")); err != nil {
+		t.Fatal(err)
+	}
+	p.waitFor(t, "the first picture", func() bool { _, ready := p.Waiting(); return ready })
+	if p.State.Gamma == "" || p.State.Paused || p.prop(t, "pause") != "yes" {
+		t.Fatalf("waiting: gamma %q, shown paused %v, pause %s", p.State.Gamma, p.State.Paused, p.prop(t, "pause"))
+	}
+	p.TogglePause()
+	if !p.State.Paused {
+		t.Error("pausing while waiting doesn't show")
+	}
+	p.Continue()
+	if v := p.prop(t, "pause"); v != "yes" {
+		t.Errorf("paused while waiting, then pause is %s", v)
+	}
+	p.SetPause(false)
+	p.waitFor(t, "playback", func() bool { return !p.State.Paused })
+
+	// Video held while playing: it goes on from there, once it's back.
+	p.Seek(5, true)
+	p.waitFor(t, "the seek", func() bool { v, _ := p.h.Double("time-pos"); return v >= 5 })
+	p.HoldVideo()
+	p.RestoreVideo()
+	p.waitFor(t, "the picture", func() bool { _, ready := p.Waiting(); return ready })
+	if v, _ := p.h.Double("time-pos"); v < 4.9 || v > 6 {
+		t.Errorf("at %v after holding at 5", v)
+	}
+	p.Continue()
+	if v := p.prop(t, "pause"); v != "no" {
+		t.Errorf("pause is %s after holding", v)
+	}
+
+	// A file that can't be opened leaves nothing waiting.
+	if err := p.h.Command("loadfile", filepath.Join(dir, "missing.mkv")); err != nil {
+		t.Fatal(err)
+	}
+	p.waitFor(t, "idle", func() bool { return p.State.Idle })
+	if on, _ := p.Waiting(); on {
+		t.Error("still waiting with nothing open")
+	}
+}
+
 func TestHDROutput(t *testing.T) {
 	p, _ := newTestPlayer(t)
 	p.setString(targetPeak, "300")

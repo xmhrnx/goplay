@@ -9,6 +9,10 @@ import (
 
 // TogglePause pauses or resumes; at the end of the file it replays.
 func (p *Player) TogglePause() {
+	if p.wait.on {
+		p.SetPause(!p.wait.paused)
+		return
+	}
 	if p.State.EOF && p.State.Paused {
 		p.command("seek", "0", "absolute")
 		p.setFlag("pause", false)
@@ -18,7 +22,13 @@ func (p *Player) TogglePause() {
 }
 
 // SetPause pauses or resumes.
-func (p *Player) SetPause(paused bool) { p.setFlag("pause", paused) }
+func (p *Player) SetPause(paused bool) {
+	if p.wait.on {
+		p.wait.paused, p.State.Paused = paused, paused
+		return
+	}
+	p.setFlag("pause", paused)
+}
 
 // Seek jumps to t seconds; exact seeks land on the exact frame (slower).
 func (p *Player) Seek(t float64, exact bool) {

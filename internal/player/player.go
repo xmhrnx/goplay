@@ -50,7 +50,9 @@ type Player struct {
 	// OnFileLoaded runs when a file starts playing; OnEndFile when one
 	// ends, with the reason (mpv.EndEOF, mpv.EndError, ...) and error.
 	OnFileLoaded func()
-	OnEndFile    func(reason int, err error)
+	// OnStartFile runs when mpv begins to open a file.
+	OnStartFile func()
+	OnEndFile   func(reason int, err error)
 	// OnLog receives mpv's log messages at the configured level, and
 	// the player's own warnings (prefix logPrefix) about mpv commands
 	// and properties that failed where no caller gets the error.
@@ -72,6 +74,7 @@ type Player struct {
 	// nil when it isn't in effect.
 	sdrOutput map[string]string
 	held      heldVideo
+	wait      waiting
 	// titles names items opened by address, which mpv would show as
 	// the address (see Name).
 	titles map[string]string

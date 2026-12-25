@@ -39,16 +39,18 @@ func TestWantHDR(t *testing.T) {
 
 func TestSurfaceOutput(t *testing.T) {
 	for _, c := range []struct {
-		name        string
+		name, goos  string
 		s           surface
 		white, peak float64
 	}{
 		// SDR white is the video's 203 cd/m², at any brightness.
-		{"linear", surface{space: giode.GPUColorLinear, white: 100, peak: 500}, 203, 1015},
+		{"linear", "linux", surface{space: giode.GPUColorLinear, white: 100, peak: 500}, 203, 1015},
+		// macOS puts 100 cd/m² there.
+		{"macOS", "darwin", surface{space: giode.GPUColorLinear, white: 203, peak: 1015}, 100, 500},
 		// scRGB is absolute.
-		{"scRGB", surface{space: giode.GPUColorSCRGB, white: 240, peak: 600}, 80, 600},
+		{"scRGB", "windows", surface{space: giode.GPUColorSCRGB, white: 240, peak: 600}, 80, 600},
 	} {
-		white, peak := c.s.output()
+		white, peak := c.s.output(c.goos)
 		if white != c.white || math.Abs(peak-c.peak) > 0.01 {
 			t.Errorf("%s: white %v, peak %v, want %v, %v", c.name, white, peak, c.white, c.peak)
 		}

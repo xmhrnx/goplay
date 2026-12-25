@@ -58,7 +58,8 @@ Website: [xmhrnx.github.io/goplay](https://xmhrnx.github.io/goplay/).
   color profile.
 - HDR10 and HLG video in HDR, on a display that has it on: on Windows,
   macOS, and Wayland compositors with the color management protocol (not
-  X11). The window switches to an HDR surface while such a video plays.
+  X11). The window switches to an HDR surface while such a video plays,
+  before its first frame. On macOS it's as bright as in other players.
   Everywhere else it's tone mapped to the display's brightness, by the
   file's values or each scene's own.
 - Equalizer presets, loudness normalization, night mode (dynamic range
@@ -229,6 +230,8 @@ FFmpeg and the graphics driver.
 
 Decoding 4K on the CPU takes the most memory, about 35 MB per decoder thread
 in 10-bit, so GoPlay uses at most 6 threads; `vd-lavc-threads` in `mpv.conf`
+changes that. From 1440p up, colors are scaled by the graphics card's own
+filter, which saves two textures of the video's size; `cscale` in `mpv.conf`
 changes that. The fallback fonts for other scripts are parsed one by one, when
 text needs them.
 
