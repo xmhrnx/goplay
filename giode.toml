@@ -2,7 +2,7 @@
 #
 #   giode run                   build and run on this computer
 #   giode build desktop         this computer's packages
-#   giode build dmg             macOS: the app in a disk image
+#   giode build -arch arm64 dmg macOS: the app in a disk image
 #   giode build windows && scripts/build-setup.sh windows
 #   giode build linux && scripts/build-setup.sh linux
 #   giode build deb             (and linux, rpm, appimage)

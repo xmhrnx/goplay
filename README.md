@@ -106,7 +106,7 @@ packages GoPlay from `giode.toml`:
 ```sh
 go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.38-alpha.1
 giode run [file]       # build and run on this computer
-giode build desktop    # this computer's packages, in dist/
+giode build desktop    # this computer's packages, in dist/ (macOS: see below)
 ```
 
 Build the standalone installers with Bash and `zip` on the target OS.
@@ -116,7 +116,7 @@ tool. Both tools run as the current user. Windows uses MSYS2.
 ```sh
 giode build windows && scripts/build-setup.sh windows
 giode build linux && scripts/build-setup.sh linux
-giode build dmg && scripts/build-setup.sh macos  # Finder DMG and setup app
+giode build -arch arm64 dmg && scripts/build-setup.sh macos  # Finder DMG and setup app
 giode build deb rpm       # Linux distribution packages
 ```
 
@@ -142,6 +142,13 @@ mpv needs libarchive, which Homebrew installs outside the folders
 
 ```sh
 export PKG_CONFIG_PATH="$(for f in libarchive $(brew deps libarchive); do printf '%s:' "$(brew --prefix)/opt/$f/lib/pkgconfig"; done)$PKG_CONFIG_PATH"
+```
+
+Build with `-arch arm64` (`amd64` on an Intel Mac): the CLI builds for both
+otherwise, and Homebrew's libmpv is for this Mac's processor alone.
+
+```sh
+giode build -arch arm64 macos
 ```
 
 ### Linux
